@@ -29,7 +29,7 @@ window.RYU_FISHING = (() => {
    <button class="fp-close" aria-label="낚시 그만하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><button class="fp-quit" type="button">낚시 그만두기</button><button class="fp-guide-open" type="button" aria-label="낚시 방법 보기">?</button><div class="fp-loadout" hidden aria-label="낚시 준비"></div>
    <div class="fp-cast-meter"><div><i></i><span></span></div><small>밝은 구간에서 다시 누르면 안정적으로 시작해요</small></div>
    <div class="fp-fight"><div class="fp-meter-label"><span>줄의 긴장</span><b class="fp-tension-label"></b></div><div class="fp-tension-track"><i></i><em></em></div><p class="fp-tension-tip"></p><div class="fp-distance-label"><span>끌어올리기</span><b></b></div><div class="fp-distance"><i></i></div></div>
-   <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 한 번 누르면 힘 게이지가 오르내립니다. 게이지가 밝은 구간에 왔을 때 다시 누르세요.</li><li><b>낚아채기</b> 찌가 깊이 잠기고 빛나면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르면 줄의 긴장이 오르고, 떼면 더 빨리 내려가요. 표시가 <b>초록 구간</b> 안에 있는 동안 물고기가 끌려와요.</li><li><b>실패</b> 0%나 100%에 1초 넘게 머물면 놓쳐요. 큰 물고기일수록 초록 구간이 좁고 더 오래 버텨야 해요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
+   <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 한 번 누르면 힘 게이지가 오르내립니다. 게이지가 밝은 구간에 왔을 때 다시 누르세요.</li><li><b>낚아채기</b> 찌 위 말풍선이 빨간 <b>!</b>로 바뀌면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르면 줄의 긴장이 오르고, 떼면 더 빨리 내려가요. 표시가 <b>초록 구간</b> 안에 있는 동안 물고기가 끌려와요.</li><li><b>실패</b> 0%나 100%에 1초 넘게 머물면 놓쳐요. 큰 물고기일수록 초록 구간이 좁고 더 오래 버텨야 해요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
    <div class="fp-result" hidden><span class="fp-result-eyebrow"></span><div class="fp-fish-art"></div><h3></h3><p></p><div class="fp-result-actions"><button class="fp-retry">다시 낚시하기</button><button class="fp-result-quit" type="button">낚시 그만두기</button></div></div>
    <footer class="fp-controls"><button class="fp-action"><span></span></button></footer>`;
   for(const name of ['background','cast-meter','fight','tension-label','tension-tip','distance-label','result','result-eyebrow','fish-art','retry','controls','action'])ui[name]=root.querySelector('.fp-'+name);
@@ -110,7 +110,7 @@ window.RYU_FISHING = (() => {
   if(s.phase==='charge'){const sweep=(s.age/CAST_SWEEP)%2;charge=sweep<1?sweep:2-sweep;if(s.mode==='ice'&&s.age>.45)throwLine();}
   if(s.phase==='cast'&&s.age>.85){setPhase('wait');splash(18);sound('splash');}
   if(s.phase==='wait'&&s.age>=s.waitFor){setPhase('bite');splash(12);sound('bite');}
-  if(s.phase==='bite'&&s.age>s.biteWindow)finish(false,'입질을 놓쳤습니다. 찌가 깊이 잠기고 빛날 때 한 번 눌러 낚아채야 합니다.');
+  if(s.phase==='bite'&&s.age>s.biteWindow)finish(false,'입질을 놓쳤습니다. 말풍선에 빨간 !가 뜨면 바로 눌러 낚아채야 합니다.');
   if(s.phase==='fight'){
    s.fightTime+=dt;s.turn-=dt;s.reelSound-=dt;
    if(s.turn<=0){s.direction=Math.random()<.5?-1:1;s.surge=Math.random()<.38+s.difficulty*.06;s.turn=1.5+Math.random()*1.6;splash(s.surge?9:3);}

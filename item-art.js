@@ -9,6 +9,7 @@ window.RYU_ITEM_ART=(()=>{
  for(const[id,v]of Object.entries(RYU_SEOLLAL_ITEMS)){names[id]=v.name;files[id]='seollal-v1/'+id+'.png';}
  for(const v of [...RYU_ANGLING_DATA.rods,...RYU_ANGLING_DATA.baits]){names[v.id]=v.name;files[v.id]='fishing-progression-v1/'+v.id+'.png';}
  names.fishingJournal='낚시 도감';files.fishingJournal='items/fishingJournal.svg';
+ for(const[id,v]of Object.entries(window.RYU_QUEST_ITEMS||{})){names[id]=v.name;files[id]='items/'+id+'.svg';}
  for(const f of RYU_AQUATIC.added){names[f.id]=f.name;files[f.id]=f.image;}
  for(const[id,f]of Object.entries(RYU_LP.fragments)){names[id]=f.name;files[id]='lp-v1/'+id+'.png';}
  for(const[id,name]of [['egg','계란'],['brokenEgg','깨진 계란']]){names[id]=name;files[id]='chicken-eggs-v1/'+id+'.png';}
@@ -20,7 +21,7 @@ window.RYU_ITEM_ART=(()=>{
  for(const [id,art] of Object.entries(window.RYU_AURA_ART?.items||{}))files[id]=art.icon;
  for(const [id,item] of Object.entries(RYU_JOB_WEAPONS.items)){names[id]=item.name;files[id]=item.imageFile;}
  const byName=Object.fromEntries(Object.entries(names).map(([id,name])=>[name,id]));Object.assign(byName,{'사과차':'tea','물병':'waterBottle','빈병':'emptyBottle'});
- for(const [id,v]of Object.entries(window.RYU_TREASURE_ITEMS||{})){names[id]=v.name;files[id]='treasure-v1/'+id+'.svg';}
+ for(const [id,v]of Object.entries(window.RYU_TREASURE_ITEMS||{})){names[id]=v.name;files[id]='treasure-v1/'+(v.art||id)+'.svg';}
  files.townReturnScroll='items/townReturnScroll.svg';files.returnCrystal=files.townReturnScroll;
  let images={};
  function paint(el,id){if(!files[id])return false;if(el.dataset.itemArt===id&&el.querySelector('img'))return true;el.replaceChildren();el.classList.add('item-art');el.dataset.itemArt=id;const im=document.createElement('img');im.src='assets/'+files[id];im.alt='';im.draggable=false;im.decoding='async';el.append(im);return true;}

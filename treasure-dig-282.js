@@ -9,6 +9,8 @@ window.RYU_TREASURE_ITEMS=Object.freeze({
  // speed: how fast the gauge moves (10 = 강철 삽, three times the first version); lower is easier to hold.
  // fill: how fast the progress bar fills inside the band, relative to 강철 삽.
  woodShovel:{name:'나무 삽',category:'shovel',power:1,price:1000,speed:11,fill:.8,durability:30,desc:'가볍고 손에 잘 맞는 나무 삽. 풀밭이나 모래처럼 무른 땅만 팔 수 있다.'},
+ // The quest shovel from 루비: same as the wood shovel but only 10 durability at most. Not sold in the shop.
+ starterShovel:{name:'나무 삽',category:'shovel',power:1,price:0,speed:11,fill:.8,durability:10,art:'woodShovel',quest:true,desc:'루비에게 받은 나무 삽. 풀밭이나 모래처럼 무른 땅만 팔 수 있다.'},
  ironShovel:{name:'강철 삽',category:'shovel',power:2,price:5000,speed:10,fill:1,durability:50,desc:'묵직하고 튼튼한 강철 삽. 돌길처럼 단단한 땅도 거뜬히 판다.'},
  armyShovel:{name:'군용 야전삽',category:'shovel',power:2,price:10000,speed:8,fill:.7,durability:100,desc:'휴대하기 좋은, 어느 나라의 군인들이 쓰는 삽. 행동이 느려지는 것 같다.'},
  doubleShovel:{name:'삽삽',category:'shovel',power:2,price:10000,speed:20,fill:2.5,durability:20,desc:'머리가 두 개 달린 삽. 빨리 캐낼 수 있지만, 그만큼 쓰기 어렵다.'},
@@ -59,7 +61,7 @@ window.createTreasureDig=(api,old={})=>{
  // (강철 삽 x3 of the first version, the cheaper 나무 삽 x3.6, better shovels later below x3).
  // Fill: a better shovel fills the progress bar faster (나무 삽 3.0 s in the band, 강철 삽 2.4 s).
  const pace=()=>{const v=ITEMS[state.shovel]||ITEMS.woodShovel;return {speed:v.speed/10*3,need:2.4/v.fill};};
- const shovelArt={};for(const id of shovels){const im=new Image();im.src='assets/treasure-v1/'+id+'.svg';shovelArt[id]=im;}
+ const shovelArt={};for(const id of shovels){const im=new Image();im.src='assets/treasure-v1/'+(ITEMS[id].art||id)+'.svg';shovelArt[id]=im;}
  function startDig(holding=false){
   if(!state.shovel){api.toast('삽을 장착해야 땅을 팔 수 있습니다.');return false;}
   const ground=api.ground();
@@ -119,9 +121,8 @@ window.createTreasureDig=(api,old={})=>{
   ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.textAlign='right';ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='#0f1d19e8';ctx.strokeText(String(durab),left+W-2,top-6);ctx.fillStyle=durab<=max*.1?'#ff5a4f':'#f3dca3';ctx.fillText(String(durab),left+W-2,top-6);
   ctx.restore();api.label('발굴 중',x,top-6);
  }
- const QUEST_SHOVEL_WEAR=10;
- function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;// 루비가 빌려주는 나무 삽은 쓰던 것이라 내구도가 10만 남아 있다.
-  if(!state.owned.includes('woodShovel')){state.owned.push('woodShovel');state.wear.woodShovel=QUEST_SHOVEL_WEAR;}state.shovel=state.shovel||'woodShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
+ function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;
+  if(!state.owned.includes('starterShovel')){state.owned.push('starterShovel');state.wear.starterShovel=ITEMS.starterShovel.durability;}state.shovel=state.shovel||'starterShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
  function report(){if(!near()||state.quest!==1||state.found<QUEST.need)return false;state.quest=2;api.gold(500);api.xp(api.rewardXP());api.save();
   api.toast(here().name+': 역시 보는 눈이 있네요! 보물찾기는 축제가 끝나도 계속돼요. 저도 축제에 꼭 갈게요. 다른 마을에도 제 가족들이 있으니 찾아보세요.',7);return true;}
  function choices(npc){
@@ -164,9 +165,9 @@ window.createTreasureDig=(api,old={})=>{
  // The hunters' shop: every shovel, any number at a time (up to 99 of a kind); extra ones wait as spares.
  // Korean particles chosen by the last syllable: 삽삽이 / 나무 삽을.
  const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<=11171&&c%28?a:b);};
- function products(){return shovels.map(id=>({id,name:ITEMS[id].name,desc:ITEMS[id].desc,price:ITEMS[id].price,max:Math.max(1,Math.min(20,99-countOf(id))),costText:ITEMS[id].price.toLocaleString('ko-KR')+' 골드'+(countOf(id)?' · 보유 '+countOf(id)+'개':'')}));}
+ function products(){return shovels.filter(id=>!ITEMS[id].quest).map(id=>({id,name:ITEMS[id].name,desc:ITEMS[id].desc,price:ITEMS[id].price,max:Math.max(1,Math.min(20,99-countOf(id))),costText:ITEMS[id].price.toLocaleString('ko-KR')+' 골드'+(countOf(id)?' · 보유 '+countOf(id)+'개':'')}));}
  function buy(id,n=1){
-  const v=ITEMS[id];n=Math.floor(Number(n));if(!v||v.category!=='shovel'||!(n>=1))return{ok:false,error:'살 수 없는 물건입니다.'};
+  const v=ITEMS[id];n=Math.floor(Number(n));if(!v||v.category!=='shovel'||v.quest||!(n>=1))return{ok:false,error:'살 수 없는 물건입니다.'};
   if(countOf(id)+n>99)return{ok:false,error:josa(v.name,'은','는')+' 99개까지 가지고 있을 수 있습니다.'};
   if(!near())return{ok:false,error:'트레저헌터 가까이에서 사야 합니다.'};
   if(!api.spend(v.price*n))return{ok:false,error:'골드가 부족합니다.'};

@@ -1352,12 +1352,19 @@ function gainXP(n,group=false){xp=Math.round((xp+n)*100)/100;X.notifyEvent(`${gr
 function targets(range,front=false){const [fx,fy]=vector(p.dir);return combatEnemies().filter(m=>!m.dead&&m.hp>0&&dist(p,m)<range&&(!front||(m.x-p.x)*fx+(m.y-p.y)*fy>=0)).sort((a,b)=>dist(p,a)-dist(p,b));}
 function strike(damage,range,cap,front=false){for(const m of targets(range,front).sort((a,b)=>Number(b===autoTarget)-Number(a===autoTarget)).slice(0,cap))hitMonster(m,damage);}
 // v282: R&B notes leave from the fingertip and home in on the selected enemy, or the nearest one on screen.
-function onScreenEnemy(){const half=W/(2*zoom)+20,halfH=H/(2*zoom)+20;let best=null,bd=Infinity;for(const m of combatEnemies()){if(m.dead||!(m.hp>0)||Math.abs(m.x-cam.x)>half||Math.abs(m.y-cam.y)>halfH)continue;const d=Math.hypot(m.x-p.x,(m.y-p.y)*1.4);if(d<bd){bd=d;best=m;}}return best;}
 // R&B: the basic attack turns into the pre-job punch only against an enemy that is right next to the singer
 // (the selected one, or any if nothing is selected). Skills always fire homing notes.
 function rnbMeleeTarget(){if(job!=='rnb')return null;const close=m=>m&&!m.dead&&m.hp>0&&Math.hypot(m.x-p.x,(m.y-p.y)*1.4)<46;
  if(autoTarget&&!autoTarget.dead&&autoTarget.hp>0)return close(autoTarget)?autoTarget:null;return combatEnemies().find(close)||null;}
-function rnbHomingTarget(){return autoTarget&&!autoTarget.dead&&autoTarget.hp>0?autoTarget:basicAttackTarget()||onScreenEnemy();}
+// R&B notes only home in on a monster within the range monsters notice the player from (same rule as aggro).
+// Nothing in range: the note flies straight ahead.
+function inHomingRange(m){return !!m&&!m.dead&&m.hp>0&&dist(p,m)<=RYU_CHAMPIONS.notice(m,m.dungeon?DUNGEON_NOTICE_RANGE:FIELD_NOTICE_RANGE);}
+function rnbHomingTarget(){
+ if(inHomingRange(autoTarget))return autoTarget;
+ const reach=basicAttackTarget();if(inHomingRange(reach))return reach;
+ let best=null,bd=Infinity;for(const m of combatEnemies()){if(!inHomingRange(m))continue;const d=dist(p,m);if(d<bd){bd=d;best=m;}}
+ return best;
+}
 function shoot(damage,delay=0,style='note',target=null){const [dx,dy]=vector(p.dir);const homing=target||(style==='rnb'||job==='rnb'?rnbHomingTarget():null);
  if(homing){const vx=homing.x-p.x,vy=homing.y-p.y;if(Math.abs(vx)>Math.abs(vy)*1.2)p.dir=vx<0?'W':'E';else p.dir=vy<0?'N':'S';}
  const [fx,fy]=vector(p.dir);projectiles.push({x:p.x+fx*16,y:p.y-20+fy*6,dx:homing?fx:dx,dy:homing?fy:dy,damage,delay,life:homing?1.6:.8,maxLife:homing?1.6:.8,style,trail:[],target:homing,lift:job==='rnb'||style==='rnb'?30:0});}
