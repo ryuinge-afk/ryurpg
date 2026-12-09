@@ -97,7 +97,7 @@ window.RYU_JOURNEY = (() => {
  if(window.RYU_ITEM_ART){RYU_ITEM_ART.names.eggCrate='계란 상자';RYU_ITEM_ART.files.eggCrate='items/eggCrate.svg';RYU_ITEM_ART.byName['계란 상자']='eggCrate';}
  function create(old,api){
   const which=migrateTown(old);
-  const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true,called:{},side:{}};
+  const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true,festivalPaid:old?.festivalPaid===true,called:{},side:{}};
   for(const q of SIDE){const v=old?.side?.[q.id];if(Number.isInteger(v)&&v>=0&&v<=(q.kind==='deliver'?4:3))state.side[q.id]=v;}
   for(const t of towns)if(old?.called?.[t.id]===true)state.called[t.id]=true;
   for(const t of towns){
@@ -314,11 +314,17 @@ window.RYU_JOURNEY = (() => {
    if(!t||npc!==target.host||!api.near(npc)||remaining(t).length||!callReady(t))return false;
    const amount=letterReward(t);state.town++;api.reward(amount);api.save();return true;
   }
+  // Inviting every guest finishes the festival: a one-time reward worth half of the Lv.15 bar (56 x 15 x 0.5).
+  const FESTIVAL_BONUS=Math.round(56*15*.5);
+  function festivalFinish(){
+   const t=towns.find(town=>town.festival);
+   if(!t||state.festivalPaid||!state.festival||!t.festival.chain.every(stepDone))return 0;
+   state.festivalPaid=true;api.reward(FESTIVAL_BONUS);api.save();return FESTIVAL_BONUS;
+  }
   function festivalChoice(t,npc){
    const [done,total]=festivalCount(t),guest=nextBond(t),first=api.bondDefinition(t.festival.chain[0]);
    const rows=[[personName(t.host),state.festival],...t.festival.chain.map(id=>[stepName(id),stepDone(id)])];
-   const next=towns[towns.indexOf(t)+1];
-   const choice={id:'journeyFestival',title:t.festival.title,rewards:[(next?next.name+'(으)로 가는 길':'다음 지역으로 가는 길')+' 열림','초대할 때마다 경험치'],
+   const choice={id:'journeyFestival',title:t.festival.title,rewards:['경험치 '+FESTIVAL_BONUS],
     objectives:rows.map(([who,ok],i)=>(ok?'✓ ':'')+(i===0?who+'에게 축제 이야기 듣기':who+' 초대하기'))};
    if(!state.festival){
     choice.detail='곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 먼저 '+first.location.split(' · ').pop()+'의 '+first.name+'부터 만나 보세요.';
@@ -335,7 +341,7 @@ window.RYU_JOURNEY = (() => {
    if(t?.festival&&npc===t.host&&remaining(t).length&&(t.native||[]).every(nativeDone))options.push(festivalChoice(t,npc));
    if(t?.call&&npc===t.host&&!remaining(t).length&&api.firstJob?.()&&!state.called[t.id]&&target!==t){
     options.push({id:'journeyCall',title:t.call.title,summary:'중요 퀘스트 · '+target.name,detail:t.call.detail,
-     objectives:[t.call.goal],rewards:[ro(target.name)+' 가는 길 열림','경험치 '+letterReward(t)],action:'퀘스트 수락',
+     objectives:[t.call.goal],rewards:['경험치 '+letterReward(t)],action:'퀘스트 수락',
      run:()=>{if(!api.near(npc))return false;state.called[t.id]=true;api.save();return true;}});
    }
    if(t&&npc===target.host&&!remaining(t).length&&callReady(t)){
@@ -380,7 +386,7 @@ window.RYU_JOURNEY = (() => {
   // 퀘스트 취소 for a town request: the steps start over and the host offers it again.
   function cancelLocal(id){const t=towns.find(v=>v.id===id);if(!t?.local||localStatus(t)!=='active')return false;delete state.locals[id];api.save();return true;}
   function sideOutside(id){const q=SIDE.find(v=>v.id===id);if(q?.kind==='deliver'&&sideStep(id)===2){state.side[id]=3;api.save();return true;}return false;}
-  return {cancelSide,cancelLocal,sideRows:()=>SIDE.map(q=>{const r=sideInfo(q);return r.state==='active'?{...r,cancelKey:'side:'+q.id}:r;}),sideDone:id=>{const q=SIDE.find(v=>v.id===id);return !!q&&sideDoneQ(q);},sideStep,sideOutside,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
+  return {cancelSide,cancelLocal,sideRows:()=>SIDE.map(q=>{const r=sideInfo(q);return r.state==='active'?{...r,cancelKey:'side:'+q.id}:r;}),sideDone:id=>{const q=SIDE.find(v=>v.id===id);return !!q&&sideDoneQ(q);},sideStep,sideOutside,festivalFinish,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
    mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(t=>{const r=localInfo(t);return r.state==='active'?{...r,cancelKey:'local:'+t.id}:r;}),
    invitedMerchant:()=>!!state.goodwill.village&&!api.bond('nightMerchant')?.questDone,
    bondXP:festivalStepXP};

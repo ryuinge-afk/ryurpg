@@ -61,10 +61,10 @@
   if(!ux||!uy){el.style.removeProperty('translate');return;}
   el.style.translate=((x-r.left-r.width/2)/ux)+'px '+((y-r.top-r.height/2)/uy)+'px';shifted.add(el);
  }
- function move(id,p,view){
+ function move(id,p,view,target){
   const pos=p.positions?.[id]||(id==='chatOpen'?view.reference.chatOpen:
    id==='joystick'&&view.touchWide?{x:86/1280,y:678/800,sx:1.15,sy:1.15}:null);
-  const el=box(id),mark=anchor(id);if(!pos||!el||!mark||el.hasAttribute('data-hud-removed'))return;
+  const el=target||box(id),mark=target||anchor(id);if(!pos||!el||!mark||el.hasAttribute('data-hud-removed'))return;
   if(id.startsWith('chat')&&id!=='chatOpen'&&document.querySelector('#plazaChat')?.dataset.collapsed==='true')return;
   if(/^buff(Meal|Practice|Fortune|Support)/.test(id))el.setAttribute('data-hud-pinned','');
   if(id==='menu'){placeMenu(el,mark,pos,view);return;}
@@ -77,6 +77,9 @@
    const x=view.x(pos.x),y=view.y(pos.y);
    moveCenter(el,mark,clamp(x,w/2,view.w-w/2),clamp(y,h/2,view.h-h/2));
  }
+ // Buffs are not put on the layout's fixed spots: they line up under the minimap from the right edge, the first one
+ // gained on the right and each newer one to its left (see interface-282.css and buff-order-282.js).
+ const BUFF_SLOTS=['buffMeal','buffPractice','buffFortune','buffSupport1','buffSupport2'];
  function renderExtras(p,view){
   if(!p.buttons?.length&&!extraLayer)return;
   if(!extraLayer){extraLayer=document.createElement('div');extraLayer.className='authored-hud-keys';document.body.append(extraLayer);}
@@ -154,7 +157,7 @@
     if(r.width){moveCenter(dock,dock,map.right-r.width/2,map.bottom+4*view.scale+r.height/2);dock.style.setProperty('--available-buff-width',Math.max(30,(map.right-8)/factor)+'px');}
    }
   }
-  for(const id of Object.keys(p.positions||{}))if(id!=='map')move(id,p,view);
+  for(const id of Object.keys(p.positions||{}))if(id!=='map'&&!BUFF_SLOTS.includes(id))move(id,p,view);
   if(!p.positions?.chatOpen)move('chatOpen',p,view);
   if(view.touchWide&&!p.positions?.joystick)move('joystick',p,view);
   renderExtras(p,view);

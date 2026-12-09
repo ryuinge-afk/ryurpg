@@ -51,7 +51,8 @@ body.moonlight-game #npcDialogue .npc-dialogue-options:has(>:only-child){grid-te
 .npc-dialogue-options small{font-size:12px;line-height:1.4;font-weight:400;color:#6b5d49;margin-top:3px}
 body.moonlight-game #npcDialogue .npc-dialogue-options>button:disabled{opacity:1;color:#736652;background:#efe7d3;border-color:#c7b99d;box-shadow:none}
 body.moonlight-game #npcDialogue :is(.npc-reply,.npc-dialogue-options)>button:hover,
-body.moonlight-game #npcDialogue :is(.npc-reply,.npc-dialogue-options)>button:focus-visible{border-color:#628274;background:#eef0dc}
+html[data-input="key"] body.moonlight-game #npcDialogue :is(.npc-reply,.npc-dialogue-options)>button:focus-visible{border-color:#628274;background:#eef0dc}
+html:not([data-input="key"]) body.moonlight-game :is(#npcDialogue,#affinityPanel,.modal.npc-vn-host) button:focus-visible{outline:none}
 body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="back"],
 body.moonlight-game .modal .npc-return{
   color:#436455!important;border:0!important;background:transparent!important;box-shadow:none!important;

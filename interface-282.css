@@ -327,7 +327,7 @@ body.moonlight-game #affinityPanel .affinity-section h3{margin:0 0 2px}
 /* Phones: the greeting reads like a dialogue box (larger text, room for three lines) and the choices are easier to tap,
    so the first page fills the window instead of leaving a gap above the choices. */
 @media (max-width:560px){
- body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-greeting:not([hidden]){min-height:86px;box-sizing:border-box;padding:12px 14px;font-size:15px;line-height:1.65}
+ body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-greeting:not([hidden]){padding:12px 14px;font-size:15px;line-height:1.65}
  body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-options>button{min-height:47px}
 }
 /* Wider phones (Galaxy Fold cover screen and up): a larger upper body, the window keeps 60% of the width. */
@@ -338,6 +338,19 @@ body.moonlight-game #affinityPanel .affinity-section h3{margin:0 0 2px}
 }
 /* Phones: the quest window's title is the same size as the conversation's name. */
 @media (max-width:560px){body.moonlight-game #affinityPanel .npc-speaker h2{font-size:18px}}
-/* First page: the greeting box takes the room left above the choices (no empty gap in the window). */
-body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-conversation{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
-body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-greeting:not([hidden]){flex:1 1 auto;margin-bottom:12px}
+/* PC: the first page lists its choices one per line like on phones (no empty room above them), and the wide quest
+   window puts 목표 and 보상 side by side so both stay in view. */
+@media (min-width:561px){
+ body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-options{grid-template-columns:minmax(0,1fr)!important}
+ body.moonlight-game #affinityPanel .affinity-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:stretch}
+ body.moonlight-game #affinityPanel .affinity-section>h3,body.moonlight-game #affinityPanel .affinity-section>.quest-part:not([data-part]){grid-column:1/-1}
+}
+/* Buffs under the minimap: the per-kind boxes (meal, practice, fortune, skill) step aside so every buff icon is one row
+   item, and buff-order-282.js can line them up in the order they were gained across all kinds. */
+#statusEffects>:is(#mealBuff,#practiceBuff,.fortune-buff,#activeSkillBuffs):not(.hidden){display:contents!important}
+#statusEffects :is(.meal-buff-item,.practice-buff-item,.active-skill-buff){pointer-events:auto}
+/* Buff row: starts at the right edge under the minimap (oldest buff) and grows to the left, evenly spaced. */
+#statusEffects{flex-direction:row-reverse!important;justify-content:flex-start!important;align-items:center}
+/* A buff that has just appeared (not numbered yet) already sits at the left end, where it belongs. */
+#statusEffects :is(.meal-buff-item,.practice-buff-item,.active-skill-buff){order:99999}
+#statusEffects :is(.meal-buff-item,.practice-buff-item,.active-skill-buff)[data-hud-pinned]{position:relative!important;translate:none!important;scale:none!important}

@@ -1,5 +1,11 @@
 /* Daily conversations and the in-person routes to NPC services. */
 'use strict';
+// The highlight on the focused choice is for keyboard play only; after a tap or a click it stays plain.
+(() => {
+  const root = document.documentElement;
+  addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
+  addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) root.dataset.input = 'key'; }, true);
+})();
 
 function selectDailyNpcStory(entries, key, day) {
   // Shuffle every story once per block. Swapping the first two at a block boundary
@@ -262,9 +268,9 @@ function locationSpeech(person) {
     card.classList.add('npc-measure');
     const h = get('.npc-main').offsetHeight;
     card.classList.remove('npc-measure');
-    // A floor keeps a quest window's goal and reward in view without scrolling
-    // (PC 420px; phones about half the screen, 420–440px).
-    const floor = matchMedia('(max-width:560px)').matches ? Math.round(Math.min(440, Math.max(420, innerHeight * .48))) : 420;
+    // The window is as tall as the first page needs (no empty room); a small floor keeps quest pages usable
+    // for NPCs whose first page is very short (phones 360px, PC 330px). Longer quest pages scroll.
+    const floor = matchMedia('(max-width:560px)').matches ? 360 : 330;
     if (h > 0) document.documentElement.style.setProperty('--npc-fit', Math.max(floor, Math.ceil(h)) + 'px');
   }
   function showResult(title, lines) {
