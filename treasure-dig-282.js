@@ -56,9 +56,9 @@ window.createTreasureDig=(api,old={})=>{
   if(performance.now()<digging.until)return;
   digging=null;readyAt=performance.now()+600;state.digs++;
   const hit=roll();let text='아무것도 나오지 않았습니다.',found=false;
-  if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했다.';found=true;}
-  else if(hit==='stone'){if(api.give('stone',1)){text='작은 돌을 캐냈다.';found=true;}else text='가방이 가득 차서 돌을 두고 왔다.';}
-  else if(hit==='gem'){const id=pickGem();if(api.give(id,1)){text=ITEMS[id].name+'을(를) 발견했다.';found=true;}else text='가방이 가득 차서 '+ITEMS[id].name+'을(를) 두고 왔다.';}
+  if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했습니다.';found=true;}
+  else if(hit==='stone'){if(api.give('stone',1)){text='작은 돌을 캐냈습니다.';found=true;}else text='가방이 가득 차서 돌을 두고 왔습니다.';}
+  else if(hit==='gem'){const id=pickGem();if(api.give(id,1)){text=ITEMS[id].name+'을(를) 발견했습니다.';found=true;}else text='가방이 가득 차서 '+ITEMS[id].name+'을(를) 두고 왔습니다.';}
   if(found&&state.quest===1)state.found=Math.min(QUEST.need,state.found+1);
   api.toast(text,2.6);api.effect(p.x,p.y,found);api.save();
  }

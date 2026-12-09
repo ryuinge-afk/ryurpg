@@ -15,7 +15,8 @@ const OPERATOR = '류현상';
 const $ = selector => document.querySelector(selector);
 const readJSON = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
 const localNick = () => readJSON(SAVE_KEY)?.nickname || '';
-const appNameFor = nick => nick === OPERATOR ? 'ryu-operator-online-v1' : 'ryu-world-online';
+const SINGLE_PLAYER = window.RYU_SINGLE_PLAYER === true;
+const appNameFor = nick => nick === OPERATOR && !SINGLE_PLAYER ? 'ryu-operator-online-v1' : 'ryu-world-online';
 const appFor = name => getApps().find(app => app.name === name) || initializeApp(window.RYU_FIREBASE_CONFIG, name);
 const emailOf = id => id.toLowerCase() + '@' + DOMAIN;
 const validId = id => /^[a-z0-9_]{4,16}$/.test(id);
@@ -53,7 +54,8 @@ function message(error) {
   if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(code)) return '아이디 또는 비밀번호가 맞지 않습니다.';
   if (/weak-password/.test(code)) return '비밀번호는 8자 이상이어야 합니다.';
   if (/too-many-requests/.test(code)) return '시도가 너무 많습니다. 잠시 후에 다시 시도할 수 있습니다.';
-  if (/operation-not-allowed/.test(code)) return '서버에서 아이디 로그인이 아직 꺼져 있습니다. 관리자 설정이 필요합니다.';
+  if (/unauthorized-domain|referer|api-key-not-valid|app-not-authorized/i.test(code)) return '이 게임 주소가 서버에 등록되어 있지 않습니다. 관리자 설정이 필요합니다.';
+  if (/operation-not-allowed|admin-restricted-operation/.test(code)) return '서버에서 아이디 로그인이 아직 꺼져 있습니다. 관리자 설정이 필요합니다.';
   if (/network|offline|unavailable/i.test(code)) return '인터넷에 연결되어 있지 않습니다.';
   if (/permission/i.test(code)) return '서버 저장 권한이 아직 준비되지 않았습니다. 관리자 설정이 필요합니다.';
   return /[가-힣]/.test(code) ? code : '처리하지 못했습니다. 잠시 후에 다시 시도할 수 있습니다.';
@@ -91,30 +93,30 @@ async function upload(force = false) {
 
 async function register(id, password) {
   const nick = localNick();
-  if (!nick) throw Error('캐릭터가 없어 계정을 만들 수 없다.');
-  if (!validId(id)) throw Error('아이디는 영어 소문자·숫자·밑줄 4~16자여야 한다.');
-  if (password.length < 8) throw Error('비밀번호는 8자 이상이어야 한다.');
+  if (!nick) throw Error('캐릭터가 없어 계정을 만들 수 없습니다.');
+  if (!validId(id)) throw Error('아이디는 영어 소문자·숫자·밑줄 4~16자여야 합니다.');
+  if (password.length < 8) throw Error('비밀번호는 8자 이상이어야 합니다.');
   const app = appFor(appNameFor(nick)), auth = getAuth(app);
   await auth.authStateReady();
   let user = auth.currentUser;
-  if (user && !user.isAnonymous) throw Error('이 기기는 이미 계정에 연결되어 있다.');
+  if (user && !user.isAnonymous) throw Error('이 기기는 이미 계정에 연결되어 있습니다.');
   if (!user) {
     // The operator character must keep the player it was registered with; a fresh anonymous player would not match.
-    if (nick === OPERATOR) throw Error('온라인에 연결된 적이 없어 계정을 만들 수 없다. 게임에 한 번 접속한 뒤 다시 시도할 수 있다.');
+    if (nick === OPERATOR && !SINGLE_PLAYER) throw Error('온라인에 연결된 적이 없어 계정을 만들 수 없습니다. 게임에 한 번 접속한 뒤 다시 시도할 수 있습니다.');
     user = (await signInAnonymously(auth)).user;
   }
   const linked = await linkWithCredential(user, EmailAuthProvider.credential(emailOf(id), password));
   sync.write({ id, uid: linked.user.uid, app: app.name, rev: 0 });
-  if (!await upload(true)) throw Error('계정은 만들었지만 첫 저장에 실패했다. 설정 > 계정에서 지금 저장을 누를 수 있다.');
+  if (!await upload(true)) throw Error('계정은 만들었지만 첫 저장에 실패했습니다. 설정 > 계정에서 지금 저장을 누를 수 있습니다.');
 }
 
 async function login(id, password, confirmReplace) {
-  if (!validId(id)) throw Error('아이디는 영어 소문자·숫자·밑줄 4~16자여야 한다.');
+  if (!validId(id)) throw Error('아이디는 영어 소문자·숫자·밑줄 4~16자여야 합니다.');
   const temp = appFor('ryu-account-v1'), tempAuth = getAuth(temp);
   const { user } = await signInWithEmailAndPassword(tempAuth, emailOf(id), password);
   const remote = (await get(ref(getDatabase(temp), ROOT + user.uid))).val();
   await signOut(tempAuth);
-  if (!remote?.data) throw Error('이 계정에 저장된 캐릭터가 없다.');
+  if (!remote?.data) throw Error('이 계정에 저장된 캐릭터가 없습니다.');
   const nick = nickOf(remote.data), here = localNick();
   if (here && !await confirmReplace(here, nick)) return false;
   // Sign in again on the app the game uses for this character so online play keeps the same player.
@@ -187,8 +189,8 @@ function render() {
       '<div class="account-actions"><button type="button" data-act="save" class="primary">지금 저장</button><button type="button" data-act="logout">이 기기에서 로그아웃</button></div>' +
       '<p class="account-note">다른 기기에서는 시작 화면의 <b>계정으로 불러오기</b>로 같은 아이디와 비밀번호를 넣으면 이 캐릭터를 이어서 할 수 있습니다.</p>';
     body.querySelector('.account-lead b').textContent = state.id;
-    body.querySelector('[data-act=save]').onclick = async () => { statusLine.textContent = '저장하고 있다.'; if (await upload(true)) statusLine.textContent = '저장했다.'; };
-    body.querySelector('[data-act=logout]').onclick = async () => { await logout(); statusLine.textContent = '이 기기에서 로그아웃했다. 캐릭터는 계정에 그대로 남아 있다.'; };
+    body.querySelector('[data-act=save]').onclick = async () => { statusLine.textContent = '저장하고 있습니다.'; if (await upload(true)) statusLine.textContent = '저장했습니다.'; };
+    body.querySelector('[data-act=logout]').onclick = async () => { await logout(); statusLine.textContent = '이 기기에서 로그아웃했습니다. 캐릭터는 계정에 그대로 남아 있습니다.'; };
     status();
     return;
   }
@@ -209,10 +211,10 @@ function render() {
   form.onsubmit = async event => {
     event.preventDefault();
     const data = new FormData(form), id = String(data.get('id') || '').trim().toLowerCase(), password = String(data.get('password') || '');
-    if (mode === 'register' && password !== String(data.get('again') || '')) { statusLine.textContent = '비밀번호 확인이 맞지 않다.'; return; }
-    submit.disabled = true; statusLine.textContent = mode === 'register' ? '계정을 만들고 있다.' : '캐릭터를 불러오고 있다.';
+    if (mode === 'register' && password !== String(data.get('again') || '')) { statusLine.textContent = '비밀번호 확인이 맞지 않습니다.'; return; }
+    submit.disabled = true; statusLine.textContent = mode === 'register' ? '계정을 만들고 있습니다.' : '캐릭터를 불러오고 있습니다.';
     try {
-      if (mode === 'register') { await register(id, password); render(); statusLine.textContent = '계정을 만들고 캐릭터를 저장했다.'; }
+      if (mode === 'register') { await register(id, password); render(); statusLine.textContent = '계정을 만들고 캐릭터를 저장했습니다.'; }
       else await login(id, password, (here, there) => Promise.resolve(confirm('이 기기에 있는 \'' + here + '\' 캐릭터 대신 계정의 \'' + (there || '캐릭터') + '\'를 불러오시겠습니까?\n이 기기의 기록은 계정 기록으로 바뀝니다.')));
     } catch (error) { statusLine.textContent = message(error); }
     finally { submit.disabled = false; }
@@ -222,7 +224,7 @@ function render() {
 function showConflict() {
   const bar = $('#accountConflict') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'accountConflict', className: 'account-conflict' }));
   bar.setAttribute('role', 'alertdialog');
-  bar.innerHTML = '<p>다른 기기에서 더 최근에 저장한 기록이 있다.</p><div><button type="button" data-act="load" class="primary">최근 기록 불러오기</button><button type="button" data-act="keep">이 기기 기록 쓰기</button></div>';
+  bar.innerHTML = '<p>다른 기기에서 더 최근에 저장한 기록이 있습니다.</p><div><button type="button" data-act="load" class="primary">최근 기록 불러오기</button><button type="button" data-act="keep">이 기기 기록 쓰기</button></div>';
   bar.querySelector('[data-act=load]').onclick = () => { bar.remove(); loadRemote(); };
   bar.querySelector('[data-act=keep]').onclick = async () => { bar.remove(); conflict = null; await upload(true); };
 }

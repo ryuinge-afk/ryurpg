@@ -192,7 +192,7 @@ window.createWorldOnline = ({ player, homeSnapshot, drawPeer, receiveChat, atCam
 
   function tick(dt) {
     const state = player();
-    if (!state || !config || params.has('test')) return;
+    if (!state || !config || params.has('test') || window.RYU_SINGLE_PLAYER === true) return;
     if (!started) {
       started = true;
       status.hidden = false;

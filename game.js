@@ -1881,7 +1881,7 @@ function openShovelChooser(anchor){
  const title=document.createElement('strong');title.textContent='장착할 삽';box.append(title);
  for(const id of TD.owned()){const v=RYU_TREASURE_ITEMS[id],b=document.createElement('button');b.type='button';const art=document.createElement('span');RYU_ITEM_ART.paint(art,id);b.append(art,document.createTextNode(v.name+(id===TD.equipped()?' · 장착 중':'')));b.disabled=id===TD.equipped();b.onclick=()=>{TD.equip(id);toast(v.name+'\n장착',2);box.remove();renderInventory(inventoryCategory);};box.append(b);}
  if(TD.equipped()){const b=document.createElement('button');b.type='button';b.textContent='삽 해제';b.onclick=()=>{TD.equip(null);box.remove();renderInventory(inventoryCategory);};box.append(b);}
- const note=document.createElement('small');note.textContent=TD.owned().length?'공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있다.':'삽은 달빛 광장의 트레저헌터 루비에게 받을 수 있다. (Lv.8)';box.append(note);
+ const note=document.createElement('small');note.textContent=TD.owned().length?'공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.':'삽은 달빛 광장의 트레저헌터 루비에게 받을 수 있습니다. (Lv.8)';box.append(note);
  const r=anchor.getBoundingClientRect(),z=typeof desktopUiScale==='function'?desktopUiScale():1;document.body.append(box);
  const w=box.offsetWidth,h=box.offsetHeight;box.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right/z-w))+'px';box.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom/z+4))+'px';
  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!box.contains(e.target)){box.remove();document.removeEventListener('pointerdown',off,true);}},true),0);
