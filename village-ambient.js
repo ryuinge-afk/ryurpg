@@ -71,7 +71,7 @@ window.RYU_AMBIENT=(()=>{
   let collection=null;
   const progress=document.createElement('aside');progress.id='eggCollect';progress.className='egg-collection hidden';progress.setAttribute('role','status');progress.setAttribute('aria-label','계란 줍는 중');progress.innerHTML='<div class="egg-collect-icon"><img src="assets/chicken-eggs-v1/egg.png" alt=""><img class="egg-collect-fill" src="assets/chicken-eggs-v1/egg.png" alt=""></div><b>계란 줍는 중</b><div class="egg-collect-progress"><i></i></div>';document.body.append(progress);
   function cancelCollection(){collection=null;progress.classList.add('hidden');progress.classList.remove('collecting');}
-  function nearby(v){const p=api.player();return Math.hypot(p.x-v.x,p.y-v.y)<=72;}
+  function nearby(v){const p=api.player();return Math.hypot(p.x-v.x,p.y-v.y)<=46;}
   function nearest(){if(!api.outdoor())return null;const p=api.player(),v=flock.filter(nearby).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];return v?{kind:'chicken',id:v.id,label:collection?.id===v.id?'계란 줍는 중':Date.now()>=v.eggReadyAt?'계란 얻기':'닭 살펴보기',point:v}:null;}
   function pick(x,y){return api.outdoor()?flock.filter(v=>Math.abs(x-v.x)<23&&y>=v.y-38&&y<=v.y+9).sort((a,b)=>b.y-a.y)[0]||null:null;}
   function interact(id=nearest()?.id){if(collection)return true;const v=flock.find(v=>v.id===id);if(!v||!api.outdoor()||!api.ready()||!nearby(v))return false;if(Date.now()<v.eggReadyAt){api.toast('닭이 계란을 준비하고 있습니다.');return true;}api.stop();v.mode='peck';v.goal=null;v.phase=0;v.wait=1.5;collection={id:v.id,end:Date.now()+1000};progress.classList.remove('hidden','collecting');void progress.offsetWidth;progress.classList.add('collecting');return true;}

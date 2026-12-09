@@ -98,3 +98,47 @@ body.moonlight-game #npcDialogue .npc-vn .npc-dialogue-greeting:not([hidden])::a
 .account-conflict div{display:flex;gap:8px;justify-content:center}
 .account-conflict button{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid #a98b57;background:#fff8e8;font-weight:700}
 .account-conflict button.primary{background:#5d7a52;color:#fff;border-color:#3e5636}
+
+/* Tool slot info window: placeholder outline when nothing is equipped. */
+.purchase-art .purchase-tool-art{display:grid;place-items:center;width:40px;height:40px}
+.purchase-art .purchase-tool-art svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* v291 NPC dialogue: one fixed size on every page, so choosing 대화하기 or a quest never resizes it.
+   The character stands large and unframed on the left; the dialogue panel sits on the right and scrolls inside. */
+body.moonlight-game #npcDialogue>.dialog-card.npc-vn{
+ --npc-h:min(440px,calc(100dvh - 40px));
+ grid-template-columns:minmax(0,38%) minmax(0,1fr);width:min(820px,100%);height:var(--npc-h);max-height:none;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible
+}
+#npcDialogue .npc-vn .npc-figure{background:none!important;border:0!important;overflow:visible;align-items:flex-end}
+#npcDialogue .npc-vn .npc-avatar{height:100%;min-height:0}
+#npcDialogue .npc-vn .npc-avatar :is(img,canvas){filter:drop-shadow(0 12px 16px #0008)}
+#npcDialogue .npc-vn .npc-main{
+ height:100%;overflow:hidden;border:2px solid #493526;border-radius:12px;
+ background:repeating-linear-gradient(7deg,#60442c06 0 2px,transparent 3px 8px),linear-gradient(125deg,#f2e9d3,#eadcba);
+ box-shadow:0 0 0 1px #bf995e,0 0 0 3px #17222180,0 18px 65px #030f1070,inset 0 0 0 1px #d7ba7c
+}
+#npcDialogue .npc-vn .npc-dialogue-body{flex:1 1 auto;min-height:0;overflow-y:auto}
+body.moonlight-game #npcDialogue .npc-vn .panel-close{z-index:2}
+@media (max-width:520px){
+ body.moonlight-game #npcDialogue>.dialog-card.npc-vn{--npc-h:min(540px,calc(100dvh - 150px));grid-template-columns:minmax(0,35%) minmax(0,1fr)}
+ body.moonlight-game #npcDialogue .npc-vn .npc-dialogue-greeting:not([hidden]){font-size:14px;line-height:1.6}
+}
+
+/* v291 item window: kind tag, description, then a separate 효과 line. */
+#purchaseReview .purchase-description .item-kind{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:4px;background:#e9ddbd;color:#594520;font-weight:700;font-size:11.5px;line-height:1.5;white-space:normal}
+#purchaseReview .purchase-description .item-desc{display:block;color:#4f4330}
+#purchaseReview .purchase-description .item-mechanics{display:block;margin-top:10px;padding-top:9px;border-top:1px dashed #c7b98b;color:#2f5546;font-weight:600}
+#purchaseReview .purchase-description .item-mechanics b{display:inline-block;margin-right:7px;padding:0 6px;border-radius:3px;background:#2f5546;color:#fff4d8;font-size:11px;font-weight:700}
+
+/* v291 quest windows: speech first, then 원하는 것 / 진행 / 보상 blocks under tag headings. */
+.quest-parts{display:grid;gap:9px;margin:12px 0 6px;text-align:left}
+.quest-part-block{padding:9px 11px 8px;border:1px solid #cdbb8f;border-radius:8px;background:#fffaf0b8;text-align:left}
+.quest-part-block p{margin:2px 0!important;font-size:13px;line-height:1.55;color:#3d3426;text-align:left}
+:is(.quest-part-block .quest-part-title,#affinityPanel .quest-part h4,body.moonlight-game #npcDialogue .npc-quest-facts h4){display:inline-block;margin:0 0 6px!important;padding:1px 8px;border-radius:4px;background:#2f5546;color:#fff4d8!important;font:700 11.5px/1.6 'Malgun Gothic',sans-serif!important;letter-spacing:0!important;text-transform:none}
+:is(.quest-part-block[data-part="보상"] .quest-part-title,#affinityPanel .quest-part[data-part="보상"] h4,body.moonlight-game #npcDialogue .npc-quest-rewards h4){background:#8a5a1c}
+:is(.quest-part-block[data-part="진행"] .quest-part-title){background:#55606a}
+#affinityPanel .quest-part{padding:9px 11px 8px;border:1px solid #cdbb8f;border-radius:8px;background:#fffaf0b8}
+#npcDialogue .npc-quest-facts{display:grid;gap:9px}
+#npcDialogue .npc-quest-facts section{display:block;padding:9px 11px 8px;border:1px solid #cdbb8f;border-radius:8px;background:#fffaf0b8}
+#npcDialogue .npc-quest-objectives li{grid-template-columns:1.4em 1fr}

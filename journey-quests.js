@@ -230,8 +230,9 @@ window.RYU_JOURNEY = (() => {
   function festivalChoice(t,npc){
    const [done,total]=festivalCount(t),guest=nextBond(t),first=api.bondDefinition(t.festival.chain[0]);
    const rows=[[personName(t.host),state.festival],...t.festival.chain.map(id=>[stepName(id),stepDone(id)])];
-   const choice={id:'journeyFestival',title:t.festival.title,rewards:['다음 지역으로 가는 길','경험치'],
-    objectives:rows.map(([who,ok])=>(ok?'✓ ':'· ')+who)};
+   const next=towns[towns.indexOf(t)+1];
+   const choice={id:'journeyFestival',title:t.festival.title,rewards:[(next?next.name+'(으)로 가는 길':'다음 지역으로 가는 길')+' 열림','초대할 때마다 경험치'],
+    objectives:rows.map(([who,ok],i)=>(ok?'✓ ':'')+(i===0?who+'에게 축제 이야기 듣기':who+' 초대하기'))};
    if(!state.festival){
     choice.detail='곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 먼저 '+first.location.split(' · ').pop()+'의 '+first.name+'부터 만나 보세요.';
     choice.summary='중요 퀘스트 · 축제 초대';choice.action='퀘스트 수락';

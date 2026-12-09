@@ -1,4 +1,4 @@
-window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,verb='구매',inspect=false,run}){
+window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,verb='구매',inspect=false,run,actions=[],art=null,plain=false,kind=''}){
  if(document.querySelector('#purchaseReview'))return;
  const previous=document.activeElement,panel=document.createElement('section');
  panel.id='purchaseReview';panel.className='modal';
@@ -27,12 +27,19 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
  panel.querySelector('h2').textContent=name;
  panel.querySelector('header small').textContent=inspect?'':verb==='판매'?'아이템 판매':'상품 정보';
  const description=panel.querySelector('.purchase-description');
- const info=window.RYU_ITEM_INFO?.(itemId,name);
+ const info=plain?null:window.RYU_ITEM_INFO?.(itemId,name);
  if(info){desc=info.desc;effect=info.effect;}
- description.textContent=desc;description.hidden=!desc&&!effect;
- if(effect){const line=document.createElement('span');line.className='item-mechanics';line.textContent=effect;description.append(line);}
- const id=window.RYU_ITEM_ART?.byName[name];
- if(id)panel.querySelector('.purchase-art').append(RYU_ITEM_ART.element(id));
+ // Three clear lines: kind (회복약, 요리, 하의…), description, then 효과.
+ const kindText=kind||(plain?'':window.RYU_ITEM_KIND?.(itemId,name))||'';
+ let body=String(desc||'');for(const part of kindText.split(' · '))if(part&&body.startsWith(part+' · '))body=body.slice(part.length+3);
+ description.replaceChildren();
+ if(kindText){const k=document.createElement('span');k.className='item-kind';k.textContent=kindText;description.append(k);}
+ if(body){const d=document.createElement('span');d.className='item-desc';d.textContent=body;description.append(d);}
+ if(effect){const line=document.createElement('span');line.className='item-mechanics';const label=document.createElement('b');label.textContent='효과';line.append(label,document.createTextNode(effect));description.append(line);}
+ description.hidden=!kindText&&!body&&!effect;
+ const id=plain?null:window.RYU_ITEM_ART?.byName[name];
+ if(art)panel.querySelector('.purchase-art').append(art);
+ else if(id)panel.querySelector('.purchase-art').append(RYU_ITEM_ART.element(id));
  else panel.querySelector('.purchase-art').textContent='✦';
  const minus=panel.querySelector('[aria-label="수량 줄이기"]'),plus=panel.querySelector('[aria-label="수량 늘리기"]'),confirm=panel.querySelector('.purchase-confirm'),total=panel.querySelector('.purchase-total');const paint=()=>{panel.querySelector('.purchase-quantity b').textContent=n;minus.disabled=n===1;plus.disabled=n===limit;total.replaceChildren();if(priceText)total.textContent=priceText(n);else if(window.RYU_SHOP_UI)total.append(RYU_SHOP_UI.gold(Math.floor(price*n)));else total.textContent=(price*n).toLocaleString('ko-KR')+' 골드';};
  minus.onclick=()=>{n=Math.max(1,n-1);paint();};plus.onclick=()=>{n=Math.min(limit,n+1);paint();};
@@ -48,6 +55,8 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
   panel.querySelector('header small').hidden=true;
   confirm.hidden=true;
   cancel.textContent='확인';
+  // Tool slots add their own buttons (such as changing the equipped rod) next to 확인.
+  for(const action of actions){const extra=document.createElement('button');extra.type='button';extra.className='purchase-confirm';extra.textContent=action.label;extra.onclick=()=>{close();action.run();};cancel.after(extra);}
  }else paint();
  const card=window.RYU_MONSTER_CARDS?.byItem(itemId||id);
  if(card)showMonsterCard(panel,card);

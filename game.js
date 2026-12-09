@@ -88,6 +88,23 @@ let lootBag={};for(const id of Object.keys(ITEM_META))if(!RYU_COOKING_ITEMS[id])
 const SINGLE_PLAYER=window.RYU_SINGLE_PLAYER===true;
 if (!MOUNT_TEST_MODE && !MAP_PREVIEW_MODE && !SINGLE_PLAYER) { try { RYU_OPERATOR_CHARACTER.retireLegacy(localStorage); } catch {} }
 let saved=null;try{saved=MOUNT_TEST_MODE?null:JSON.parse(localStorage.getItem(SAVE)||'null');}catch{}
+// Settings → 퀘스트 초기화 sets a flag and reloads; the saved quests start over here, before any area reads them.
+// Level, job, gear, items, gold and NPC friendship stay as they are. The player wakes up back in 달빛 마을.
+const QUEST_RESET_FLAG='ryu-quest-reset-pending';
+function resetQuestProgress(s){
+ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ s.journey={version:2,town:0,locals:{},goodwill:obj(s.journey?.goodwill)?s.journey.goodwill:{},festival:false};
+ if(obj(s.affinity?.npcs))for(const v of Object.values(s.affinity.npcs))if(obj(v)){v.questAccepted=false;v.questDone=false;}
+ if(obj(s.treasure))Object.assign(s.treasure,{quest:0,found:0});
+ if(obj(s.moon)){const m=s.moon;Object.assign(m,{active:false,position:null});
+  if(obj(m.rift))Object.assign(m.rift,{active:false,status:0,mask:0});
+  const f=m.frontiers;if(obj(f)){Object.assign(f,{region:null,position:null,quest:false,kills:0,completions:0,eraSong:0,eraSongLegacy:false});
+   if(obj(f.ice))Object.assign(f.ice,{scene:'blizzard',pathQuest:0,pathKills:0,pathCompletions:0,castleQuest:0,bossProof:false});
+   if(obj(f.seollal))Object.assign(f.seollal,{scene:'village',quest:0,kills:0});
+   if(obj(f.christmas))Object.assign(f.christmas,{santaAccepted:false,stamps:[],hat:false,rudolphAccepted:false,parcelDay:'',parcelIds:[],rudolphDays:[],snowAccepted:false,snowRewarded:false,builds:[],snowReady:{}});}}
+ s.questGuidePinned=false;s.questNotice=false;return s;
+}
+try{if(saved&&localStorage.getItem(QUEST_RESET_FLAG)==='1'){saved=resetQuestProgress(saved);localStorage.setItem(SAVE,JSON.stringify(saved));localStorage.removeItem('ryu-quest-tracking-v1');}localStorage.removeItem(QUEST_RESET_FLAG);}catch{}
 // Both historical scroll IDs now address the same stack, including shortcuts and bank storage.
 function mergeReturnScrolls(items){if(!items||!Object.hasOwn(items,'townReturnScroll'))return;const count=Math.max(0,Math.trunc(Number(items.townReturnScroll)||0));items.returnCrystal=Math.max(0,Math.trunc(Number(items.returnCrystal)||0))+count;delete items.townReturnScroll;}
 mergeReturnScrolls(saved?.lootBag);mergeReturnScrolls(saved?.bank?.items);
@@ -1024,6 +1041,7 @@ function drawFloatingText(){
   ctx.globalAlpha=Math.min(1,f.t*2);text(f.text,f.x,f.y,14,f.color);
  }
  ctx.globalAlpha=1;
+ TD?.drawGauge?.();
 }
 function drawContact(e){
  const k=Math.min(1,Math.max(0,1-e.t/e.total)),size=e.critical?48:20;
@@ -1606,6 +1624,32 @@ window.RYU_CONSUMABLE_INFO=(id,name)=>{
  if(!id&&name)id=Object.keys(SHORTCUT_ITEMS).find(k=>(ITEM_META[k]?.name||SHORTCUT_ITEMS[k]?.name)===name);
  return consumableDetails(id);
 };
+// The item window shows three lines: what kind of item it is (회복약, 요리, 하의, 재료…), its description, then its effect.
+// Quest windows share one layout: the speech first, then 원하는 것, 진행 and 보상, each under its own tag.
+window.RYU_QUEST_PARTS=(parent,parts)=>{
+ const wrap=document.createElement('div');wrap.className='quest-parts';
+ for(const [title,lines] of [['원하는 것',parts.want],['진행',parts.progress],['보상',parts.reward]]){
+  const list=(Array.isArray(lines)?lines:[lines]).filter(Boolean);if(!list.length)continue;
+  const sec=document.createElement('section'),h=document.createElement('h4');sec.className='quest-part-block';sec.dataset.part=title;h.className='quest-part-title';h.textContent=title;sec.append(h);
+  for(const line of list){if(line instanceof Node){sec.append(line);continue;}const p=document.createElement('p');p.textContent=line;sec.append(p);}
+  wrap.append(sec);}
+ parent.append(wrap);return wrap;
+};
+window.RYU_ITEM_KIND=(id,name)=>{
+ if(!id&&name)id=Object.keys(ITEMS).find(k=>ITEMS[k].name===name)||Object.keys(ITEM_META).find(k=>ITEM_META[k]?.name===name)||'';
+ const gear=ITEMS[id];if(gear)return [gear.slot,gear.grade,gear.job&&RYU_JOB_WEAPONS.requirement(gear)].filter(Boolean).join(' · ');
+ if(RYU_COOKING_RECIPES.some(r=>r.id===id)||RYU_ERA_FOOD[id]||RYU_SEOLLAL_ITEMS[id]?.category==='consume'||String(consumableFlavor[id]||'').startsWith('요리 · '))return '요리';
+ if(['potion','manaPotion','bakkas'].includes(id))return '회복약';
+ if(Object.hasOwn(SHORTCUT_ITEMS,id)||ITEM_META[id]?.category==='consume')return '소비 아이템';
+ const fish=RYU_FISH.find(f=>f.id===id)||window.RYU_AQUATIC?.byId?.[id];if(fish)return '물고기'+(fish.rarity?' · '+fish.rarity:'');
+ if(MOUNTS[id])return '탈것';if(id==='moonRabbit')return '펫';if(id==='guitar')return '악기';
+ const treasure=window.RYU_TREASURE_ITEMS?.[id];if(treasure)return treasure.category==='shovel'?'삽':id.startsWith('gem')?'원석':'보물';
+ if(ITEM_META[id]?.category==='card')return '몬스터 카드';
+ if(DUNGEON_LOOT[id])return '던전 전리품';
+ const sort=INVENTORY_SORT_INFO[name||ITEM_META[id]?.name||RYU_ITEM_ART.names[id]]?.[1];if(sort)return sort==='채집'?'채집 재료':sort;
+ if(window.RYU_LIFE_ITEMS?.[id])return '재료';
+ return '기타';
+};
 window.RYU_ITEM_INFO=(id,name)=>{
  if(!id&&name)id=Object.keys(ITEMS).find(key=>ITEMS[key].name===name);
  const gear=ITEMS[id];
@@ -1618,7 +1662,7 @@ window.RYU_ITEM_INFO=(id,name)=>{
   if(id==='brokenEgg')return {desc:'껍데기가 깨져서 속이 흘러나온 계란.',effect:''};
   return window.RYU_CONSUMABLE_INFO(id,name);
  }
- const effect=[gear.slot,gear.grade,gear.job&&RYU_JOB_WEAPONS.requirement(gear),gear.power&&'공격력 +'+gear.power,gear.armor&&'방어율 +'+Math.round(gear.armor*100)+'%',gear.rhythm&&'리듬감 +'+gear.rhythm].filter(Boolean).join(' · ');
+ const effect=[gear.power&&'공격력 +'+gear.power,gear.armor&&'방어율 +'+Math.round(gear.armor*100)+'%',gear.rhythm&&'리듬감 +'+gear.rhythm].filter(Boolean).join(' · ');
  return {desc:gear.desc,effect};
 };
 function itemDescription(id){
@@ -1855,14 +1899,26 @@ function renderInventory(category=inventoryCategory){const picking=shortcutAssig
 bindConsumeShortcuts();
 const EQUIP_SLOTS={aura:'오라',gloves:'장갑',wings:'망또 / 날개',helmet:'머리',ring1:'반지 1',ring2:'반지 2',necklace:'목걸이',earring1:'귀걸이 1',earring2:'귀걸이 2',top:'상의',bottom:'하의',shoes:'신발',weapon:'무기',pick:'피크',rod:'낚싯대',shovel:'삽'};
 const EQUIP_PLACEHOLDER_PATHS={pick:'M12 21.5c-2.6-3.1-7.5-9.4-7.5-14C4.5 4.3 7.8 2.5 12 2.5s7.5 1.8 7.5 5c0 4.6-4.9 10.9-7.5 14zM9.5 7.5h5',rod:'M4 21L19 3M19 3v9c0 3-2 4-4 4M15 16a1.6 1.6 0 1 0 0 .1',shovel:'M14 3l7 7-3 1-2 2-8 8-2-2 8-8 2-2zM4 17l3 3',helmet:'M3 14c0-5 4-9 9-9s9 4 9 9v3h-3l-2 3v-6H8v6l-2-3H3z',top:'M8 3l-5 3-2 5 4 2 2-3v11h10V10l2 3 4-2-2-5-5-3c-1 4-7 4-8 0z',bottom:'M5 3h14l1 18h-6l-2-11-2 11H4z M5 6h14',shoes:'M3 8l4 2 3-3 3 5 5 2c2 0 3 1 3 3v2H3z M3 16h18',weapon:'M9 11a5 5 0 1 1 4 4l-8 6-2-2z M12 6l6 6',aura:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',necklace:'M4 4c0 9 3 12 8 14 5-2 8-5 8-14M9 18l3 4 3-4-3-3z',ring1:'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14M9 4l3-3 3 3-3 4z',ring2:'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14M9 4l3-3 3 3-3 4z',earring1:'M12 3c-5 0-5 6 0 6 7 0 7 12 0 12s-7-10-2-12',earring2:'M12 3c-5 0-5 6 0 6 7 0 7 12 0 12s-7-10-2-12',wings:'M12 18C4 20 1 11 3 4c4 1 7 4 9 9 2-5 5-8 9-9 2 7-1 16-9 14M12 13v8',gloves:'M8 20c-3-3-5-6-5-8 0-2 2-2 4 1V5c0-2 3-2 3 0v5-7c0-2 3-2 3 0v7-5c0-2 3-2 3 0v6-3c0-2 3-2 3 0v7l-3 5z'};
+// Tool slots (rod, shovel, pick) open the same info window as other gear on a tap; its 바꾸기 button opens the chooser.
+function toolArt(id,kind){const icon=document.createElement('i');icon.className='purchase-tool-art';if(!id||!RYU_ITEM_ART.paint(icon,id))icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EQUIP_PLACEHOLDER_PATHS[kind]+'"/></svg>';return icon;}
+function openToolInfo(kind,row){
+ if(kind==='rod'){const rod=window.RYU_ANGLING?.view()?.rod;if(!rod)return;
+  const effect=rod.boost?'희귀 어종 유인 +'+Number((rod.boost*100).toFixed(1))+'%':'';
+  RYU_PURCHASE.open({name:rod.name,kind:'낚싯대 · Lv.'+rod.level+'부터 사용',desc:'낚시할 때 쓰는 낚싯대입니다.',effect,inspect:true,plain:true,art:toolArt(rod.id,'rod'),actions:[{label:'바꾸기',run:()=>openRodChooser(row)}]});return;}
+ if(kind==='shovel'){const id=TD?.equipped(),item=id&&RYU_TREASURE_ITEMS[id],owned=TD?.owned()||[];
+  if(item)RYU_PURCHASE.open({name:item.name,kind:'삽',desc:item.desc,effect:(item.power>=2?'단단한 땅까지 팔 수 있음':'풀밭·흙·모래처럼 무른 땅만 팔 수 있음')+' · 공격 버튼을 2초간 꾹 눌러 땅파기',inspect:true,plain:true,art:toolArt(id,'shovel'),actions:[{label:'바꾸기',run:()=>openShovelChooser(row)}]});
+  else RYU_PURCHASE.open({name:'삽',kind:'삽 · 비어 있음',desc:owned.length?'가지고 있는 삽을 골라 장착할 수 있습니다.':'삽은 달빛 광장의 트레저헌터 루비에게 받을 수 있습니다. (Lv.8)',inspect:true,plain:true,art:toolArt(null,'shovel'),actions:owned.length?[{label:'장착하기',run:()=>openShovelChooser(row)}]:[]});
+  return;}
+ RYU_PURCHASE.open({name:'피크',kind:'피크 · 비어 있음',desc:'피크를 장착하는 칸입니다. 지금은 장착할 수 있는 피크가 없습니다.',inspect:true,plain:true,art:toolArt(null,'pick')});
+}
 function rodSlot(){
  const row=document.createElement('div'),icon=document.createElement('i'),copy=document.createElement('div'),label=document.createElement('small'),name=document.createElement('strong');
  const view=window.RYU_ANGLING?.view(),rod=view?.rod;
  row.dataset.slot='rod';row.className='equip-slot inspectable rod-slot';row.tabIndex=0;row.setAttribute('role','button');
  icon.setAttribute('aria-hidden','true');if(!rod||!RYU_ITEM_ART.paint(icon,rod.id))icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EQUIP_PLACEHOLDER_PATHS.rod+'"/></svg>';
  label.textContent=EQUIP_SLOTS.rod;name.textContent=rod?.name||'비어 있음';copy.append(label,name);row.append(icon,copy);
- row.setAttribute('aria-label','낚싯대 · '+(rod?.name||'비어 있음')+' · 눌러서 바꾸기');
- const open=()=>openRodChooser(row);row.onclick=open;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
+ row.setAttribute('aria-label','낚싯대 · '+(rod?.name||'비어 있음')+' · 눌러서 상세 정보');
+ const open=()=>openToolInfo('rod',row);row.onclick=open;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
  return row;
 }
 function shovelSlot(){
@@ -1871,8 +1927,8 @@ function shovelSlot(){
  row.dataset.slot='shovel';row.className='equip-slot inspectable rod-slot';row.tabIndex=0;row.setAttribute('role','button');
  icon.setAttribute('aria-hidden','true');if(!id||!RYU_ITEM_ART.paint(icon,id))icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EQUIP_PLACEHOLDER_PATHS.shovel+'"/></svg>';
  label.textContent=EQUIP_SLOTS.shovel;name.textContent=item?.name||'비어 있음';copy.append(label,name);row.append(icon,copy);
- row.setAttribute('aria-label','삽 · '+(item?.name||'비어 있음')+' · 눌러서 바꾸기');
- const open=()=>openShovelChooser(row);row.onclick=open;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
+ row.setAttribute('aria-label','삽 · '+(item?.name||'비어 있음')+' · 눌러서 상세 정보');
+ const open=()=>openToolInfo('shovel',row);row.onclick=open;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
  return row;
 }
 function openShovelChooser(anchor){
@@ -1912,6 +1968,7 @@ function equipSlot(key){
  label.textContent=EQUIP_SLOTS[key];
  name.textContent=item?.name||'비어 있음';
  copy.append(label,name);row.append(icon,copy);
+ if(key==='pick'&&!item){row.classList.add('inspectable');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','피크 · 비어 있음 · 눌러서 상세 정보');row.onclick=()=>openToolInfo('pick',row);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openToolInfo('pick',row);}};}
  return row;
 }
 function renderEquipment(){RYU_APPEARANCE.setGear(equipment);refreshAppearance();const left=$('#equipmentLeft'),right=$('#equipmentRight');left.replaceChildren();right.replaceChildren();for(const key of ['helmet','ring1','earring1','necklace','wings','earring2','ring2','top','gloves','bottom','shoes','aura'])left.append(equipSlot(key));for(const key of ['weapon','pick','rod','shovel'])right.append(equipSlot(key));}
@@ -2438,9 +2495,12 @@ window.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<ghostClick
 const swallowGhostClick=()=>{ghostClickUntil=performance.now()+600;};
 // v282: holding the attack button for 2 seconds digs with the equipped shovel.
 const clearDigHold=()=>{clearTimeout(digHoldTimer);digHoldTimer=0;};
-const armDigHold=()=>{clearDigHold();if(TD?.canDig())digHoldTimer=setTimeout(()=>{digHoldTimer=0;if(started&&!paused&&!dialogOpen&&!X.busy())TD.startDig();},2000);};
-attackControl.addEventListener('pointerdown',e=>{if(e.button===0)armDigHold();},true);
-for(const type of ['pointerup','pointercancel','pointerleave'])attackControl.addEventListener(type,clearDigHold,true);
+const armDigHold=()=>{clearDigHold();if(TD?.canDig())digHoldTimer=setTimeout(()=>{digHoldTimer=0;if(started&&!paused&&!dialogOpen&&!X.busy())TD.startDig(true);},2000);};
+attackControl.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(TD?.digging()){e.preventDefault();e.stopImmediatePropagation();TD.heat(true);try{attackControl.setPointerCapture(e.pointerId);}catch{}return;}armDigHold();},true);
+for(const type of ['pointerup','pointercancel','pointerleave','lostpointercapture'])attackControl.addEventListener(type,()=>{clearDigHold();TD?.heat(false);},true);
+addEventListener('keydown',e=>{if(e.code!=='Space'||!TD?.digging()||dialogOpen)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)TD.heat(true);},true);
+addEventListener('keyup',e=>{if(e.code==='Space')TD?.heat(false);},true);
+addEventListener('blur',()=>TD?.heat(false));
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&started&&!dialogOpen)armDigHold();});
 addEventListener('keyup',e=>{if(e.code==='Space')clearDigHold();});
 attackControl.onpointerdown=e=>{
@@ -2460,6 +2520,7 @@ attackControl.onclick=e=>{if(e.detail===0)contextAction();};
 $('#skill').onclick=()=>skill();$('#secondBurst').onclick=castSecondBurst;$('#classSkill').onclick=()=>{if(job!=='vocalist')skill(job);};$('#potion').onclick=potion;$('#interact').onclick=talk;
 function setPause(v){paused=v;cancelFieldPointer();keys.clear();joy.x=joy.y=0;$('#pausePanel').classList.toggle('hidden',!v);}
 $('#resume').onclick=()=>setPause(false);
+$('#resetQuests').onclick=()=>{if(!playerName)return;if(!confirm('퀘스트 진행을 모두 처음으로 되돌리시겠습니까?\n레벨·직업·아이템·골드는 그대로 남고, 달빛 마을에서 다시 시작합니다.'))return;save();try{localStorage.setItem(QUEST_RESET_FLAG,'1');}catch{}location.reload();};
 $('#restart').onclick=()=>{if(MOUNT_TEST_MODE){location.reload();return;}if(!confirm('저장된 레벨과 퀘스트를 초기화하시겠습니까?'))return;try{localStorage.removeItem(SAVE);}catch{}location.reload();};
 function openSettings(){if(!started||paused||dialogOpen||X.busy())return;setQuickMenu(false);dialogOpen=true;cancelFieldPointer();keys.clear();joy.x=joy.y=0;applyAudioSettings(false);$('#settingsPanel').classList.remove('hidden');}
 function closeSettings(){$('#settingsPanel').classList.add('hidden');dialogOpen=false;cancelFieldPointer();keys.clear();joy.x=joy.y=0;}
@@ -3757,9 +3818,9 @@ addEventListener('ryu-enter-couple-home',()=>CH.enter());
    return RYU_VILLAGE_GROUND.groundAt(villageLayout(),p.x,p.y);},
   beforeDig:()=>{if(riding()){activeMount=null;mountDemo=false;nextProfileCheck=0;}autoRoute=null;},
   effect:(x,y,hit)=>beep(hit?660:150),area:()=>currentQuestArea(),ctx:()=>ctx,shadow:(x,y)=>shadow(x,y,17,7),label:(t,x,y)=>text(t,x,y,10,'#f3dca3'),
-  hostSpot:area=>{const town=RYU_JOURNEY.towns.find(t=>t.id===area);if(!town)return null;const name=RYU_NPC_AFFINITY.byId[town.host]?.name||town.host,spot=lastLabelSpots.get(name);return spot?{x:spot.x,y:spot.y+96}:null;}});
+  hostSpot:area=>{const town=RYU_JOURNEY.towns.find(t=>t.id===area);if(!town)return null;const name=RYU_NPC_AFFINITY.byId[town.host]?.name||town.host,spot=lastLabelSpots.get(name);return spot?{x:spot.x,y:spot.y+96}:null;}},saved?.treasure);
  const treasureBase={...X};
- X.update=dt=>{treasureBase.update(dt);TD.tick();};
+ X.update=dt=>{treasureBase.update(dt);TD.tick(dt);};
  X.nearest=()=>TD.near()?{kind:'treasureHunter',label:'말 걸기',point:TD.here()}:treasureBase.nearest();
  X.hud=()=>{treasureBase.hud();if(TD.near()&&!dialogOpen&&!X.busy()){$('#attack b').textContent='말 걸기';$('#attack small').textContent='SPACE';$('#attack').disabled=false;$('#attack').classList.add('context-action');}};
  X.interact=()=>{if(TD.near()&&!dialogOpen&&!X.busy()){const r=TD.here(),town=RYU_JOURNEY.towns.find(t=>t.id===r.area);return npcDialogue.openResident({name:r.name,location:(town?.name||'달빛 마을')+(r.area==='village'?' · 광장':''),portrait:'assets/treasure-v1/ruby.svg',nearby:()=>TD.near(),

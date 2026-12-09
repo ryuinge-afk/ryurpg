@@ -46,3 +46,8 @@
 .fp-guide-ok{width:100%;min-height:38px;border:1px solid #b99b5c;border-radius:6px;background:linear-gradient(#f3d891,#d9b462);color:#2c2414;font:700 14px/1 'Noto Sans KR',sans-serif;cursor:pointer}
 .fp-rod-equipped{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 8px;padding:6px 9px;border-radius:6px;background:#ffffff1f;font-size:12px}
 .fp-rod-equipped b{font-size:13px}
+
+/* The catch card offers a way out next to 다시 낚시하기. */
+.fp-result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.fp-result-quit{border:1px solid #dac38899;background:#0f2a2f;color:#ffedc4;border-radius:7px;padding:12px 22px;margin-top:10px}
+.fp-result-quit:hover,.fp-result-quit:focus-visible{background:#164048;outline:none}

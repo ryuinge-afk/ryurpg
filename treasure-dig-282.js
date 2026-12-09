@@ -41,19 +41,32 @@ window.createTreasureDig=(api,old={})=>{
  function pickGem(){const total=gems.reduce((n,id)=>n+(gemWeights[id]||1),0);let r=Math.random()*total;for(const id of gems){r-=gemWeights[id]||1;if(r<=0)return id;}return gems[0];}
  function roll(){const r=Math.random(),strong=power()>=2;const t=strong?[.03,.45,.85]:[.05,.55,.92];return r<t[0]?null:r<t[1]?'gold':r<t[2]?'stone':'gem';}
  function canDig(){return !!state.shovel&&!digging;}
- function startDig(){
+ // Digging plays like boiling in the kitchen: holding the attack button pushes the shovel harder, letting go eases off.
+ // Keep the marker inside the green band for 2.6 seconds to break the ground. Leaving the band after reaching it ends the dig.
+ const DIG={zone:[.43,.69],rise:.36,fall:.24,need:2.6,giveUp:10};
+ const shovelArt={};for(const id of shovels){const im=new Image();im.src='assets/treasure-v1/'+id+'.svg';shovelArt[id]=im;}
+ function startDig(holding=false){
   if(!state.shovel){api.toast('삽을 장착해야 땅을 팔 수 있습니다.');return false;}
   const ground=api.ground();
   if(ground==='inside'){api.toast('건물 안에서는 땅을 팔 수 없습니다.');return false;}
   if(ground==='water'){api.toast('물속은 팔 수 없습니다.');return false;}
   if(ground==='hard'&&power()<2){api.toast('삽이 너무 약해 발굴을 할 수 없습니다.');return false;}
   if(digging||performance.now()<readyAt)return false;
-  api.beforeDig();digging={until:performance.now()+1200,x:api.player().x,y:api.player().y};api.toast('땅을 파고 있습니다.',1.3);return true;
+  api.beforeDig();digging={x:api.player().x,y:api.player().y,value:0,heat:!!holding,dwell:0,entered:false,age:0};
+  if(state.digs<3)api.toast('공격 버튼을 누르고 있으면 힘이 세지고, 떼면 약해집니다. 표시를 초록 칸에 맞춰야 합니다.',4);
+  return true;
  }
- function tick(){
-  if(!digging)return;const p=api.player();
-  if(Math.hypot(p.x-digging.x,p.y-digging.y)>14){digging=null;api.toast('삽질을 멈췄습니다.');return;}
-  if(performance.now()<digging.until)return;
+ function heat(active){if(digging)digging.heat=!!active;}
+ function stopDig(text){digging=null;readyAt=performance.now()+600;api.toast(text,2.4);api.effect(api.player().x,api.player().y,false);}
+ function tick(dt=1/60){
+  if(!digging)return;const p=api.player(),d=digging;
+  if(Math.hypot(p.x-d.x,p.y-d.y)>14){digging=null;api.toast('삽질을 멈췄습니다.');return;}
+  d.age+=dt;d.value=Math.max(0,Math.min(1,d.value+dt*(d.heat?DIG.rise:-DIG.fall)));
+  const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
+  if(inZone){d.entered=true;d.dwell+=dt;}
+  else if(d.entered){stopDig(d.value>DIG.zone[1]?'너무 세게 파서 흙이 무너졌습니다.':'힘이 빠져서 흙이 다시 덮였습니다.');return;}
+  else if(d.age>DIG.giveUp){stopDig('힘을 주지 않아 삽질을 멈췄습니다.');return;}
+  if(d.dwell<DIG.need)return;
   digging=null;readyAt=performance.now()+600;state.digs++;
   const hit=roll();let text='아무것도 나오지 않았습니다.',found=false;
   if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했습니다.';found=true;}
@@ -61,6 +74,22 @@ window.createTreasureDig=(api,old={})=>{
   else if(hit==='gem'){const id=pickGem();if(api.give(id,1)){text=ITEMS[id].name+'을(를) 발견했습니다.';found=true;}else text='가방이 가득 차서 '+ITEMS[id].name+'을(를) 두고 왔습니다.';}
   if(found&&state.quest===1)state.found=Math.min(QUEST.need,state.found+1);
   api.toast(text,2.6);api.effect(p.x,p.y,found);api.save();
+ }
+ // The dig gauge floats above the character's head while digging.
+ function drawGauge(){
+  const d=digging;if(!d)return;const ctx=api.ctx(),p=api.player(),x=Math.round(p.x),y=Math.round(p.y-150);
+  const W=100,H=34,left=x-W/2,top=y-H/2,bar={x:left+30,y:top+10,w:62,h:9};
+  const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#1b2a28e6';ctx.fillRect(left,top,W,H);ctx.strokeStyle=inZone?'#9fe0a8':'#e8d49a';ctx.lineWidth=1.5;ctx.strokeRect(left+.5,top+.5,W-1,H-1);
+  const art=shovelArt[state.shovel];
+  if(art?.naturalWidth){ctx.save();ctx.translate(left+15,top+H/2);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-11,-11,22,22);ctx.restore();}
+  ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y,bar.w,bar.h);
+  ctx.fillStyle=inZone?'#6fd38a':'#4f9c66';ctx.fillRect(bar.x+bar.w*DIG.zone[0],bar.y,bar.w*(DIG.zone[1]-DIG.zone[0]),bar.h);
+  ctx.fillStyle='#fff6d8';ctx.fillRect(Math.round(bar.x+bar.w*d.value)-1,bar.y-3,3,bar.h+6);
+  ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y+bar.h+5,bar.w,4);
+  ctx.fillStyle='#f3dca3';ctx.fillRect(bar.x,bar.y+bar.h+5,bar.w*Math.min(1,d.dwell/DIG.need),4);
+  ctx.restore();api.label('삽질 중',x,top-6);
  }
  function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;if(!state.owned.includes('woodShovel'))state.owned.push('woodShovel');state.shovel=state.shovel||'woodShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
  function report(){if(!near()||state.quest!==1||state.found<QUEST.need)return false;state.quest=2;api.gold(500);api.xp(api.rewardXP());api.save();
@@ -70,15 +99,15 @@ window.createTreasureDig=(api,old={})=>{
   const rewards=['500 골드','경험치 '+api.rewardXP(),'나무 삽'];
   if(state.quest===0){const locked=api.level()<QUEST.level;return[{id:'treasureQuest',title:QUEST.title,locked,
    detail:'반가워요, 저는 보물을 찾아 떠도는 트레저헌터예요. 축제요? 가고 싶지만 오늘 캐야 할 땅이 산더미라서… 제 삽을 빌려드릴 테니 같이 원석을 찾아 주면 일찍 끝낼 수 있을 거예요.',
-   summary:'중요 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 땅 파기','무엇이든 '+QUEST.need+'번 발견하기'],rewards,action:'퀘스트 수락',run:accept}];}
-  if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:'공격 버튼을 2초간 꾹 누르면 그 자리를 팔 수 있습니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발견 '+state.found+' / '+QUEST.need,
+   summary:'중요 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 삽질 시작','버튼을 눌렀다 떼며 머리 위 표시를 초록 칸에 맞추기','무엇이든 '+QUEST.need+'번 발견하기'],rewards,action:'퀘스트 수락',run:accept}];}
+  if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:'공격 버튼을 2초간 꾹 누르면 삽질이 시작됩니다. 누르고 있으면 힘이 세지고, 떼면 약해집니다. 머리 위 표시를 초록 칸에 맞추면 땅이 파집니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발견 '+state.found+' / '+QUEST.need,
    objectives:['발견 '+state.found+' / '+QUEST.need],rewards,action:'완료 보고',disabled:state.found<QUEST.need,run:report}];
   return[];
  }
  function questRow(){
   if(state.quest===2)return {name:QUEST.title,owner:ruby.name,done:true};
   return {name:QUEST.title,owner:ruby.name,active:state.quest===1,waiting:api.level()<QUEST.level,
-   detail:state.quest===1?(state.found>=QUEST.need?'트레저헌터에게 보고':'공격 버튼을 2초간 눌러 땅 파기 · 발견 '+state.found+' / '+QUEST.need):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
+   detail:state.quest===1?(state.found>=QUEST.need?'트레저헌터에게 보고':'공격 버튼을 2초간 꾹 눌러 땅 파기 · 발견'):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
    done:state.found,total:QUEST.need};
  }
  // Same outfit for the whole family: only the brown clothes and hair take the member's gem colour.
@@ -107,7 +136,7 @@ window.createTreasureDig=(api,old={})=>{
   if(state.owned.includes('ironShovel')){api.toast('이미 강철 삽을 가지고 있습니다.');return;}
   RYU_PURCHASE.open({itemId:'ironShovel',name:v.name,desc:v.desc,price:v.price,max:1,run:()=>{if(!near()||!api.spend(v.price)){api.toast('골드가 부족하거나 트레저헌터와 너무 멀습니다.');return false;}state.owned.push('ironShovel');state.shovel='ironShovel';api.save();api.toast('강철 삽을 장착했습니다.');return true;}});
  }
- return {ruby,here,near,canDig,startDig,tick,choices,questRow,draw,drawAway,buyIron,digging:()=>!!digging,
+ return {ruby,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,buyIron,digging:()=>!!digging,
   owned:()=>[...state.owned],equipped:()=>state.shovel,equip:id=>{if(id!==null&&!state.owned.includes(id))return false;state.shovel=id;api.save();return true;},
   serialize:()=>({...state,owned:[...state.owned]}),debug:()=>({...state,digging})};
 };

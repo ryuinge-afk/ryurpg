@@ -298,7 +298,7 @@ function locationSpeech(person) {
       const item=local.find(v=>v.id===selectedQuest&&!v.locked);
       if(!item){showPage('quests');return;}
       topic.textContent=item.title;greeting.hidden=!item.detail;greeting.textContent=item.detail||'';
-      questFacts(facts,'목표',item.objectives,'npc-quest-objectives');
+      questFacts(facts,'원하는 것',item.objectives,'npc-quest-objectives');
       questFacts(facts,'보상',item.rewards,'npc-quest-rewards');
       if(item.action){
         const b=choice(options,'journeyAction',item.action,()=>{

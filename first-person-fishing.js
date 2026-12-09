@@ -31,11 +31,11 @@ window.RYU_FISHING = (() => {
    <div class="fp-cast-meter"><div><i></i><span></span></div><small>밝은 구간에서 놓으면 안정적으로 시작해요</small></div>
    <div class="fp-fight"><div class="fp-meter-label"><span>줄의 긴장</span><b class="fp-tension-label"></b></div><div class="fp-tension-track"><i></i><em></em></div><p class="fp-tension-tip"></p><div class="fp-distance-label"><span>끌어올리기</span><b></b></div><div class="fp-distance"><i></i></div></div>
    <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 길게 누르다가 게이지가 밝은 구간에 올 때 손을 떼세요.</li><li><b>낚아채기</b> 찌가 깊이 잠기고 빛나면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르고 있으면 줄을 감고, 떼면 줄의 긴장이 풀려요.</li><li><b>긴장도</b> 100%가 되면 줄이 끊어지고, 0%가 되면 물고기가 도망가요. 빨간 구간에서는 더 빨리 끌어올려요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
-   <div class="fp-result" hidden><span class="fp-result-eyebrow"></span><div class="fp-fish-art"></div><h3></h3><p></p><button class="fp-retry">다시 낚시하기</button></div>
+   <div class="fp-result" hidden><span class="fp-result-eyebrow"></span><div class="fp-fish-art"></div><h3></h3><p></p><div class="fp-result-actions"><button class="fp-retry">다시 낚시하기</button><button class="fp-result-quit" type="button">낚시 그만두기</button></div></div>
    <footer class="fp-controls"><button class="fp-action"><span></span><small></small></button><div class="fp-key-help">Space · 누르기와 떼기</div></footer>`;
   for(const name of ['background','place-note','phase','message','hint','cast-meter','fight','tension-label','tension-tip','distance-label','result','result-eyebrow','fish-art','retry','controls','action','key-help'])ui[name]=root.querySelector('.fp-'+name);
   ui.loadout=root.querySelector('.fp-loadout');ui.guide=root.querySelector('.fp-guide');
-  root.querySelector('.fp-quit').onclick=()=>close();root.querySelector('.fp-guide-open').onclick=()=>showGuide(true);
+  root.querySelector('.fp-quit').onclick=()=>close();root.querySelector('.fp-result-quit').onclick=()=>close();root.querySelector('.fp-guide-open').onclick=()=>showGuide(true);
   root.querySelector('.fp-guide-ok').onclick=()=>{if(root.querySelector('.fp-guide-skip input').checked)try{localStorage.setItem(GUIDE_KEY,'1');}catch{}hideGuide();};
   ui.loadout.onchange=e=>{
    const gear=window.RYU_ANGLING;
@@ -116,7 +116,7 @@ window.RYU_FISHING = (() => {
    const d=s.difficulty,force=s.surge?1:0;
    const pace=[.62,.70,.78,.86,.95][d],ease=[.50,.58,.66,.74,.82][d],reel=[.26,.22,.19,.16,.14][d];
    s.tension=clamp(s.tension+dt*(held?pace*(1+force*.30):-ease));
-   s.progress=clamp(s.progress+dt*(held?reel*(s.tension>.82?1.7:1):-.05));
+   s.progress=clamp(s.progress+dt*(held?reel*(s.tension>.82?1.7:1):-.10));
    s.fishX+=(.5+s.direction*(s.mode==='ice'?.052:.18)*(1-s.progress*.5)-s.fishX)*Math.min(1,dt*2.4);
    if(held&&s.reelSound<=0){s.reelSound=.19;sound('reel');}
    if(s.progress>=1)finish(true);else if(s.tension>=1)finish(false,'줄의 긴장이 100%가 되어 끊어졌습니다. 빨간 구간에서는 잠깐씩 버튼을 놓아야 합니다.');else if(s.tension<=0)finish(false,'줄의 긴장이 0%가 되어 물고기가 도망갔습니다. 너무 오래 놓지 말아야 합니다.');else if(s.fightTime>90)finish(false,'물고기가 깊은 곳으로 숨어 버렸습니다. 다시 도전할 수 있습니다.');
