@@ -1,0 +1,24 @@
+.affinity-detail{min-width:0}
+.affinity-meter>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#3a5041}
+.affinity-meter strong{font-size:15px}.affinity-meter span,.affinity-section small{font-size:12px;color:#675c4c;line-height:1.5}
+.affinity-meter progress{display:block;width:100%;height:8px;margin:7px 0 13px;accent-color:#64836d}
+.affinity-view-tabs{display:flex;gap:6px;margin:0 0 15px}.affinity-view-tabs button{flex:1}
+body.moonlight-game #affinityPanel :is(.affinity-body button,.affinity-gift select){
+  min-height:40px;padding:7px 11px;border:1px solid #bba882;border-radius:6px;color:#473e32;
+  font:600 14px/1.45 'Malgun Gothic',sans-serif;white-space:normal;background:#faf3df;touch-action:manipulation
+}
+body.moonlight-game #affinityPanel .affinity-view-tabs button[aria-pressed=true]{color:#faf0d8;background:#37564b;border-color:#37564b}
+body.moonlight-game #affinityPanel .affinity-body button:not(:disabled):hover{border-color:#587863}
+body.moonlight-game #affinityPanel :is(.affinity-section,.affinity-memory) h3{margin:0 0 5px;font-size:15px;line-height:1.5}
+.affinity-section p,.affinity-memory p{margin:0 0 10px;font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.affinity-section>small{display:block;margin-top:7px}
+.affinity-gift{display:flex;align-items:center;gap:7px}
+body.moonlight-game #affinityPanel .affinity-gift select{flex:1;min-width:0;max-width:100%;font-weight:400}
+.affinity-gift button{flex:none}
+.affinity-cost{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:9px 0}.affinity-cost .missing{color:#7b685c}
+.affinity-rewards>div{display:flex;align-items:center;justify-content:space-between;gap:9px;border-bottom:1px solid #cdbf9f;padding:5px 0}
+.affinity-rewards strong{display:block;font-size:13px;color:#655844}.affinity-rewards span{font-size:14px}.affinity-rewards button{min-width:65px}
+.affinity-memory{margin:14px 0 0}.affinity-memory p{margin:0}
+.affinity-message{margin:12px 0 0;color:#345a49!important;font-weight:600;font-size:13px}
+.affinity-message:empty{display:none}.affinity-message.is-error{color:#96403b!important}
+@media(max-width:520px){body.moonlight-game #affinityPanel :is(.affinity-body button,.affinity-gift select){min-height:44px}.affinity-gift{gap:5px}}

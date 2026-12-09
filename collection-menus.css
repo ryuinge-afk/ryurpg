@@ -1,0 +1,102 @@
+/* One stable frame per collection. The page, rather than the window header, scrolls. */
+#mountPanel>.mount-card,#lifePanel>.life-card {
+  display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden!important;
+  width:min(540px,94vw); max-width:94vw; height:min(405px,89dvh); max-height:89dvh;
+  text-align:start;
+}
+#lifePanel>.life-card {width:min(640px,94vw); height:min(540px,89dvh)}
+#lifePanel[data-page="craft"]>.life-card {width:min(780px,94vw);height:min(660px,89dvh)}
+#mountPanel .ml-window-head,#lifePanel .ml-window-head {margin-bottom:13px}
+#mountPanel [hidden],#lifePanel [hidden] {display:none!important}
+#companionBody,#lifeBody,#lpPanel .lp-content {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b29c73 transparent}
+#mountPanel .collection-tabs,#lifePanel #lifeTabs {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px; flex:none;margin:0 0 12px;
+}
+#mountPanel .collection-tabs button,#lifePanel #lifeTabs button {
+  white-space:nowrap;margin:0;min-height:35px;padding:5px 8px;
+  font-size:14px;line-height:1.35;border:1px solid #b8a276;border-radius:4px;
+  background:#e9ddbe;color:#4c422e;
+}
+#mountPanel .collection-tabs [aria-pressed="true"],#lifePanel #lifeTabs [aria-pressed="true"] {
+  background:#31564a;color:#fff3d6;border-color:#375b49;font-weight:700;
+}
+#mountPanel #mountGrid,#petPanel .pet-empty {display:grid;grid-template-columns:1fr;gap:6px;min-width:0;padding:0;margin:0;background:none;border:0;min-height:0;color:#514631}
+#mountPanel #mountGuide:not([hidden]) {padding:12px;margin:0;font-size:14px;color:#544832}
+#companionBody .mount-item,#petPanel .pet-empty .pet-roster-card {
+  display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;
+  position:static;width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #c2ae84;
+  border-radius:5px;background:#f4ecd8;text-align:start;
+}
+#companionBody .mount-item.active {border-color:#809b86;background:#e8ead5;box-shadow:none}
+#companionBody .mount-preview,#petPanel .pet-roster-card>img {width:50px!important;height:48px!important;object-fit:contain;align-self:center;justify-self:center}
+#companionBody .mount-summary {min-width:0}
+#companionBody .mount-summary strong {margin:0;color:#304237;font:700 15px/1.4 system-ui}
+#companionBody .mount-summary small {font:500 12px/1.45 system-ui;color:#5f6654;letter-spacing:normal}
+#companionBody .mount-summary p {margin:3px 0 0;min-height:0}
+#companionBody .mount-item button,#petPanel .pet-roster-card>button {width:auto!important;max-width:100%;min-height:32px;margin:0;padding:5px 10px;font:650 13px/1.35 system-ui;white-space:nowrap}
+
+#petPanel #petAssistOptions {margin:12px 0 0}
+#lifePanel #lifeMessage:empty,#lpPanel .lp-notice:empty {display:none}
+#lifePanel #lifeMessage,#lpPanel .lp-notice {flex:none;font:600 13px/1.45 system-ui;color:#594724;margin:0 0 8px}
+#lifeBody,#companionBody {flex:1}
+#lifePanel .journal-skills {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+#lifePanel .journal-skill {box-sizing:border-box;min-width:0;display:grid;gap:10px;padding:12px;border:1px solid #cdbc94;border-radius:6px;background:#faf4e2;color:#394238}
+#lifePanel .journal-skill header {display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:7px;align-items:center;background:none;border:0;margin:0;padding:0}
+#lifePanel .journal-skill header>span,#lifePanel .journal-rod img {width:34px;height:34px;object-fit:contain}
+#lifePanel .journal-skill header>div {min-width:0}
+#lifePanel .journal-skill h3,#lifePanel .lp-section-title {margin:0;color:#2c453a;text-align:start;font:750 16px/1.4 system-ui}
+#lifePanel .journal-skill small {display:block;color:#635d4c;font:500 12px/1.45 system-ui;letter-spacing:normal}
+#lifePanel .journal-skill header b {align-self:start;white-space:nowrap;color:#406052;font:700 13px/1.5 system-ui}
+#lifePanel .journal-skill progress,#lpPanel .lp-mission progress {appearance:none;border:0;width:100%;height:6px;background:#ded5bc;border-radius:5px;overflow:hidden}
+#lifePanel progress::-webkit-progress-bar {background:#ded5bc}
+#lifePanel progress::-webkit-progress-value {background:#598473;border-radius:5px}
+#lifePanel progress::-moz-progress-bar {background:#598473;border-radius:5px}
+#lifePanel .journal-skill footer {position:relative;display:block;min-height:20px}
+#lifePanel .journal-skill footer>small {position:absolute;top:0;right:0;font-variant-numeric:tabular-nums}
+#lifePanel .journal-skill summary {width:fit-content;cursor:pointer;color:#4b6554;font:600 12px/1.5 system-ui}
+#lifePanel .journal-skill details p {margin:7px 0 0;color:#534d40;font:400 13px/1.55 system-ui;word-break:keep-all;overflow-wrap:anywhere}
+#lifePanel #lpPanel {display:flex;position:static;inset:auto;transform:none;flex:1;min-height:0;width:100%;flex-direction:column;color:#3d4033}
+#lpPanel .lp-tabs {display:flex;gap:12px;flex:none;border-bottom:1px solid #c9ba96;margin:0 0 10px}
+#lpPanel .lp-tabs button {flex:0 1 auto;width:auto;padding:4px 3px 7px;background:transparent!important;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:#716753!important;font:600 13px/1.35 system-ui}
+#lpPanel .lp-tabs button.active {color:#285848!important;border-bottom-color:#386454}
+#lpPanel .lp-content {flex:1;padding:0 2px 0 0}
+#lpPanel .lp-record,#lpPanel .lp-mission,#lpPanel .lp-player-row {
+  box-sizing:border-box;min-width:0;background:#faf4e2;border:1px solid #cdbc94;border-radius:6px;margin:0 0 7px;padding:11px;word-break:keep-all;
+}
+#lpPanel .lp-record {grid-template-columns:52px minmax(0,1fr);align-items:start;gap:6px 14px}
+#lpPanel .lp-cover {width:50px;height:50px;margin:2px auto;grid-row:1 / span 2}
+#lpPanel .lp-record h3,#lpPanel .lp-mission strong,#lpPanel .lp-player-row strong {margin:0;color:#304438}
+#lpPanel .lp-record p,#lpPanel .lp-record small,#lpPanel .lp-record .lp-cost,#lpPanel .lp-player-row small,#lpPanel .lp-mission small {color:#615943}
+#lpPanel .lp-summary {color:#514935;font-weight:700}
+#lpPanel .lp-row-actions {grid-column:2;display:flex;flex-direction:row;gap:4px;flex-wrap:wrap;justify-content:start}
+#lpPanel .lp-row-actions button {flex:none;min-height:29px;padding:4px 9px}
+#lpPanel .lp-cost {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:12px}
+#lpPanel .lp-cost span {background:#ede4cf;border-radius:3px;padding:3px 7px;color:#2c5142;font-variant-numeric:tabular-nums}
+#lpPanel .lp-cost .missing {opacity:1;color:#695e50}
+#lpPanel .lp-section-title {margin:8px 0;font-size:15px}
+#lpPanel .lp-fragments {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#lpPanel .lp-fragments>div {display:grid;grid-template-columns:27px 1fr auto;align-items:center;gap:5px;padding:6px;border:1px solid #cfbf9a;border-radius:4px;background:#f7eed8}
+#lpPanel .lp-fragments .item-art {width:24px;height:24px;display:grid;place-items:center}
+#lpPanel .lp-fragments img {width:100%;height:100%;object-fit:contain}
+#lpPanel .lp-fragments strong,#lpPanel .lp-fragments b {font:650 12px/1.4 system-ui;color:#384e40}
+#lpPanel .lp-fragments small,#lpPanel .lp-drop-rates {display:block;color:#675d47;font:500 11px/1.45 system-ui}
+#lpPanel .lp-player-row img {width:70px;height:61px;object-fit:contain}
+#lpPanel .lp-player-row small {display:block}
+#lpPanel .lp-notice {margin:5px 0 0}
+.shop-stock-list .instrument-filter {display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 5px;color:#63553d;font-size:12px}
+.instrument-filter select {font:600 13px/1.4 system-ui;min-width:0;max-width:80%;padding:3px 4px;color:#2d463c;border:1px solid #ac9b75;background:#faf3df;border-radius:4px}
+.shop-stock-list:has(.instrument-filter) .shop-product-row .product-copy>small:not(.product-price) {font:650 13px/1.4 system-ui;color:#3b402e}
+.shop-stock-list:has(.instrument-filter) .shop-product-row .item-art {width:29px;height:32px}
+.shop-stock-list:has(.instrument-filter) .shop-product-row .product-price {font:500 11px/1.3 system-ui;color:#685735}
+.shop-product-row .stock-grade {font:600 10px/1.35 system-ui;color:#426957}
+@media(max-width:540px){
+ #mountPanel>.mount-card,#lifePanel>.life-card {max-width:95vw;width:95vw;max-height:90dvh}
+ #lifePanel>.life-card {height:min(602px,90dvh)}
+ #lifePanel .journal-skills {grid-template-columns:1fr;gap:7px}
+ #lifePanel .journal-skill {padding:8px 10px;gap:4px}
+ #lpPanel .lp-fragments {grid-template-columns:1fr}
+ #lpPanel .lp-record {gap:6px 9px;grid-template-columns:40px minmax(0,1fr)}
+ #lpPanel .lp-cover {width:40px;height:40px}
+ #lpPanel .lp-mission {grid-template-columns:minmax(0,1fr) auto;gap:6px}
+}
+

@@ -1,0 +1,62 @@
+/* Whole-tab fills and centered controls; no text baseline offsets for icon buttons. */
+:is(#inventoryTabs,#skillStages,#jobPanel .status-tabs,#types,#questLogTabs)>button{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;line-height:1.2!important;background-clip:border-box!important;background-image:none!important;box-shadow:none!important;transform:none!important}
+:is(#inventoryTabs,#skillStages,#jobPanel .status-tabs,#types,#questLogTabs)>button::before,:is(#inventoryTabs,#skillStages,#jobPanel .status-tabs,#types,#questLogTabs)>button::after{display:none!important}
+:is(#inventoryTabs,#skillStages,#jobPanel .status-tabs,#questLogTabs)>button.active{background:#385c50!important;color:#fff2ce!important;box-shadow:none!important}
+#questPanel #types button[aria-pressed=true]{background:#385c50!important;color:#fff2ce!important;box-shadow:none!important}
+#questPanel #types button{height:33px!important;min-height:33px!important;padding:0 12px!important;background:#d7c9a9!important;box-shadow:none!important}
+#questPanel .contents::before,#questPanel .contents::after,#questPanel #types::before,#questPanel #types::after{display:none!important}
+#questPanel .travel-journal{padding-left:30px!important;box-sizing:border-box}
+#questPanel .dialog-card.travel-journal{height:min(810px,92dvh)!important;margin:0;box-sizing:border-box}
+#questPanel .quest-spread>.ledger{position:absolute;inset:0;margin:0!important;width:100%;height:100%;box-sizing:border-box;background-position:left top!important}
+#questPanel .quest-spread>.chapter-bookmarks{position:absolute;z-index:6;left:-26px;top:45px;width:32px;display:flex;flex-direction:column;gap:5px;overflow:visible;margin:0;padding:0}
+#questPanel .chapter-bookmarks>button{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 45px!important;width:32px;min-width:32px;height:45px;min-height:45px;padding:0 2px;border:1px solid #8d9c7b;border-radius:4px 0 0 4px;background:#b9c8ad;color:#324b39;clip-path:none;text-align:center;cursor:pointer;font-size:11px;line-height:1}
+#questPanel .chapter-bookmarks>button>small{color:inherit;font-size:11px;font-family:inherit;white-space:nowrap}
+#questPanel .chapter-bookmarks>button>span{display:none}
+#questPanel .chapter-bookmarks>button[aria-current=page]{background:#385b4c;color:#fff0c3;border-color:#cfb77e;box-shadow:inset 3px 0 #d2b773}
+#questPanel .chapter-bookmarks>button[data-locked=true]{background:repeating-linear-gradient(135deg,#d4cec3,#d4cec3 4px,#c9c2b6 4px,#c9c2b6 7px);color:#817665;border-color:#aaa08e;cursor:not-allowed}
+#questPanel .chapter-bookmarks>button[data-locked=true]::after{content:'🔒';position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:8px;line-height:1}
+#questPanel .ledger{padding:0!important}
+
+
+#questPanel[data-kind=side] .entry{display:grid;grid-template-columns:30px minmax(0,1fr);gap:7px;width:100%;box-sizing:border-box;padding:10px 0;min-width:0}
+#questPanel[data-kind=side] .entry-copy{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#questPanel[data-kind=side] .entry-title{min-width:0;flex-wrap:wrap}
+#questPanel[data-kind=side] .entry :is(p,small,strong){max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#questPanel[data-kind=side] .entry .crest{width:28px;height:28px}
+#questPanel[data-kind=side] .group{max-width:100%;box-sizing:border-box}
+#questPanel[data-kind=side] .quest-track-entry{max-width:100%;box-sizing:border-box;white-space:nowrap}
+@media(max-width:650px){#questPanel .dialog-card.travel-journal{height:89dvh!important}#questPanel .travel-journal{padding-left:28px!important}#questPanel #types button{padding:0 9px!important}#questPanel .contents{left:7px!important}}
+#hud .tools button,:is(#settingsX,#skillsX,#jobX,#itemX,#questX){display:grid!important;place-items:center;box-sizing:border-box;padding:0!important;line-height:1!important;text-align:center}
+.modal .panel-close{display:grid;place-items:center;padding:0;line-height:1;text-align:center}
+:is(.inventory-sort,.stat-commit,.title-actions,.shop-mobile-tabs)>button{display:flex;align-items:center;justify-content:center;line-height:1.2;text-align:center;box-sizing:border-box}
+#plazaChat #plazaChatFold{display:flex!important;align-items:center;justify-content:center;padding:0!important;box-sizing:border-box;line-height:1;font-size:16px;top:4px;right:50px;width:24px;height:24px;border-radius:4px}
+#plazaChat #plazaChatFold svg{display:block;width:16px!important;height:16px!important;flex:0 0 16px;transform:none;vertical-align:middle}
+#plazaChat[data-collapsed=true]{width:30px!important;height:30px!important;padding:0!important}
+#plazaChat[data-collapsed=true] #plazaChatFold{position:static;width:30px!important;height:30px!important;border-radius:4px!important}
+#plazaChat #plazaChatSize{box-sizing:border-box;display:flex;align-items:center;justify-content:center;top:4px;right:6px;width:40px;height:24px;min-width:0;padding:0;line-height:1;font-size:9px;white-space:nowrap}
+#plazaChat #chatModes{margin-right:78px;min-height:24px}
+#plazaChat #chatModes button{display:flex;align-items:center;justify-content:center;line-height:1;box-sizing:border-box;padding:3px 5px}
+#plazaChat #plazaChatForm{display:grid;grid-template-columns:minmax(0,1fr) 32px 54px;align-items:center;gap:4px}
+#plazaChat #plazaChatInput{height:32px;box-sizing:border-box;padding:0 6px;line-height:normal;min-width:0;font-size:11px}
+#plazaChat .chat-emotes{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0;align-self:center}
+#plazaChat #chatEmoteToggle{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:32px;height:32px;min-width:32px;padding:0!important;margin:0;line-height:1;font-size:20px}
+#plazaChat #chatEmoteToggle :is(img,canvas,svg){display:block;margin:auto;max-width:24px;max-height:24px;object-fit:contain}
+#plazaChat .chat-send-stack{display:flex;align-items:center;justify-content:center;width:54px;height:32px;gap:0;align-self:center}
+#plazaChat .chat-send-stack>button[type=submit]{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:54px;height:32px;padding:0!important;margin:0;line-height:1;font-size:11px;white-space:nowrap}
+#skillsPanel .skills-card{padding:20px 14px}
+#skillsPanel #skillPane>.skill-points{display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:5px;padding:8px 10px}
+#skillsPanel .skill-points>strong{flex:1;min-width:0;font-size:13px;white-space:nowrap}
+#skillsPanel .skill-points>button{display:flex;align-items:center;justify-content:center;position:static;flex:0 0 43px;width:43px;height:26px;box-sizing:border-box;margin:0;padding:0;border:1px solid #a99569;border-radius:4px;background:#365c50;color:#fff1c9;font-size:11px;line-height:1;white-space:nowrap}
+#skillsPanel .skill-points>button:disabled{opacity:.4;cursor:default}
+#skillsPanel .skill-upgrade-card{grid-template-columns:32px minmax(0,1fr) 54px;gap:4px 7px;padding:9px 8px;align-items:start}
+#skillsPanel .skill-upgrade-card>strong{display:flex;align-items:center;gap:6px;min-width:0;min-height:28px;margin:0;font-size:12px;line-height:1.2}
+#skillsPanel .skill-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#skillsPanel .skill-rank{flex:none;white-space:nowrap;font-size:10px;color:#5e6c58}
+#skillsPanel .skill-upgrade-card>p{grid-column:2/4;grid-row:2;margin:0;font-size:11px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+#skillsPanel .skill-upgrade-card>small{display:none}
+#skillsPanel .skill-upgrade-card[data-pending=true]>small{display:block;grid-column:2/4;grid-row:3;font-size:10px;line-height:1.5;color:#22655e}
+#skillsPanel .skill-upgrade-card>button{display:flex;align-items:center;justify-content:center;grid-column:3;grid-row:1;min-width:0;box-sizing:border-box;width:54px;height:28px;margin:0;padding:0;white-space:nowrap;font-size:11px;line-height:1;overflow:hidden}
+#skillsPanel .skill-upgrade-card>.skill-use{grid-column:3;grid-row:4;height:25px;margin-top:3px}
+#skillsPanel .skill-upgrade-card>.buff-select{grid-row:1}
+#skillsPanel .skill-row-icon{width:28px;height:28px;font-size:21px;grid-row:1/3;box-sizing:border-box}
+@media(max-width:400px){#skillsPanel .skills-card{padding-left:10px;padding-right:10px}#skillsPanel .skill-upgrade-card{gap:3px 5px}#skillsPanel .skill-points>strong{font-size:12px}}

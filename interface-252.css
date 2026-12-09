@@ -1,0 +1,39 @@
+/* Header bleed must use the same actual padding as its card. */
+#skillsPanel .skills-card{--ml-px:14px!important;--ml-py:20px!important;padding:20px 14px!important}
+#skillsPanel .skills-card>.ml-window-head{margin-top:-20px!important;margin-left:-14px!important;margin-right:-14px!important;border-radius:5px 5px 0 0}
+@media(max-width:400px){#skillsPanel .skills-card{--ml-px:10px!important;padding-inline:10px!important}#skillsPanel .skills-card>.ml-window-head{margin-left:-10px!important;margin-right:-10px!important}}
+/* Tint the book's complete alpha silhouette, rather than a smaller rectangular patch. */
+#questPanel .ledger::before{inset:0!important;border-radius:0!important;background:var(--book-tint)!important;opacity:.5!important;mix-blend-mode:multiply;mask-image:url('assets/story/chapter-book-transparent.webp');mask-position:left center;mask-repeat:no-repeat;mask-size:200% 100%;pointer-events:none}
+@media(min-width:651px){#questPanel .ledger::before{mask-size:100% 100%}}
+#questTracker[data-compact=true]>header{position:static!important;opacity:1!important;pointer-events:auto!important;display:flex!important;justify-content:flex-end!important;padding:0!important;min-height:20px!important;background:none!important;border:0!important;margin:0!important}
+#questTracker[data-compact=true]>header>strong,#questTracker[data-compact=true]>header>button:last-child{display:none!important}
+#questTracker[data-compact=true]>header>button{display:grid!important;margin:0!important}
+#questPanel .story-volume button.quest-track-entry{min-height:0;font-size:12px;line-height:1.4;padding:5px 9px;border-radius:4px;display:block;margin:6px 0 0}
+/* Match the layout and tint mask to the same full or half book on every tab. */
+@media(min-width:651px){
+ #questPanel .ledger,#questPanel .ledger:has(#chapterPage:not([hidden])){background-size:100% 100%!important;background-position:center!important}
+ #questPanel #storyBook .story-paper{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;column-gap:9%!important;inset:9% 8% 12%!important}
+ #questPanel #storyBook .story-left{display:block;overflow:auto!important;min-height:0!important;padding:0!important}
+ #questPanel #storyBook .story-left>small,#questPanel #storyBook .story-left>h2,#questPanel #storyBook .story-summary{display:block!important}
+ #questPanel #storyBook .story-right{margin:0!important;min-height:0!important;overflow:auto!important;padding:0!important}
+ #questPanel #storyBook .story-paper footer{grid-column:1/-1}
+ #questPanel[data-kind=side] #questLog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:11%;align-content:start}
+ #questPanel[data-kind=side] #questLog>.group{grid-column:1/-1}
+}
+@media(max-width:650px){
+ #questPanel .dialog-card.travel-journal{width:calc(100vw - 4px)!important;max-width:calc(100vw - 4px)!important;padding-left:24px!important;padding-right:0!important}
+ #questPanel .quest-spread>.ledger{inset:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}
+ #questPanel .ledger,#questPanel .ledger:has(#chapterPage:not([hidden])){background-size:200% 100%!important;background-position:left center!important}
+ #questPanel .quest-spread>.chapter-bookmarks{left:-23px;width:25px}
+ #questPanel .chapter-bookmarks>button{width:25px;min-width:25px}
+ #questPanel .contents{left:0!important;right:0!important}
+}
+@media(min-width:651px){
+ #questPanel[data-kind=side] #questLog{display:block!important}
+ #questPanel[data-kind=side] #questLog>.group[open],#questPanel[data-kind=side] #questLog>div.group{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:11%;align-items:start}
+ #questPanel[data-kind=side] #questLog>.group>.group-heading,#questPanel[data-kind=side] #questLog>.group>.empty-log{grid-column:1/-1}
+}
+@media(min-width:651px){
+ #questPanel[data-kind=side] #questLog>.group[open],#questPanel[data-kind=side] #questLog>div.group{display:block!important}
+ #questPanel[data-kind=side] .quest-page-entries{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:11%;align-items:start}
+}

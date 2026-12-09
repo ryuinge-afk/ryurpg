@@ -1,0 +1,11 @@
+#jobPanel .skill-points{padding:12px 0;color:#44351f;font-weight:700;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+#jobPanel .skill-points small{font-weight:400;color:#66533a}
+#jobPanel .skill-upgrade-card{position:relative;padding:14px 100px 14px 12px;margin:8px 0;background:#f9f0db;border:1px solid #bca47a;border-radius:8px;color:#403321}
+#jobPanel .skill-upgrade-card strong{color:#493319}
+#jobPanel .skill-upgrade-card p{margin:7px 0;line-height:1.6;font-size:13px;color:#403321}
+#jobPanel .skill-upgrade-card small{display:block;color:#1f6271;line-height:1.5}
+#jobPanel .skill-upgrade-card button{position:absolute;right:10px;top:12px;padding:9px;color:#fff4d4;background:#23433e;border:1px solid #917944;border-radius:6px}
+#jobPanel .skill-upgrade-card button:disabled{opacity:.45}
+#jobPanel .status-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#jobPanel .status-tabs button{min-width:0!important;padding:8px 3px;font-size:12px}
+@media(max-width:480px){#jobPanel .skill-upgrade-card{padding-right:12px}#jobPanel .skill-upgrade-card button{position:static;margin-top:10px;width:100%}#jobPanel .status-tabs button{font-size:11px}}

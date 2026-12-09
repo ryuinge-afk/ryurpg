@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "류현상 키우기 2 · 달빛 마을",
+  "short_name": "달빛 마을",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#152b2b",
+  "theme_color": "#152b2b",
+  "icons": [
+    {
+      "src": "assets/items/moonMic.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+/* Approved Moonlight paper palette for secondary game interfaces.
+   Module scopes leave the story book, artwork, canvases and game layout intact. */
+body.moonlight-game :is(.guild-card,.guild-world-card,.furniture-card,.life-card,.atelier-card,.christmas-card,.bank-card,.fortune-card,.feature-card) {
+  color:var(--ml-ink,#403a30);
+  color-scheme:light;
+}
+body.moonlight-game :is(.guild-card,.guild-world-card,.christmas-card),
+body.moonlight-game #lifePanel > .life-card {
+  background:repeating-linear-gradient(7deg,#60442c08 0 2px,transparent 3px 8px),linear-gradient(125deg,#f2e9d3,#eadcba);
+  border-color:#9e7745;
+  color:var(--ml-ink,#403a30);
+}
+/* The original atelier deliberately used !important; keep this override local. */
+body.moonlight-game .atelier-card {
+  background:repeating-linear-gradient(7deg,#60442c08 0 2px,transparent 3px 8px),linear-gradient(125deg,#f2e9d3,#eadcba)!important;
+}
+body.moonlight-game :is(.guild-card,.guild-world-card,.furniture-card,.life-card,.atelier-card,.christmas-card,.bank-card,.fortune-card,.feature-card) :is(h2,h3) {
+  color:var(--ml-teal,#294c4b);
+  font-family:"Noto Serif KR",serif;
+}
+body.moonlight-game :is(.guild-card,.guild-world-card,.furniture-card,.life-card,.atelier-card,.christmas-card,.bank-card,.fortune-card,.feature-card) p,
+body.moonlight-game #frontierSpeech {
+  color:var(--ml-ink,#403a30);
+}
+body.moonlight-game :is(.guild-card,.guild-world-card,.furniture-card,.life-card,.atelier-card,.christmas-card,.bank-card,.fortune-card,.feature-card) :is(.eyebrow,.panel-note),
+body.moonlight-game :is(.guild-card,.life-card) small,
+body.moonlight-game :is(.guild-card,.life-card,.atelier-card) header > :is(small,span),
+body.moonlight-game :is(.guild-kicker,.christmas-heading small,.furniture-materials,.furniture-notice,.surface-help,.bank-caption,.bank-intro) {
+  color:var(--ml-muted,#81725a);
+}
+/* Guild management, community and destination panels. */
+body.moonlight-game .guild-card :is(input,select),
+body.moonlight-game .guild-card button:not(.panel-close) {
+  border-color:#bca174;
+  background:#f5ecd4;
+  color:#69583c;
+  box-shadow:inset 0 0 0 2px #f8f0dd66;
+}
+body.moonlight-game .guild-card :is(input,select) { background:#fff6e2; }
+body.moonlight-game .guild-card input::placeholder { color:#8b7a5e; }
+body.moonlight-game .guild-card nav { border-bottom-color:#b69a6488; }
+body.moonlight-game .guild-card nav .active {
+  border-color:#355d50;
+  background:linear-gradient(#385f55,#24493f);
+  color:#f7e5b8;
+  box-shadow:inset 0 2px #d2b37a88;
+}
+body.moonlight-game :is(.guild-grid,.guild-posts) article {
+  border-color:#bfa572;
+  background:linear-gradient(140deg,#fcf3ddaa,#dccca33d);
+}
+body.moonlight-game .guild-muted { color:var(--ml-muted,#81725a)!important; }
+body.moonlight-game .guild-card progress { accent-color:#688861; }
+body.moonlight-game .guild-card button:is([data-action=create],[data-action=claim],[data-action=research],[data-action=cast],[data-action=raid-reward]),
+body.moonlight-game .guild-world-actions button,
+body.moonlight-game .guild-battle-buttons button:last-child {
+  background:linear-gradient(#f1d69a,#d6b16b);
+  border-color:#9e7745;
+  color:#4c361c;
+  box-shadow:inset 0 0 0 2px #ffe8b866,0 2px 0 #967143;
+}
+body.moonlight-game .guild-world-copy .guild-lead { color:#34594e; }
+body.moonlight-game .guild-stage-list span,
+body.moonlight-game .guild-rewards span {
+  background:#d4c19a30;
+  border-color:#bfa572;
+  color:#685335;
+}
+body.moonlight-game .guild-world-message { color:#9a4f3f; }
+body.moonlight-game .guild-destination { background:linear-gradient(110deg,#748b5b1a,transparent); }
+body.moonlight-game .raid-destination { background:linear-gradient(110deg,#8d729a1c,transparent); }
+body.moonlight-game .guild-raid-emblem { color:#846284; }
+body.moonlight-game #guildCanvas { border-color:#a78e5f; }
+body.moonlight-game #guildRaidHud {
+  background:linear-gradient(135deg,#29443ef5,#172f2cf5);
+  border-color:#b29661;
+  color:#f5e8c9;
+  box-shadow:inset 0 0 0 2px #d7ba7c18,0 5px 16px #06181666;
+}
+body.moonlight-game #guildRaidHud small { color:#c9cbb5; }
+
+/* The decorating controls keep their compact placement above the room. */
+body.moonlight-game :is(#homeDecorButton,#guildDecorButton,#homeDecorBar,#guildDecorBar,#furnitureTestBanner) {
+  background:linear-gradient(135deg,#294c43f5,#19372ff5);
+  color:#f3e5bb;
+  border-color:#b49d68;
+  box-shadow:inset 0 0 0 2px #d7ba7c18,0 5px 16px #06181655;
+}
+body.moonlight-game :is(#homeDecorBar,#guildDecorBar) .decor-actions button {
+  background:#f5ecd4;
+  border-color:#bca174;
+  color:#69583c;
+}
+body.moonlight-game :is(#homeDecorBar,#guildDecorBar) [data-act=save] {
+  background:linear-gradient(#f1d69a,#d6b16b);
+  border-color:#9e7745;
+  color:#4c361c;
+}
+body.moonlight-game :is(#homeDecorBar,#guildDecorBar) > a,
+body.moonlight-game #furnitureTestBanner :is(a,button) { color:#f4df9d; }
+body.moonlight-game :is(.furniture-modes,.furniture-styles) button,
+body.moonlight-game .furniture-list > button {
+  background:#f5ecd4;
+  border-color:#bca174;
+  color:#69583c;
+}
+body.moonlight-game :is(.furniture-modes,.furniture-styles) button.active {
+  background:linear-gradient(#385f55,#24493f);
+  border-color:#355d50;
+  color:#f7e5b8;
+}
+body.moonlight-game .furniture-search {
+  background:#fff6e2;
+  border:1px solid #bca174;
+  border-radius:4px;
+  color:#403a30;
+}
+body.moonlight-game .furniture-search::placeholder { color:#81725a; }
+body.moonlight-game .furniture-recipe {
+  background:linear-gradient(140deg,#fcf3ddaa,#dccca33d);
+  border-color:#bfa572;
+}
+body.moonlight-game .furniture-recipe strong { color:#34594e; }
+body.moonlight-game .furniture-recipe small { color:#81725a; }
+body.moonlight-game .furniture-cost { color:#806032; }
+body.moonlight-game .furniture-recipe button {
+  background:linear-gradient(#f1d69a,#d6b16b);
+  border-color:#9e7745;
+  color:#4c361c;
+}
+body.moonlight-game .furniture-cost .missing { color:#9a4f3f;opacity:1; }
+body.moonlight-game .surface-picker {
+  background:repeating-linear-gradient(7deg,#60442c06 0 2px,transparent 3px 8px),linear-gradient(125deg,#f2e9d3,#eadcba);
+  color:#403a30;
+  color-scheme:light;
+  border-color:#9e7745;
+  box-shadow:inset 0 0 0 3px #e4cc9655,0 8px 24px #06181666;
+}
+body.moonlight-game .surface-picker h3 { color:#294c4b;font-family:"Noto Serif KR",serif; }
+body.moonlight-game .surface-picker header small { color:#81725a; }
+body.moonlight-game .surface-close { color:#69583c; }
+body.moonlight-game :is(.surface-tabs,.surface-actions) button,
+body.moonlight-game .surface-picker select {
+  background:#f5ecd4;
+  color:#69583c;
+  border-color:#bca174;
+}
+body.moonlight-game .surface-tabs .active {
+  background:linear-gradient(#385f55,#24493f);
+  color:#f7e5b8;
+  border-color:#355d50;
+}
+body.moonlight-game .surface-actions [data-surface-action=save] {
+  background:linear-gradient(#f1d69a,#d6b16b);
+  color:#4c361c;
+  border-color:#9e7745;
+}
+body.moonlight-game .surface-option {
+  background:#f6ecd5;
+  color:#403a30;
+  border-color:#bfa572;
+}
+body.moonlight-game .surface-option small { color:#81725a; }
+body.moonlight-game .surface-option.active {
+  background:#e0e3c8;
+  outline-color:#487365;
+  border-color:#487365;
+}
+body.moonlight-game .surface-summary.missing { color:#9a4f3f; }
+
+/* Life notebook, recipes, crops and the clothing workshop. */
+body.moonlight-game .life-card button:not(.panel-close),
+body.moonlight-game .life-plots select,
+body.moonlight-game .atelier-content nav button {
+  background:#f5ecd4;
+  color:#69583c;
+  border-color:#bca174;
+}
+body.moonlight-game .life-card button:not(.panel-close) {
+  border-style:solid;
+  border-width:1px;
+  border-radius:4px;
+}
+body.moonlight-game #lifeTabs button.active,
+body.moonlight-game .life-recipes button.active,
+body.moonlight-game .atelier-content nav button.active {
+  background:linear-gradient(#385f55,#24493f);
+  color:#f7e5b8;
+  border-color:#355d50;
+}
+body.moonlight-game .life-recipes button.active small,
+body.moonlight-game .atelier-content nav button.active small { color:#e0d7b6; }
+body.moonlight-game :is(.life-skills,.life-plots) article,
+body.moonlight-game .life-recipe-detail,
+body.moonlight-game .atelier-content article {
+  background:linear-gradient(140deg,#fcf3ddaa,#dccca33d);
+  border-color:#bfa572;
+}
+body.moonlight-game .life-recipe-detail { box-shadow:inset 0 0 0 1px #bfa57266; }
+body.moonlight-game .life-descriptions article { border-color:#b69a6466; }
+body.moonlight-game .life-card .life-muted { color:#81725a; }
+body.moonlight-game :is(#lifeMessage,#atelierMessage) { color:#8b6531; }
+body.moonlight-game :is(.life-cost,#atelierCost) .missing { color:#9a4f3f;opacity:1; }
+body.moonlight-game .life-card button:is([data-act=craft],.life-starter),
+body.moonlight-game #atelierActions button {
+  background:linear-gradient(#f1d69a,#d6b16b);
+  border-color:#9e7745;
+  color:#4c361c;
+  box-shadow:inset 0 0 0 2px #ffe8b866,0 2px 0 #967143;
+}
+body.moonlight-game :is(.life-card,#atelierCraft) progress { accent-color:#688861; }
+body.moonlight-game #cropPicker {
+  background:linear-gradient(125deg,#f2e9d3,#eadcba);
+  color:#403a30;
+  color-scheme:light;
+  border-color:#9e7745;
+  box-shadow:inset 0 0 0 3px #e4cc9655,0 6px 20px #06181666;
+}
+body.moonlight-game #cropPicker strong { color:#294c4b; }
+body.moonlight-game #cropPicker small { color:#81725a; }
+body.moonlight-game .crop-choices button {
+  color:#69583c;
+  background:#f5ecd4;
+  border-color:#bca174;
+}
+body.moonlight-game :is(#lifeGather,#shearingProgress,#christmasProgress) {
+  background:linear-gradient(135deg,#294c43f5,#19372ff5);
+  color:#f3e5bb;
+  border-color:#b49d68;
+  box-shadow:inset 0 0 0 2px #d7ba7c18,0 5px 16px #06181655;
+}
+body.moonlight-game :is(#lifeGather,#shearingProgress,#christmasProgress) progress { accent-color:#b4c587; }
+
+/* Christmas crafting keeps its seasonal illustrations and state cues. */
+body.moonlight-game :is(.christmas-card .xmas-progress-copy,.christmas-card .xmas-build-help,.xmas-build-card .christmas-heading small) { color:#81725a; }
+body.moonlight-game .xmas-stamps span {
+  color:#81725a;
+  background:#f5ecd466;
+  border-color:#bca174;
+}
+body.moonlight-game .xmas-stamps .done { color:#8d6534;border-color:#b89852;background:#e7c87433; }
+body.moonlight-game .xmas-build-steps li { color:#81725a;background:#d4c19a24;border-color:#b69a6477; }
+body.moonlight-game .xmas-build-steps li.current { color:#765525;background:#e5c88c44;border-color:#ad853e; }
+body.moonlight-game .xmas-build-steps li.done { color:#385d50;background:#a8bf9750;border-color:#819b6c; }
+body.moonlight-game .xmas-build-stock { background:#d4c19a30;border-color:#bfa572; }
+body.moonlight-game .xmas-build-stock strong { color:#403a30; }
+body.moonlight-game .xmas-missing,
+body.moonlight-game .xmas-build-stock .xmas-missing { color:#9a4f3f; }
+body.moonlight-game .xmas-ready { color:#3a6950; }
+body.moonlight-game .christmas-card #christmasActions .secondary {
+  background:#f5ecd4;
+  color:#69583c;
+  border-color:#bca174;
+}
+body.moonlight-game .christmas-card #christmasActions .xmas-craft-button:not(:disabled) {
+  background:linear-gradient(#f1d69a,#d6b16b);
+  border-color:#9e7745;
+  color:#4c361c;
+  box-shadow:inset 0 0 0 2px #ffe8b866,0 2px 0 #967143;
+}
+body.moonlight-game #frontierActions button { background:#f5ecd4;color:#69583c;border-color:#bca174; }
+body.moonlight-game #frontierName { color:#294c4b; }
+
+/* Bank slots use the same parchment wells as the approved inventory. */
+body.moonlight-game .bank-wallets > div {
+  background:#d4c19a30;
+  border-color:#baa06f88;
+}
+body.moonlight-game .bank-wallets small { color:#81725a; }
+body.moonlight-game .bank-wallets .shop-gold { color:#8d6534; }
+body.moonlight-game .bank-card input { background:#fff6e2;color:#403a30;border-color:#bca174; }
+body.moonlight-game .bank-card button.active { background:linear-gradient(#385f55,#24493f);border-color:#355d50;color:#f7e5b8; }
+body.moonlight-game .bank-item {
+  background:linear-gradient(140deg,#f5edd9aa,#ddcfad88);
+  border-color:#b9a579;
+  color:#514935;
+  box-shadow:inset 0 0 0 2px #f9efd744,inset 0 2px 6px #6f5d3920;
+}
+body.moonlight-game .bank-item.selected { background:#f5eddb;border-color:#3d7163;box-shadow:inset 0 0 0 2px #69998066; }
+body.moonlight-game .bank-count { color:#614c2b;text-shadow:0 1px #fff1ce; }
+body.moonlight-game .bank-item small { color:#81725a; }
+body.moonlight-game .bank-transfer { background:#d4c19a30;box-shadow:inset 0 0 0 1px #baa06f55; }
+body.moonlight-game .bank-status { color:#8b6531!important; }
+
+/* Daily fortune and attendance. Fountain artwork is intentionally untouched. */
+body.moonlight-game .fortune-card .fortune-name { color:#34594e; }
+body.moonlight-game .fortune-effect { color:#316886; }
+body.moonlight-game .fortune-effect.bad { color:#a14c42; }
+body.moonlight-game .fortune-card .fortune-rule { color:#81725a; }
+body.moonlight-game .fortune-card .fortune-status { color:#8b6531; }
+body.moonlight-game .attendance-grid button {
+  background:linear-gradient(140deg,#fcf3ddaa,#dccca33d);
+  color:#514935;
+  border-color:#bfa572;
+  box-shadow:inset 0 0 0 2px #f9efd744;
+}
+body.moonlight-game .attendance-grid strong { color:#34594e; }
+body.moonlight-game .attendance-grid .attendance-gold { color:#8d6534; }
+body.moonlight-game .attendance-grid small { color:#81725a; }
+body.moonlight-game .attendance-grid .claimed { background:#c6d0af66;color:#56684c; }
+body.moonlight-game .attendance-grid button:not(:disabled) {
+  background:linear-gradient(#f1d69a,#d6b16b);
+  color:#4c361c;
+  border-color:#9e7745;
+  box-shadow:inset 0 0 0 2px #ffe8b866,0 2px 0 #967143;
+}
+body.moonlight-game .attendance-grid button:not(:disabled) :is(strong,small,.attendance-gold) { color:#5e4728; }
+body.moonlight-game .attendance-grid button:disabled { opacity:.78; }
+body.moonlight-game .emote-grid button { background:#f5ecd4;border-color:#bca174; }
+body.moonlight-game .feature-primary { background:linear-gradient(#f1d69a,#d6b16b);color:#4c361c;border-color:#9e7745; }
+
+/* Local hover feedback does not change geometry or selected states. */
+@media(hover:hover) {
+  body.moonlight-game .guild-card button:not(.panel-close):not(.active):not(:disabled):hover,
+  body.moonlight-game .surface-option:not(.active):not(:disabled):hover,
+  body.moonlight-game .life-recipes button:not(.active):not(:disabled):hover,
+  body.moonlight-game .atelier-content nav button:not(.active):not(:disabled):hover,
+  body.moonlight-game .bank-item:not(.selected):not(:disabled):hover,
+  body.moonlight-game .crop-choices button:not(:disabled):hover {
+    background:#fff5d9;
+    border-color:#8b9c6c;
+    box-shadow:inset 0 0 0 1px #b4c48d66;
+  }
+}

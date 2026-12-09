@@ -1,0 +1,53 @@
+.player-trade-card{width:min(640px,calc(100vw - 28px))}
+#playerTradePanel [hidden],#tradeNotice[hidden]{display:none!important}
+#tradeNotice{padding:2px 7px;font-size:10px;margin:3px 4px 0 0}
+.player-trade-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.player-trade-columns section{min-width:0;padding:9px;border:1px solid #b59b6d66;border-radius:6px;background:#e8dcc1}
+.player-trade-columns h3{margin:0 0 6px;font-size:14px;color:#4a3b29}
+.player-trade-list{display:grid;gap:4px;font-size:12px;color:#6d5e47}
+.player-trade-line{display:flex;align-items:center;gap:5px;min-width:0}
+.player-trade-line strong{overflow-wrap:anywhere;flex:1}
+.player-trade-line img{width:19px;height:19px;object-fit:contain;image-rendering:pixelated}
+.player-trade-line button{padding:2px 4px;font-size:10px}
+#tradeOfferEditor{margin-top:10px;display:grid;gap:6px}
+#tradeOfferEditor>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#tradeOfferEditor label{font-size:12px}
+#tradeOfferEditor select,#tradeOfferEditor input{min-width:0;max-width:65%;background:#fffaeb;color:#342b20;border:1px solid #c7af80;padding:5px}
+#tradeQty{width:4rem}#tradeGold{width:8rem}
+.player-trade-actions{margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#tradeAccept,#tradeJoin,#tradeRequest{background:#c7a36d;color:#2c2015;border:1px solid #9e8055}
+
+#playerTradePanel button:not(.panel-close),#tradeRequest{appearance:none;border:1px solid #b59a68;border-radius:4px;background:linear-gradient(#ffefd0,#e5cda0);color:#46331d;font-weight:700;padding:5px 9px}
+#playerTradePanel button:is(#tradeAccept,#tradeJoin),#tradeRequest{background:linear-gradient(#edc584,#bf9352)}
+#playerTradePanel button:disabled{opacity:.55}
+#playerTradePanel .player-trade-line button{padding:2px 5px}
+
+
+.player-target-actions{display:flex;gap:8px;flex-wrap:wrap}
+#playerAddFriend{appearance:none;border:1px solid #b59a68;border-radius:4px;background:linear-gradient(#ffefd0,#e5cda0);color:#46331d;font-weight:700;padding:5px 9px}
+#friendNotice{padding:2px 7px;font-size:10px;margin:3px 4px 0 0}
+#friendNotice[hidden]{display:none!important}
+#friendList [data-presence]{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#friendList [data-presence]::before{content:'';width:7px;height:7px;border-radius:50%;background:#9b8d77}
+#friendList [data-presence="online"]{color:#25623a}
+#friendList [data-presence="online"]::before{background:#39864e}
+
+#playerRequests{position:fixed;z-index:120;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;gap:6px;width:min(390px,calc(100% - 26px));pointer-events:none}
+#playerRequests aside{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #c8a873;border-radius:5px;background:#193932;color:#fff3cd;box-shadow:0 4px 12px #0008;pointer-events:auto}
+#playerRequests aside[hidden],#friendForm[hidden]{display:none}
+#playerRequests strong{flex:1;font-size:13px}
+#playerRequests button,#playerGroupInvite,#friendTabs button{border:1px solid #b59a68;border-radius:4px;background:linear-gradient(#ffefd0,#e5cda0);color:#46331d;padding:5px 9px;font-weight:700}
+#playerRequests button:first-of-type,#friendTabs [aria-selected="true"]{background:linear-gradient(#edc584,#bf9352)}
+#friendTabs{display:flex;gap:7px;margin:8px 0 12px}
+#friendList{max-height:min(45vh,350px);overflow:auto}
+#tradeOfferEditor>#tradeInventory,.player-trade-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));align-items:start;gap:5px}
+#tradeInventory{max-height:145px;overflow:auto}
+#playerTradePanel .trade-inventory-tile,#playerTradePanel .player-trade-line{position:relative;display:grid;justify-items:center;gap:3px;padding:5px;background:#f7e9cb;border:1px solid #bea777;border-radius:4px;min-width:0;font-size:10px;text-align:center}
+#playerTradePanel .trade-inventory-tile[aria-pressed="true"]{outline:2px solid #80551e;outline-offset:-2px}
+#playerTradePanel .trade-inventory-tile img,#playerTradePanel .player-trade-line img{width:27px;height:27px;object-fit:contain;image-rendering:pixelated}
+#playerTradePanel .trade-inventory-tile span,#playerTradePanel .player-trade-line strong{overflow-wrap:anywhere}
+#playerTradePanel .trade-inventory-tile small,#playerTradePanel .player-trade-line small{font-weight:700;color:#674a23}
+
+#playerRequests{top:30%;width:min(390px,calc(100% - 32px));z-index:125}#playerRequests aside{padding:14px 12px;box-shadow:0 8px 24px #0009;border-radius:10px}#playerRequests button{white-space:nowrap}#friendButton #friendNotice{color:#ffd788}#friendButton #friendNotice[hidden],#partyNotice[hidden],#tradeNotice[hidden]{display:none!important}
+
+#jobPanel .status-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#jobPanel .status-tabs button{padding-inline:4px;white-space:nowrap}#mountPanel .status-tabs,#petPanel .status-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#supportPane p{padding:9px 11px;border:1px solid #b29a6750;border-radius:6px}#supportPane strong{color:#efcf90}

@@ -1,0 +1,9 @@
+/* Meaning is conveyed by weight as well as colour. No badge boxes or forced line breaks. */
+.game-emphasis{display:inline!important;font-weight:800!important;font-size:inherit!important;line-height:inherit;letter-spacing:inherit;margin:0!important;padding:0!important;border:0;background:none}
+.emphasis-target{color:#91500d!important}
+.emphasis-place{color:#22638a!important}
+.emphasis-reward{color:#226944!important}
+#questTracker .emphasis-target{color:#ffdc87!important}
+#questTracker .emphasis-place{color:#98d6f6!important}
+#questTracker .emphasis-reward{color:#b9edaa!important}
+

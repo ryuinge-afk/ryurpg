@@ -1,0 +1,80 @@
+window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,verb='구매',inspect=false,run}){
+ if(document.querySelector('#purchaseReview'))return;
+ const previous=document.activeElement,panel=document.createElement('section');
+ panel.id='purchaseReview';panel.className='modal';
+ panel.toggleAttribute('data-inspect',inspect);
+ panel.setAttribute('role','dialog');
+ panel.setAttribute('aria-modal','true');
+ panel.setAttribute('aria-label',name+' '+(inspect?'아이템 정보':verb));
+ panel.setAttribute('aria-describedby','purchaseDescription');
+ panel.innerHTML='<div class="dialog-card purchase-review"><button type="button" class="panel-close" aria-label="닫기">×</button><header class="purchase-heading"><div class="purchase-art"></div><div><small></small><h2></h2></div></header><p id="purchaseDescription" class="purchase-description"></p><div class="purchase-controls"><span>수량</span><div class="purchase-quantity"><button type="button" aria-label="수량 줄이기">−</button><b>1</b><button type="button" aria-label="수량 늘리기">+</button></div></div><div class="purchase-price"><span>합계</span><strong class="purchase-total"></strong></div><div class="purchase-actions"><button type="button" class="purchase-cancel">취소</button><button type="button" class="purchase-confirm"></button></div></div>';
+ const limit=Math.max(1,Math.floor(Number(max)||1));
+ let n=1,running=false;
+ const close=()=>{
+  panel.remove();
+  document.removeEventListener('keydown',key,true);
+  if(previous?.isConnected)previous.focus({preventScroll:true});
+ };
+ const key=e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return;}
+  if(e.key!=='Tab')return;
+  const buttons=Array.from(panel.querySelectorAll('button:not(:disabled)')).filter(button=>button.getClientRects().length);
+  const first=buttons[0],last=buttons.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ };
+ panel.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.stopPropagation();});
+ panel.querySelector('h2').textContent=name;
+ panel.querySelector('header small').textContent=inspect?'':verb==='판매'?'아이템 판매':'상품 정보';
+ const description=panel.querySelector('.purchase-description');
+ const info=window.RYU_ITEM_INFO?.(itemId,name);
+ if(info){desc=info.desc;effect=info.effect;}
+ description.textContent=desc;description.hidden=!desc&&!effect;
+ if(effect){const line=document.createElement('span');line.className='item-mechanics';line.textContent=effect;description.append(line);}
+ const id=window.RYU_ITEM_ART?.byName[name];
+ if(id)panel.querySelector('.purchase-art').append(RYU_ITEM_ART.element(id));
+ else panel.querySelector('.purchase-art').textContent='✦';
+ const minus=panel.querySelector('[aria-label="수량 줄이기"]'),plus=panel.querySelector('[aria-label="수량 늘리기"]'),confirm=panel.querySelector('.purchase-confirm'),total=panel.querySelector('.purchase-total');const paint=()=>{panel.querySelector('.purchase-quantity b').textContent=n;minus.disabled=n===1;plus.disabled=n===limit;total.replaceChildren();if(priceText)total.textContent=priceText(n);else if(window.RYU_SHOP_UI)total.append(RYU_SHOP_UI.gold(Math.floor(price*n)));else total.textContent=(price*n).toLocaleString('ko-KR')+' 골드';};
+ minus.onclick=()=>{n=Math.max(1,n-1);paint();};plus.onclick=()=>{n=Math.min(limit,n+1);paint();};
+ confirm.textContent=verb;
+ confirm.onclick=()=>{if(running||!run)return;running=true;confirm.disabled=true;try{if(run(n)!==false)close();}finally{running=false;confirm.disabled=false;}};
+ const cancel=panel.querySelector('.purchase-cancel');
+ cancel.onclick=close;
+ panel.querySelector('.panel-close').onclick=close;
+ panel.onclick=e=>{if(e.target===panel)close();};
+ if(inspect){
+  panel.querySelector('.purchase-controls').hidden=true;
+  panel.querySelector('.purchase-price').hidden=true;
+  panel.querySelector('header small').hidden=true;
+  confirm.hidden=true;
+  cancel.textContent='확인';
+ }else paint();
+ const card=window.RYU_MONSTER_CARDS?.byItem(itemId||id);
+ if(card)showMonsterCard(panel,card);
+ document.body.append(panel);
+ document.addEventListener('keydown',key,true);
+ (inspect?cancel:confirm).focus({preventScroll:true});
+}};
+function showMonsterCard(panel,card){
+ const doc=panel.ownerDocument,make=(tag,cls,value)=>{const el=doc.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
+ const heading=panel.querySelector('.purchase-heading');
+ panel.querySelector('.purchase-description').remove();
+ const spread=make('div','monster-card-spread'),figure=make('figure','monster-card-face'),top=make('div','monster-card-badges');
+ panel.dataset.monsterCard=card.id;
+ const habitat=RYU_MONSTER_CARDS.primaryHabitat(card);
+ const hp=make('b','monster-card-hp',card.hpText);hp.setAttribute('aria-label','HP '+card.hpText);top.append(hp);
+ if(habitat.emblem!==null){
+  const crest=make('i','monster-card-crest');crest.setAttribute('role','img');crest.setAttribute('aria-label',habitat.label);
+  crest.style.backgroundPosition=(habitat.emblem%5)*25+'% '+Math.floor(habitat.emblem/5)*100/3+'%';top.append(crest);
+ }
+ const portrait=make('img','monster-card-portrait');portrait.src=RYU_MONSTER_CARD_ART.portraits[card.id];portrait.alt=card.baseName;
+ figure.append(portrait,top,make('figcaption','',card.baseName));
+ const info=make('section','monster-card-info'),title=make('h2','',card.monsterName),stats=make('dl');
+ stats.id='purchaseDescription';
+ for(const [label,value] of [['HP',card.hpText],['공격방식',card.attackType],['서식지',habitat.label]]){
+  const row=make('div');row.append(make('dt','',label),make('dd','',value));stats.append(row);
+ }
+ info.append(title,stats);spread.append(figure,info);heading.replaceWith(spread);
+}
+RYU_PURCHASE.bind=function(node,details,action){node.tabIndex=0;node.setAttribute('role','button');node.setAttribute('aria-label',details.name+' · '+(details.verb||'구매')+' 수량 선택');node.oncontextmenu=e=>e.preventDefault();node.onpointerdown=null;node.onpointerup=null;node.onpointercancel=null;node.classList.remove('trade-holding');node.onclick=e=>{e.preventDefault();action();};node.onkeydown=e=>{if(node.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();action();}};};
+RYU_PURCHASE.bindButton=function(node,details){const action=node.onclick;this.bind(node,details,action);};

@@ -1,0 +1,25 @@
+/* The field captures movement; dialog contents keep native touch scrolling. */
+html,body.moonlight-game{touch-action:auto}
+body.moonlight-game .modal,.modal :where(.dialog-card,nav,fieldset,ul,article,button,label,select){touch-action:pan-y}
+body.moonlight-game .modal button{touch-action:pan-y}
+#travelPanel>.travel-card{display:flex;flex-direction:column;overflow:hidden!important;min-height:0}
+#travelPanel #travelOffers{overflow-y:auto;overflow-x:hidden;min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+#travelPanel .ml-window-head,#travelPanel #travelText{flex:none}
+#travelText:empty{display:none}
+#jobPanel .title-list,#skillPane,#companionBody,#petBody{touch-action:pan-y;overscroll-behavior-y:contain}
+.return-town-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.return-town-list .gate-route{display:flex;justify-content:flex-start;align-items:center;gap:8px;padding:8px!important;min-width:0}
+.return-town-list strong{font-size:13px;line-height:1.25;text-align:left;word-break:keep-all}
+.return-town-emblem{display:block;flex:0 0 30px;width:30px;height:30px;background-image:url('assets/world/region-symbols.svg?v=241');background-size:500% 400%;border-radius:4px}
+#petPanel.modal{position:fixed;inset:0;width:auto;height:auto;transform:none}
+#petPanel>.pet-card{box-sizing:border-box;width:min(500px,94vw);max-width:94vw;height:min(380px,86dvh);max-height:86dvh;display:flex;flex-direction:column;overflow:hidden!important;text-align:start}
+#petPanel #petBody{overflow:auto;min-height:0}
+#petPanel [hidden]{display:none!important}
+#retrySceneImages{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:90}
+#retrySceneImages[hidden]{display:none}
+#firstPersonFishing .fp-controls{justify-content:center}
+
+
+#adventurePanel #adventureBody.world-atlas .node .town-caption{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding:1px 3px;border-radius:3px;background:#fff3d5f5;color:#2c392e;font:700 clamp(10px,1.1vw,13px)/1.32 system-ui;white-space:nowrap;pointer-events:none}
+#adventurePanel #adventureBody.world-atlas .node .town-caption{transform:none}
+@media(max-width:760px){#adventurePanel #adventureBody.world-atlas .node .town-caption{font-size:10px;padding:1px 2px}}

@@ -1,0 +1,284 @@
+'use strict';
+window.RYU_JOURNEY = (() => {
+ const visit = (npc, text) => ({npc, text});
+ const hunt = (area, count, text) => ({area, count, text});
+ const deliver = (cost, text) => ({cost, text});
+ const towns = [
+  {id:'village', name:'달빛 마을', level:1, xp:[1,6],xpParts:17, host:'seoyeon', festival:{title:'마을 모두가 함께하는 축제',chain:['doyoon','manager','yujin','minseo','hangyeol','jongsu','eunwoo','ian','soeun','harmony','ruby']}, native:[], bonds:['seoyeon','doyoon','hangyeol','manager','yujin','minseo','jongsu','eunwoo','ian','soeun','harmony','nightMerchant'],
+   letter:'오아시스 상단에 보내는 축제 소식', path:'달빛 마을 동쪽 길을 지나 노을 모래길로 가야 합니다. 오아시스 남쪽 상단에 나디르가 있습니다.'},
+  {id:'desert', name:'노을 모래길', level:25, xp:[23,26], host:'nadir', native:['scorpions'], bonds:['nadir'],
+   letter:'별 상인에게 전할 모래길 지도', path:'달빛 마을로 돌아가 서쪽 문을 지나 초원갈림길의 천막으로 가야 합니다.'},
+  {id:'moon', name:'초원갈림길', level:35, xp:[6,11], host:'luna', bonds:['luna'],
+   local:{title:'천막 둘레의 발자국', request:'천막 밖에 자꾸 발자국이 늘어요. 초원의 몬스터 다섯 마리를 물리치고 밤길이 안전한지 알려 주세요.', steps:[hunt('moon',5,'초원갈림길의 몬스터 5마리 처치')]},
+   letter:'별지기에게 전할 초원의 등불', path:'초원갈림길 북쪽 문을 지나 별자리 광장으로 가야 합니다.'},
+  {id:'star', name:'별빛 마을', level:50, xp:[15,20], host:'sera', bonds:['sera'],
+   local:{title:'별자리 광장의 밤하늘', request:'관측경의 별무늬를 되살릴 재료가 필요해요. 초원에서 별가루 네 개와 빛나는 날개 한 개를 구해 주세요.',steps:[deliver({stardust:4,lightWing:1},'별가루 4개와 빛나는 날개 1개를 세라에게 전달')]},
+   letter:'눈길을 밝힐 별자리표', path:'초원갈림길 서쪽의 서리 갈림길에서 북쪽 눈보라 길을 따라 얼음 마을로 가야 합니다.'},
+  {id:'ice', name:'얼음 마을', level:60, xp:[20,23], host:'serin', native:['snowPath','bell'], bonds:['serin','elya','bran'],
+   letter:'솔바람 장터에 전할 종소리', path:'달빛 마을로 돌아가 동쪽 길로 노을 모래길을 지난 뒤, 동쪽 문에서 솔바람 고을로 들어가 관아 앞의 서리 율을 찾아야 합니다.'},
+  {id:'joseon', name:'솔바람 고을', level:70, xp:[26,29], host:'서리 율', native:['oldBeat'],
+   local:{title:'장날에 부를 후렴', request:'이번 장날엔 주막과 옹기 공방의 노래를 이어 부르고 싶소. 분옥과 도암에게 어울리는 후렴을 받아 오시오.',steps:[visit('주모 분옥','장터 주막의 분옥에게 후렴 듣기'),visit('옹기장이 도암','옹기 공방의 도암에게 끝장단 듣기')]},
+   letter:'은희의 공책에 닿을 가락', path:'고을 동쪽 문을 지나 추억 골목의 문방구로 가야 합니다.'},
+  {id:'retro', name:'추억 골목', level:80, xp:[29,32], host:'문방구 은희', native:['oldSong'],
+   local:{title:'골목 방송의 신청곡', request:'방과 후 골목에 틀 신청곡을 모으고 있어. 분식집 미자에게 곡을 듣고 음반점 태식에게 테이프를 골라 달라고 해 줘.',steps:[visit('분식집 미자','분식집 미자의 신청곡 받기'),visit('음반점 태식','음반점 태식에게 테이프 고르기')]},
+   letter:'은빛중학교의 점심 방송', path:'골목 북쪽 학교 정문으로 들어가 낮에 운동장 북쪽의 담임 선생님 은정을 만나야 합니다.'},
+  {id:'school', name:'은빛중학교', level:90, xp:[32,35], host:'담임 선생님 은정',
+   local:{title:'뒷문 너머의 방송선', request:'별관 쪽에서 방송선이 자꾸 끊겨요. 운동장 뒷문의 미지의 숲에서 몬스터 여섯 마리를 물리쳐 주세요.',steps:[hunt('schoolAnnex',6,'미지의 숲 몬스터 6마리 처치')]},
+   letter:'서울로 보낼 방송 테이프', path:'추억 골목 동쪽 길에서 서울로 들어가 큰길 서쪽의 직장인 지수를 찾아야 합니다.'},
+  {id:'seoul', name:'서울 2026', level:100, xp:[35,38], host:'직장인 지수',
+   local:{title:'한강에 흐르는 두 음', request:'강변 공연에 쓸 첫 음이 필요해요. 63빌딩 전망대의 현우에게 다리의 울림을 듣고 낙원악기상가 태윤에게 어울리는 악기를 물어봐 주세요.',steps:[visit('전망대 안내원 현우','63빌딩 전망대의 현우에게 다리의 울림 듣기'),visit('악기점 주인 태윤','낙원악기상가의 태윤에게 악기 고르기')]},
+   letter:'물길 건너 찻집의 초대', path:'서울 동쪽 큰길을 지나 청등 수향 마을 서쪽 찻집으로 가야 합니다.'},
+  {id:'chinaTown', name:'청등 수향 마을', level:110, xp:[38,41], host:'찻집 주인 샤오위',
+   local:{title:'등롱에 담은 찻집 노래', request:'찻집 창가에 걸 등을 준비하고 있어요. 린웨이에게 등골을 부탁하고, 다듬은 목재 두 개를 함께 가져와 주세요.',steps:[visit('등 장인 린웨이','등 장인 린웨이에게 등골의 치수 받기'),deliver({woodPlank:2},'다듬은 목재 2개를 샤오위에게 전달')]},
+   letter:'벚꽃길 여관의 연주회', path:'수향 마을 동쪽 다리를 건너 벚꽃 신사 마을 서쪽 여관으로 가야 합니다.'},
+  {id:'japanTown', name:'벚꽃 신사 마을', level:120, xp:[41,44], host:'여관 주인 아오이',
+   local:{title:'벚나무 풍경의 마지막 음', request:'여관에서 여행의 노래를 들려주세요. 하루토에게 풍경을 맞춰 달라고 하고 부드러운 천 두 개로 바람받이를 달아 주세요.',steps:[visit('공방 주인 하루토','공방의 하루토에게 벚나무 풍경 조율 부탁하기'),deliver({linen:2},'부드러운 천 2개를 아오이에게 전달')]}}
+ ];
+ // Areas held out of the journey route (별의 균열 is being reworked into a very hard area); their quests stay locked.
+ const sideTowns = [
+  {id:'rift', side:true, name:'별의 균열', level:50, xp:[11,15], host:'noah', native:['echo'], bonds:['noah'],
+   letter:'별지기에게 건네는 관측 기록', path:'블랙홀로 초원갈림길에 돌아와 북쪽 문을 지나 별자리 광장으로 가야 합니다.'}
+ ];
+ const byId = Object.fromEntries([...towns.map((town,index)=>[town.id,{...town,index}]),...sideTowns.map(town=>[town.id,{...town,index:Infinity}])]);
+ const nativeNames={forest:'숲길을 되찾아 주세요',echo:'흩어진 별의 울림',snowPath:'눈보라 속의 발자국',bell:'얼어붙은 공명의 종',scorpions:'모래길을 지켜 주세요',oldBeat:'시간을 건너온 가락',oldSong:'시간을 건너온 가락'};
+ const arrivals={
+  moon:['나디르 상단이 표시한 모래길이군요. 천막에 지도를 펼쳐 두면 길 잃은 여행자들이 찾아볼 수 있겠어요.','지도 건네기'],
+  rift:['루나의 등불이구나. 이곳에도 초원의 밤이 한 뼘 들어온 것 같아.','등불 건네기'],
+  star:['루나의 등불이네요. 끊겼던 별자리의 마지막 점을 이제 이을 수 있어요.','등불 건네기'],
+  ice:['세라가 짚어 준 별이라면 눈보라 속에서도 찾을 수 있겠어요.','별자리표 건네기'],
+  desert:['달빛 마을에서 축제가 열렸다고요? 다음 상단이 지나는 길마다 그 소식을 전하죠.','축제 소식 전하기'],
+  joseon:['얼음 마을에서 온 손님이구려. 다시 울린 종소리를 우리 장터에도 들려주시오.','종소리 전하기'],
+  retro:['율 어르신과 도암 아저씨의 가락이 여기까지 왔구나. 공책을 꺼내 볼게.','가락 들려주기'],
+  school:['은희 씨가 골라 준 곡이군요. 점심 방송 스피커로 들으면 아이들도 좋아하겠어요.','신청곡 건네기'],
+  seoul:['학생들이 만든 방송이군요. 강변 공연을 준비하는 동료들에게도 들려줄게요.','테이프 건네기'],
+  chinaTown:['서울에서 건너온 선율이라니, 차를 우리는 동안 함께 듣고 싶어요.','강변의 선율 들려주기'],
+  japanTown:['샤오위가 여관 연주회에 등을 보냈군요. 벚꽃길 손님들을 이 빛으로 맞이할게요.','등불 건네기']
+ };
+ const xpAt = level => 56 * level * (level-1) / 2;
+ function xpFor(id,kind){
+  const town=byId[id];
+  if(!town)return 0;
+  // Rewards follow each town's original experience span, not its recommended level, so hunting keeps its share.
+  const [from,to]=town.xp||[town.level,towns[town.index+1]?.level||44];
+  const span=xpAt(to)-xpAt(from);
+  if(kind==='letter')return Math.ceil(span*.23);
+  const parts=town.xpParts||(town.local?3:0)+(town.native?.length||0)*2+(town.bonds?.length||0);
+  return Math.ceil(span*.77/parts*({local:3,native:2,bond:1}[kind]||0));
+ }
+ // Saves before version 2 counted towns in the previous route order; keep every town they had already opened.
+ const LEGACY_ORDER=['village','moon','rift','star','ice','desert','joseon','retro','school','seoul','chinaTown','japanTown'];
+ function migrateTown(old){
+  if(!Number.isInteger(old?.town))return 0;
+  if(old.version>=2)return Math.max(0,Math.min(towns.length,old.town));
+  if(old.town>=LEGACY_ORDER.length)return towns.length;
+  let reach=0;
+  for(let i=0;i<=Math.max(0,old.town);i++){const index=byId[LEGACY_ORDER[i]]?.index;if(Number.isFinite(index))reach=Math.max(reach,index);}
+  return reach;
+ }
+ function create(old,api){
+  const which=migrateTown(old);
+  const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true};
+  for(const t of towns){
+   if(old?.goodwill?.[t.id]===true)state.goodwill[t.id]=true;
+   if(!t.local)continue;
+   const saved=old?.locals?.[t.id];
+   if(saved&&['active','complete'].includes(saved.status)){
+    const step=Number.isInteger(saved.step)?Math.max(0,Math.min(t.local.steps.length,saved.step)):0;
+    state.locals[t.id]={status:saved.status,step,count:Math.max(0,Math.min(t.local.steps[step]?.count||0,Number(saved.count)||0))};
+   }
+  }
+  const personName=id=>api.bondDefinition(id)?.name||id;
+  const accessible=id=>!byId[id]||byId[id].index<=state.town&&api.level()>=byId[id].level;
+  const bondTown=id=>towns.find(t=>t.bonds?.includes(id))||sideTowns.find(t=>t.bonds?.includes(id));
+  const nativeDone=id=>!!api.nativeDone(id);
+  function localStatus(t){
+   const current=state.locals[t.id];
+   if(current)return current.status;
+   return accessible(t.id)&&(!t.local.after||nativeDone(t.local.after))?'available':'locked';
+  }
+  function syncGoodwill(){
+   for(const t of towns.slice(0,state.town+1)){
+    if(!t.bonds||state.goodwill[t.id])continue;
+    if(t.festival?!state.festival:t.local?state.locals[t.id]?.status!=='complete':!nativeDone(t.native[0]))continue;
+    api.welcome(t.bonds);state.goodwill[t.id]=true;
+   }
+  }
+  // Village residents hand out their requests one at a time, in the town's listed order.
+  const raw=id=>(api.bondProgress||api.bond)(id);
+  const external=id=>id==='ruby';
+  const stepDone=id=>external(id)?!!api.treasure?.().done:!!raw(id)?.questDone;
+  const stepName=id=>external(id)?'트레저헌터 루비':personName(id);
+  const stepTitle=id=>external(id)?'금은보화를 찾아서':api.bondDefinition(id).quest.name;
+  const chainOf=t=>t?.festival?.chain||t?.bonds||[];
+  const nextBond=t=>chainOf(t).find(id=>!stepDone(id))||null;
+  const bondTurn=id=>{const t=bondTown(id),v=raw(id);if(!t||v?.questAccepted||v?.questDone)return true;
+   if(t.festival){if(!t.festival.chain.includes(id))return true;if(!state.festival)return false;}
+   return nextBond(t)===id;};
+  const groupCount=id=>window.RYU_NPC_AFFINITY?RYU_NPC_AFFINITY.count(api.count,id):api.count(id);
+  const groupName=id=>window.RYU_NPC_AFFINITY?RYU_NPC_AFFINITY.name(api.itemName||(x=>x),id):id;
+  function costProgress(cost){
+   const rows=Object.entries(cost||{});let done=0,total=0;
+   const text=rows.map(([id,n])=>{const have=Math.min(n,groupCount(id)||0);done+=have;total+=n;return groupName(id)+' '+have+'/'+n;}).join(' · ');
+   return {done,total,text};
+  }
+  function remaining(t){
+   const rows=[];
+   if(t.festival){
+    for(const key of t.native||[])if(!nativeDone(key))rows.push(nativeNames[key]);
+    if(!state.festival)rows.push(t.festival.title);
+    for(const id of t.festival.chain)if(!stepDone(id))rows.push(stepTitle(id));
+    return rows;
+   }
+   for(const key of t.native||[])if(!nativeDone(key))rows.push(nativeNames[key]);
+   if(t.local&&localStatus(t)!=='complete')rows.push(t.local.title);
+   for(const id of t.bonds||[])if(!api.bond(id)?.questDone)rows.push(api.bondDefinition(id).quest.name);
+   return rows;
+  }
+  function localInfo(t){
+   const local=t.local,progress=state.locals[t.id],status=localStatus(t),step=local.steps[progress?.step||0];
+   if(status==='locked')return {state:status,title:local.title};
+   const rewards=['경험치 '+xpFor(t.id,'local')];
+   if(local.giftText)rewards.push(local.giftText);
+   if(t.bonds)rewards.push('마을 주민과 안면 맺기');
+   return {title:local.title,area:t.id,state:status,where:t.name+' · '+personName(t.host),
+    note:status==='available'?local.request:status==='active'?step?.text||personName(t.host)+'에게 보고':'',rewards,
+    progress:status==='active'?(step?.count?[progress.count,step.count]:[progress.step,local.steps.length]):null};
+  }
+  function bondInfo(id){
+   const npc=api.bondDefinition(id),v=api.bond(id),town=bondTown(id);
+   const s=v.questDone?'complete':v.questAccepted?'active':v.questUnlocked&&accessible(town?.id)&&bondTurn(id)?'available':'locked';
+   if(s==='locked')return {title:npc.quest.name,state:s};
+   const reward=xpFor(town?.id,'bond');let items=s==='active'?costProgress(npc.quest.cost):null;
+   if(items&&npc.quest.goals){const goals=api.goals?.(id)||[];items={done:goals.filter(g=>g.done).length,total:goals.length,
+    text:goals.map(g=>(g.done?'✓ ':'')+g.label+(g.need?' '+Math.min(g.have,g.need)+'/'+g.need:'')).join(' · ')};}
+   const ready=items&&items.total>0&&items.done>=items.total;
+   return {title:npc.quest.name,area:town?.id||(['santa','rudolph','popo','noel'].includes(id)?'christmas':'seollal'),state:s,where:npc.location+' · '+npc.name,
+    note:s==='complete'?'':s==='active'?(ready?npc.name+'에게 '+(npc.quest.goals?'보고하기':'전달하기'):items.text+(npc.quest.goals?'':' 모으기')):npc.quest.desc+(reward?' · EXP '+reward:''),
+    progress:items&&items.total?[items.done,items.total]:null,ready:!!ready};
+  }
+  function festivalCount(t){const chain=t.festival.chain;return [(state.festival?1:0)+chain.filter(stepDone).length,chain.length+1];}
+  function mainInfo(t,index){
+   const next=towns[index+1],title=t.letter||'벚꽃길의 마지막 악장';
+   if(index<state.town)return {key:'journey:'+t.id,title,area:next?.id||t.id,state:'complete',where:next?.name||t.name};
+   const missing=remaining(t);
+   if(t.festival&&missing.length){
+    const host=personName(t.host),guest=nextBond(t),row=guest&&!external(guest)&&bondInfo(guest);
+    let note,where=t.name+' · '+host;
+    const forest=(t.native||[]).find(key=>!nativeDone(key));
+    if(forest)note=api.nativeHint?.(forest)||nativeNames[forest];
+    else if(!state.festival)note=host+'에게 축제 이야기 듣기';
+    else if(external(guest)){const tr=api.treasure?.().row;where='달빛 광장 · 트레저헌터 루비';note=api.level()<8?'Lv.8이 되면 트레저헌터 루비 찾아가기':tr?.active?tr.detail:'트레저헌터 루비에게 축제 초대하기';}
+    else if(row&&row.state!=='locked'){where=row.where;note=row.state==='active'?row.note:personName(guest)+'에게 축제 초대하기';}
+    else{const npc=api.bondDefinition(guest);where=npc.location+' · '+npc.name;note=npc.name+'에게 축제 초대하기';}
+    return {key:'journey:'+t.id,title:t.festival.title,area:t.id,state:'active',where,note,progress:festivalCount(t)};
+   }
+   if(missing.length){
+    const total=(t.native?.length||0)+(t.local?1:0)+(t.bonds?.length||0);
+    const first=missing[0],native=(t.native||[]).find(key=>nativeNames[key]===first);
+    let note=first,where=t.name;
+    if(native){note=api.nativeHint?.(native)||first;where=t.name+' · '+personName(t.host);}
+    else if(t.local?.title===first){
+     const row=localInfo(t);
+     if(row.state!=='locked'){where=row.where;note=row.state==='active'?row.note:row.title+' 수락';}
+    }else{
+     const id=t.bonds.find(id=>api.bondDefinition(id).quest.name===first),row=bondInfo(id);
+     if(row.state!=='locked'){where=row.where;note=row.state==='active'?row.note:row.title+' 수락';}
+    }
+    // Below the recommended level the town's requests stay closed, so point the player to hunting first.
+    if(api.level()<t.level){note='Lv.'+t.level+' 달성 후 '+t.name+' 의뢰 받기';where=t.name+' · '+personName(t.host);}
+    return {key:'journey:'+t.id,title:t.festival||t.name+'의 부탁',area:t.id,state:'active',where,
+     note,progress:[total-missing.length,total]};
+   }
+   const target=next||t;
+   return {key:'journey:'+t.id,title,area:target.id,state:'active',where:target.name+' · '+personName(target.host),
+    note:t.path||'여행을 마치고 여관의 아오이에게 이야기해야 합니다.',progress:[0,1],handoff:true};
+  }
+  // Festival guests pay a little more at each step of the chain; the chain's total stays the same as flat rewards.
+  function festivalStepXP(id){
+   const t=towns.find(town=>town.festival?.chain.includes(id));
+   if(!t)return xpFor(bondTown(id)?.id,'bond');
+   const chain=t.festival.chain,per=xpFor(t.id,'bond'),step=Math.max(1,Math.round(per*.05));
+   return Math.max(1,Math.round(per+step*(chain.indexOf(id)-(chain.length-1)/2)));
+  }
+  function currentMain(){const t=towns[state.town];return t?mainInfo(t,state.town):null;}
+  function letterReward(t){
+   const next=t.xp?.[1]||towns[state.town+1]?.level||44;
+   return Math.max(xpFor(t.id,'letter'),Math.ceil(xpAt(next)-xpAt(api.level())-api.xp()));
+  }
+  function takeLocal(t,npc){
+   if(npc!==t.host||!api.near(npc)||localStatus(t)!=='available')return false;
+   state.locals[t.id]={status:'active',step:0,count:0};api.save();return true;
+  }
+  function doLocal(t,npc){
+   if(!api.near(npc)||localStatus(t)!=='active')return false;
+   const p=state.locals[t.id],step=t.local.steps[p.step];
+   if(step){
+    if(step.cost){if(npc!==t.host||!api.exchange(step.cost,{}))return false;}
+    else if(step.npc!==npc)return false;
+    p.step++;p.count=0;api.save();
+   }else{
+    if(npc!==t.host||t.local.gift&&!api.exchange({},t.local.gift))return false;
+    p.status='complete';syncGoodwill();api.reward(xpFor(t.id,'local'));api.save();
+   }
+   return true;
+  }
+  function handoff(npc){
+   const t=towns[state.town],target=towns[state.town+1]||t;
+   if(!t||npc!==target.host||!api.near(npc)||remaining(t).length)return false;
+   const amount=letterReward(t);state.town++;api.reward(amount);api.save();return true;
+  }
+  function festivalChoice(t,npc){
+   const [done,total]=festivalCount(t),guest=nextBond(t),first=api.bondDefinition(t.festival.chain[0]);
+   const rows=[[personName(t.host),state.festival],...t.festival.chain.map(id=>[stepName(id),stepDone(id)])];
+   const choice={id:'journeyFestival',title:t.festival.title,rewards:['다음 지역으로 가는 길','경험치'],
+    objectives:rows.map(([who,ok])=>(ok?'✓ ':'· ')+who)};
+   if(!state.festival){
+    choice.detail='곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 먼저 '+first.location.split(' · ').pop()+'의 '+first.name+'부터 만나 보세요.';
+    choice.summary='중요 퀘스트 · 축제 초대';choice.action='퀘스트 수락';
+    choice.run=()=>{if(!api.near(npc))return false;state.festival=true;api.welcome([t.host,...t.festival.chain.filter(id=>!external(id))]);state.goodwill[t.id]=true;api.save();return true;};
+   }else{
+    choice.detail='마을 사람들을 한 명씩 만나 축제에 초대해 주세요. 다들 바쁜 일이 있으니 도와주면 기꺼이 올 거예요.'+(guest?' 다음은 '+stepName(guest)+' 차례예요.':' 모두 초대했어요!');
+    choice.summary='중요 퀘스트 · 초대 '+done+' / '+total+(guest?' · 다음: '+stepName(guest):'');
+   }
+   return choice;
+  }
+  function choices(npc){
+   const options=[],t=towns[state.town],target=towns[state.town+1]||t;
+   if(t?.festival&&npc===t.host&&remaining(t).length&&(t.native||[]).every(nativeDone))options.push(festivalChoice(t,npc));
+   if(t&&npc===target.host&&!remaining(t).length){
+    const q=currentMain();
+    const [detail,action]=t===target?['여기까지 이어 온 노래를 오늘 여관에서 처음부터 같이 들어요.','여정 마치기']:arrivals[target.id];
+    options.push({id:'journeyLetter',title:q.title,summary:'중요 퀘스트 · '+q.where,detail,rewards:['경험치 '+letterReward(t)],action,run:()=>handoff(npc)});
+   }
+   for(const town of towns){
+    if(!town.local)continue;
+    const row=localInfo(town),progress=state.locals[town.id],step=town.local.steps[progress?.step||0];
+    if(row.state==='complete'||npc!==town.host&&!(row.state==='active'&&step?.npc===npc))continue;
+    const available=row.state==='available';
+    const choice={id:'journeyLocal',title:row.title,detail:available?town.local.request:'',summary:available?row.where:row.note,
+     objectives:available?town.local.steps.map(s=>s.text):[row.note].filter(Boolean),rewards:row.rewards};
+    if(row.state==='locked'){choice.locked=true;}
+    else if(row.state==='available'){choice.action='퀘스트 수락';choice.run=()=>takeLocal(town,npc);}
+    else if(step?.npc===npc||!step&&npc===town.host||step?.cost&&npc===town.host){
+     choice.action=step?.npc?'이야기 듣기':step?.cost?'재료 전달':'완료 보고';
+     choice.disabled=!!step?.cost&&Object.entries(step.cost).some(([id,n])=>api.count(id)<n);
+     choice.run=()=>doLocal(town,npc);
+    }
+    options.push(choice);
+   }
+   return options;
+  }
+  function killed(area){
+   const t=towns[state.town],progress=t&&state.locals[t.id];
+   if(!t?.local||progress?.status!=='active')return;
+   const step=t.local.steps[progress.step];
+   if(step?.area!==area)return;
+   if(++progress.count>=step.count){progress.step++;progress.count=0;}
+  }
+  return {festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
+   mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(localInfo),
+   invitedMerchant:()=>!!state.goodwill.village&&!api.bond('nightMerchant')?.questDone,
+   bondXP:festivalStepXP};
+ }
+ return {towns,create,xpFor};
+})();

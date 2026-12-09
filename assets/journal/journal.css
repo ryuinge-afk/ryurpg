@@ -1,0 +1,247 @@
+/* Artwork URLs resolve alongside this stylesheet. The crest atlas comes from the game. */
+body:has(> main > .bar .lyre) {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 0, #33485f, #1b2b3b 58%, #14212e);
+}
+main:has(> .bar .lyre) {
+  max-width: 1150px;
+  margin: clamp(14px, 3vh, 32px) auto;
+  border: 1px solid #b69c68;
+  border-radius: 9px;
+  box-shadow: 0 14px 50px #07132173, 0 0 0 3px #223145, 0 0 0 4px #938665;
+  overflow: hidden;
+}
+:is(.travel-journal, main:has(> .bar .lyre), dialog#pages:has(.book-sheet)) {
+  --ink: #283a47;
+  --muted-ink: #635d52;
+  --night: #1c3147;
+  --brass: #b69559;
+  --paper: #f6eedb;
+  --rule: #cbbd9b;
+  --serif: "Batang", "AppleMyungjo", "Nanum Myeongjo", Georgia, serif;
+  --sans: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background-color: var(--paper);
+  font-family: var(--sans);
+  text-shadow: none;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+
+  & *, & *::before, & *::after { box-sizing: border-box; }
+  & [hidden] { display: none !important; }
+  & button, & select { font-family: var(--sans); cursor: pointer; }
+  & button:focus-visible, & select:focus-visible {
+    outline: 3px solid #268098;
+    outline-offset: 2px;
+  }
+  & .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px clamp(12px, 2.5vw, 30px);
+    background: linear-gradient(105deg, #182a3e, #2c445a 58%, #1a3048);
+    border-bottom: 3px double #be9f66;
+    color: #f8eccd;
+  }
+  & .mast { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  & .mast .lyre { width: 74px; height: 28px; display: block; object-fit: contain; }
+  & .bar h1 { margin: 0; font: 700 clamp(18px, 2vw, 25px)/1.3 var(--serif); letter-spacing: .025em; }
+  & .bar nav { display: flex; gap: 4px; }
+  & .bar button {
+    padding: 6px 14px; border: 1px solid #80909a85; border-radius: 4px;
+    background: #172d40; color: #eae5d5; font-size: 13px;
+  }
+  & .bar button[aria-pressed=true] { background: #ebd8ab; border-color: #dfc58b; color: #253644; }
+
+  & :is(#quests, .quest-spread) {
+    display: grid;
+    grid-template-columns: minmax(172px, 24%) minmax(0, 1fr);
+    max-width: none;
+    min-height: 450px;
+    margin: 0;
+    padding: 0;
+  }
+  & .contents {
+    position: relative;
+    isolation: isolate;
+    display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+    padding: clamp(22px, 3.3vw, 42px) clamp(15px, 2.2vw, 28px) clamp(90px, 13vw, 168px);
+    background: #1c3147;
+    border-right: 4px double #ad945f;
+    color: #fbebc4;
+    overflow: hidden;
+  }
+  & .contents::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, #203548 0%, #203548 26%, #203548e8 45%, #20354833 76%, #13263920 100%),
+                url("./journal-village.webp") center bottom / auto 63% no-repeat;
+  }
+  & .contents::after {
+    content: ""; position: absolute; inset: 9px; pointer-events: none; border: 1px solid #c6a97368;
+  }
+  & .contents h2 {
+    margin: 0 0 12px; padding-bottom: 14px; border-bottom: 1px solid #ac976e88;
+    color: #fff0cd; font: 700 clamp(20px, 2.5vw, 30px)/1.4 var(--serif); letter-spacing: -.035em;
+  }
+  & .contents nav {
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 0;
+  }
+  & .contents nav button, & .contents :is(#book, .chapter-open) {
+    display: block; width: 100%; min-height: 40px; padding: 8px 12px;
+    text-align: left; border: 1px solid #9aa9ae70; border-radius: 4px;
+    background: #1a2d40cc; color: #f8ecd1; font-size: 14px; font-weight: 600;
+  }
+  & .contents nav button[aria-pressed=true] {
+    background: #ebd9af; border-color: #e3c88d; color: #293745;
+    box-shadow: inset 3px 0 #9d6d36;
+  }
+  & .contents :is(#book, .chapter-open) {
+    margin-top: 4px; border-color: #c4a669; color: #ffe5a9;
+    background: #152a3beb;
+  }
+  & .contents :is(#book, .chapter-open) span { float: right; }
+  & .ledger {
+    min-width: 0; padding: clamp(18px, 3.2vw, 40px);
+    background: linear-gradient(90deg, #c6aa742b 0, transparent 18px),
+                radial-gradient(ellipse at 82% 18%, #fffaf0, transparent 65%), #f5edda;
+  }
+  & :is(#states, #questStates, .quest-states) {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px;
+    margin: 0 0 15px; padding: 0; border-bottom: 1px solid #ad9467;
+  }
+  & :is(#states, #questStates, .quest-states) button {
+    min-height: 38px; margin: 0 0 -1px; padding: 6px 16px;
+    border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+    color: #625e55; background: transparent; font: 600 14px/1.4 var(--sans);
+  }
+  & :is(#states, #questStates, .quest-states) button[aria-pressed=true] {
+    background: #dacba333; border-bottom-color: #a37a39; color: #243c50;
+  }
+  & .group + .group { margin-top: 20px; }
+  & :is(#quests, .ledger) .group h3 {
+    display: flex; align-items: center; gap: 9px; margin: 15px 0 4px;
+    color: #365e57; font: 700 14px/1.5 var(--serif);
+  }
+  & .group h3::before {
+    content: ""; flex: 0 0 7px; height: 7px; background: #54766a;
+    transform: rotate(45deg); box-shadow: inset 0 0 0 1px #3b5b50;
+  }
+  & :is(#quests, .ledger) .group.locked h3 { color: #765548; }
+  & .group.locked h3::before { background: #a77d62; box-shadow: inset 0 0 0 1px #845e46; }
+  & :is(#quests, .ledger) .entry {
+    display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; gap: 13px;
+    margin: 0; padding: 13px 0; border: 0; border-bottom: 1px solid #cfbf9d; background: transparent;
+  }
+  & .entry-art {
+    display: block; width: 44px; height: 44px; background-size: var(--crest-atlas-size,400% 400%);
+    border: 2px solid #ad8c53; border-radius: 50%;
+    box-shadow: 0 0 0 1px #e1cfaa, 0 2px 4px #664d3530;
+  }
+  & .entry.locked .entry-art { filter: saturate(.66); }
+  & .entry-copy { min-width: 0; }
+  & .entry-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+  & .entry-title strong { color: #293a42; font: 700 clamp(15px, 1.7vw, 19px)/1.45 var(--serif); }
+  & .repeat {
+    display: inline-block; padding: 1px 5px; color: #525e48;
+    border: 1px solid #a7af8f; background: #e6e8d6; border-radius: 3px; font: 600 10px/1.45 var(--sans); white-space: nowrap;
+  }
+  & .entry .owner, & .entry .entry-note {
+    margin-top: 3px; color: #665e4f; font: 400 12px/1.55 var(--sans);
+  }
+  & .entry .owner { display: block; }
+  & .entry .entry-note { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
+  & .entry.locked .entry-note { color: #81543d; }
+  & .entry progress { width: 64px; height: 7px; accent-color: #517670; }
+  & .view-location, & .seal {
+    justify-self: end; padding: 5px 9px; border: 1px solid #b2a17e;
+    border-radius: 4px; color: #304753; background: #fffbef; font: 600 12px/1.4 var(--sans);
+  }
+  & .seal { color: #416154; border: 3px double #839a7a; border-radius: 50%; transform: rotate(-7deg); }
+  & footer { padding: 7px 18px; background: #e9dfc8; border-top: 1px solid #c6b58e; color: #645f51; font: 12px/1.5 var(--sans); }
+
+  & :is(#atlas, .atlas-page) { padding: clamp(12px,2.2vw,24px); }
+  & .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; }
+  & .toolbar select { background: #fcf6e8; border: 1px solid #b4a483; border-radius: 3px; color: var(--ink); padding: 5px 8px; }
+  & .board, & .local-map {
+    position: relative; isolation: isolate; overflow: hidden; border: 1px solid #ad9871;
+    border-radius: 5px;
+    background: url("./journal-terrain.svg") center/100% 100% no-repeat,
+                radial-gradient(ellipse at 13% 19%, #dce3d3, transparent 45%),
+                radial-gradient(ellipse at 62% 78%, #edcf9a, transparent 50%), #eee2c2;
+    box-shadow: inset 0 0 18px #8f75412e;
+  }
+  & .board::before, & .local-map::before {
+    content: ""; position: absolute; inset: 4px; border: 1px solid #aa916f66; pointer-events: none;
+    background: none;
+  }
+  & .compass { position: absolute; right: 12px; top: 8px; color: #586254; font: 700 13px/1.2 Georgia, serif; }
+  & .node .crest { display: block; border: 2px solid #ab8b54; box-shadow: 0 0 0 1px #f3e4be, 0 2px 4px #4e422f57; }
+  & .node b { color: #263d43; background: #fcf4deed; border: 1px solid #ad997766; text-shadow: none; }
+  & .node.here .crest { outline: 3px solid #39816a; }
+  & .node[aria-pressed=true] .crest { outline: 3px solid #aa5a30; }
+  & .route { color: #384c50; border-bottom: 1px solid #c2ae86; }
+  & .detail-head h2 { color: #273f4c; font-family: var(--serif); }
+  & .places button, & .adj button {
+    background: #fffaee; color: #354751; border: 1px solid #b9a884; border-radius: 4px;
+  }
+  & .places button[aria-pressed=true], & .pin[aria-pressed=true] { background: #354e5b; border-color: #354e5b; color: #fff6db; }
+  & .adj button { border-color: #a6aaa0; background: #e8eadf; }
+  & .local-map { background-size: auto 175%, auto, auto, auto; }
+}
+dialog#pages:has(.book-sheet), .travel-journal .chapter-dialog {
+  width: min(730px, 94vw); max-width: 94vw; max-height: 88vh; padding: 0;
+  border: 3px double #a18a5f; border-radius: 6px;
+  box-shadow: 0 20px 60px #08121c88, inset 0 0 16px #a1804838;
+}
+dialog#pages::backdrop, .travel-journal .chapter-dialog::backdrop { background: #0c1d2aca; }
+:is(dialog#pages, .travel-journal) .book-sheet { display: grid; grid-template-columns: minmax(150px,33%) 1fr; }
+:is(dialog#pages, .travel-journal) .book-index {
+  background: #253b4d; padding: clamp(14px, 2.5vw, 27px); color: #f4e3bd; border-right: 3px double #b0996a;
+}
+:is(dialog#pages, .travel-journal) .book-index h2 { font: 700 21px/1.3 var(--serif); margin: 0 0 15px; }
+:is(dialog#pages, .travel-journal) .book-index nav { display: flex; flex-wrap: wrap; gap: 4px; }
+:is(dialog#pages, .travel-journal) .book-index button {
+  color: #f6e7c4; background: #243647; border: 1px solid #7a8790; border-radius: 3px; padding: 5px 8px;
+}
+:is(dialog#pages, .travel-journal) .book-index button[aria-pressed=true] { color: #243647; border-color: #d1b982; background: #e9d4ab; }
+:is(dialog#pages, .travel-journal) .book-page { min-width: 0; padding: clamp(18px,3.5vw,40px); background: #f6eedc; }
+:is(dialog#pages, .travel-journal) .book-page small { color: #826941; }
+:is(dialog#pages, .travel-journal) .book-page h3 { margin: 7px 0 12px; color: #283e49; font: 700 24px/1.4 var(--serif); }
+:is(dialog#pages, .travel-journal) .book-page p { margin: 0 0 20px; line-height: 1.75; }
+@media (max-width: 650px) {
+  main:has(> .bar .lyre) { margin: 0; border: 0; border-radius: 0; }
+  :is(.travel-journal, main:has(> .bar .lyre), dialog#pages:has(.book-sheet)) {
+    & .bar { gap: 6px; padding: 8px 10px; }
+    & .mast { gap: 6px; }
+    & .mast .lyre { width: 40px; height: 20px; }
+    & .bar h1 { font-size: 17px; }
+    & .bar button { font-size: 12px; padding: 5px 8px; }
+    & :is(#quests, .quest-spread) { grid-template-columns: minmax(0,1fr); min-height: 0; }
+    & .contents {
+      gap: 6px; padding: 15px 17px; border-right: 0; border-bottom: 3px double #b09669;
+    }
+    & .contents::before {
+      background: linear-gradient(90deg,#1d3248 0%,#1d3248ed 30%,#1d324861 68%,#1d32480d),
+                  url("./journal-village.webp") right 47% / auto 190% no-repeat;
+    }
+    & .contents::after { inset: 5px; }
+    & .contents h2 { margin: 0; padding: 0; border: 0; font-size: 23px; }
+    & .contents nav { flex-direction: row; flex-wrap: wrap; gap: 4px; margin: 0; }
+    & .contents nav button, & .contents :is(#book,.chapter-open) { width: auto; min-height: 32px; padding: 4px 9px; font-size: 12px; }
+    & .contents :is(#book,.chapter-open) { align-self: flex-start; margin: 0; }
+    & .contents :is(#book,.chapter-open) span { margin-left: 8px; }
+    & .ledger { padding: 11px 14px 18px; }
+    & :is(#states,#questStates,.quest-states) { margin: 0 0 10px; }
+    & :is(#states,#questStates,.quest-states) button { padding: 5px 13px; font-size: 13px; }
+    & :is(#quests, .ledger) .entry { grid-template-columns: 34px minmax(0,1fr) auto; gap: 8px; padding: 10px 0; }
+    & .entry-art { width: 34px; height: 34px; }
+    & .entry-title { gap: 1px 4px; }
+    & .view-location, & .seal { padding: 4px 6px; }
+    & .group + .group { margin-top: 12px; }
+    & .board { background-size: auto 100%, auto, auto, auto; }
+  }
+  :is(dialog#pages, .travel-journal) .book-sheet { grid-template-columns: minmax(0,1fr); }
+  :is(dialog#pages, .travel-journal) .book-index { border-right: 0; border-bottom: 3px double #ad986c; }
+  :is(dialog#pages, .travel-journal) .book-index h2 { margin-bottom: 8px; font-size: 19px; }
+}

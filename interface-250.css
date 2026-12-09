@@ -1,0 +1,72 @@
+/* Shared HUD dock: tools at left, status effects below the map, tracking below effects. */
+#hud .tools{display:flex!important;flex-direction:column!important;align-items:center;gap:5px!important}
+#hud .tools>button,#hud .tools #attendanceButton{position:static!important;display:grid!important;place-items:center;box-sizing:border-box;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;margin:0!important;padding:0!important;line-height:1!important;font-size:20px}
+#hud .tools #guideButton{font-size:17px}
+#regionalMap .location{grid-template-columns:28px minmax(0,1fr)!important;grid-template-rows:17px 14px!important;gap:2px 6px!important;height:43px!important;padding:5px 6px!important}
+#regionalMap .location .region-emblem{width:28px!important;height:28px!important;align-self:center}
+#regionalMap #region{font-size:11px!important;line-height:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#regionalMap .region-time{gap:4px!important;font-size:9px!important;white-space:nowrap;line-height:14px!important}
+#statusDock{position:fixed;z-index:7;right:var(--map-edge);top:calc(var(--map-top) + var(--map-height) + 7px);width:min(210px,48vw);display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#statusEffects{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:5px;width:100%;min-height:34px;pointer-events:none}
+#statusEffects>:is(#mealBuff,#practiceBuff,.fortune-buff,#activeSkillBuffs){position:static!important;inset:auto!important;display:flex;gap:5px;pointer-events:auto}
+#statusEffects>.hidden{display:none!important}
+#activeSkillBuffs:empty{display:none!important}
+.active-skill-buff{position:relative;display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;padding:0;border:1px solid #a7cfed;border-radius:50%;background:#18372ff2;color:#ccecff;touch-action:none}
+.active-skill-buff b{font:20px/1 sans-serif}
+.active-skill-buff span{display:none;position:absolute;right:0;top:39px;z-index:20;width:max-content;max-width:240px;padding:7px 9px;border:1px solid #a7cfed;border-radius:4px;background:#18372ff7;color:#d9f1ff;font:11px/1.6 sans-serif;text-align:left}
+.active-skill-buff:active span,.active-skill-buff:focus-visible span{display:block}
+#statusDock #questTracker{position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;max-height:36dvh;pointer-events:auto;box-sizing:border-box}
+body[data-quest-tracking=folded] #statusDock #questTracker{display:grid!important;gap:2px;background:transparent;padding:0}
+#questTracker[data-compact=true]>header{position:absolute;opacity:0;pointer-events:none}
+#questTracker[data-compact=true] article{padding:4px 7px!important;cursor:pointer;background:#16362ccd}
+#questTracker[data-compact=true] article>:not(span){display:none!important}
+#questTracker[data-compact=true] article span{font-size:10px;line-height:1.4}
+#questTrackingDock{display:none!important}
+body[data-quest-tracking=closed] #statusDock #questTracker{display:none!important}
+body:has(.modal:not(.hidden)) #statusDock{visibility:hidden}
+/* Cover the entire tab including its top edge. */
+#skillsPanel #skillStages,#jobPanel .status-tabs,#inventoryTabs{background:#d7c9a9!important;gap:0!important;padding:0!important;border-radius:4px 4px 0 0;overflow:hidden}
+:is(#skillStages,#inventoryTabs,#jobPanel .status-tabs)>button{margin:0!important;border-radius:0!important;background:#d7c9a9!important;align-self:stretch!important}
+#skillsPanel .skills-card{background:#f6efd9!important;border:1px solid #a99570!important;color:#4c4535!important}
+#skillsPanel .skill-row-icon{display:grid!important;place-items:center!important;line-height:1!important;padding:0!important;overflow:hidden}
+#itemPanel [data-slot=wings]{grid-column:5!important;grid-row:2!important}
+#itemPanel .equip-slot>i{display:grid!important;place-items:center!important;line-height:1!important;padding:0!important;background-position:center!important;background-repeat:no-repeat!important;object-fit:contain}
+#itemPanel .inventory-item>i,#itemPanel .merchant-slot>i{background-position:center!important}
+#itemPanel .equipment-layout{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media(max-width:600px){#regionalMap .location{grid-template-columns:22px minmax(0,1fr)!important;gap:2px 3px!important;padding-inline:4px!important}#regionalMap .location .region-emblem{width:22px!important;height:22px!important}#regionalMap #region{font-size:9px!important}#regionalMap .region-time{font-size:8px!important;gap:3px!important}}
+#itemPanel .equip-slot.empty>i{background:transparent!important;border:0!important;color:#7b6949}
+#itemPanel .equip-slot>i svg{display:block;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#itemPanel .equip-slot.empty>i{box-sizing:border-box!important;background:#ddd2b8!important;border:1px solid #b7a783!important;border-radius:2px}
+#itemPanel .equip-slot>i{margin:0 auto!important;align-self:center!important;position:relative!important;box-sizing:border-box!important;flex-shrink:0!important}
+#itemPanel .equip-slot>i svg{width:19px!important;height:19px!important;flex:none;align-self:center;justify-self:center;margin:0!important;transform:none!important}
+#skillsPanel .skill-row-icon{margin:0!important;align-self:start!important;justify-self:center!important;line-height:0!important}
+#skillsPanel .skill-row-icon svg{display:block;width:20px;height:20px;margin:0;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;transform:none}
+#purchaseReview{z-index:120}.purchase-review{position:relative;width:min(330px,calc(100vw - 28px));padding:20px!important;background:#f4ecd6!important;color:#514633!important}.purchase-review h2{font-size:17px}.purchase-review p{font-size:13px;line-height:1.7;white-space:pre-line}.purchase-quantity{display:flex;align-items:center;justify-content:center;gap:15px;margin:16px 0}.purchase-quantity button{display:grid;place-items:center;width:32px;height:32px;padding:0}.purchase-total{display:block;text-align:center;font-size:14px}.purchase-confirm{width:100%;margin-top:14px}
+.purchase-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.purchase-actions>button{display:flex;align-items:center;justify-content:center;height:34px;padding:0!important;margin:0!important}
+/* Both inventories stay visible, including portrait mobile. */
+#adventurePanel:has(.unified-shop) .dialog-card{width:min(720px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 20px)!important;overflow:visible!important;padding:16px 12px 12px!important;box-sizing:border-box}
+#adventurePanel .unified-shop{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;width:100%;min-width:0;overflow:visible!important}
+.unified-shop>.shop-wallet{grid-column:1/-1;position:static!important;margin:0 0 4px!important;justify-self:end}
+.unified-shop>.merchant-stock,.unified-shop>.merchant-bag{display:block!important;min-width:0!important;padding:0!important;border:0!important;overflow:visible!important}
+.unified-shop h3{height:22px;margin:0 0 4px!important;line-height:22px;font-size:12px;text-align:center}
+.unified-shop .merchant-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(4,min(7vw,46px))!important;gap:3px!important;padding:4px!important;max-height:none!important;overflow:visible!important;box-sizing:border-box;border:1px solid #baaa88;background:#ece2c9}
+.unified-shop .shop-stock-grid{margin-top:30px}
+.unified-shop .merchant-slot{position:relative!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;margin:0!important;padding:2px!important;border:1px solid #cabb9d!important;border-radius:3px!important;background:#fbf4df!important;touch-action:none;user-select:none;cursor:pointer;overflow:hidden}
+.unified-shop .merchant-slot.empty{background:#e3dac3!important;cursor:default}
+.unified-shop .merchant-slot>.item-art{display:block!important;width:100%!important;height:100%!important;max-width:35px;max-height:35px;object-fit:contain;background-position:center!important;pointer-events:none}
+.unified-shop .merchant-slot>small{display:none}
+.unified-shop .merchant-slot>b{position:absolute;right:2px;bottom:1px;font-size:9px;line-height:1;color:#fff;text-shadow:0 1px 2px #17231e,1px 0 #17231e;z-index:2}
+.unified-shop .sold-out{opacity:.45}
+.unified-shop .merchant-inventory-tabs{display:flex!important;align-items:stretch;gap:2px;height:26px!important;margin:0 0 4px!important;padding:0!important}
+.unified-shop .merchant-inventory-tabs>button{flex:1;min-width:0;margin:0!important;padding:0!important;font-size:10px!important;line-height:1!important;display:grid;place-items:center}
+.unified-shop .merchant-cart,.unified-shop .shop-mobile-tabs{display:none!important}
+.trade-holding::after{content:'';position:absolute;inset:0;background:#10251bb0;pointer-events:none;animation:trade-hold 1.2s linear forwards;transform-origin:50% 50%}
+@keyframes trade-hold{from{clip-path:polygon(50% 50%,50% 0,50% 0)}25%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,100% 50%)}50%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,50% 100%)}75%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 50%)}to{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,50% 0)}}
+#purchaseReview [hidden]{display:none!important}
+@media(max-width:650px){#adventurePanel:has(.unified-shop) .dialog-card{padding:12px 8px 10px!important}.unified-shop .merchant-grid{grid-template-rows:repeat(4,clamp(24px,7vw,40px))!important;gap:2px!important;padding:3px!important}.unified-shop .merchant-slot>.item-art{max-width:27px;max-height:27px}}
+@property --trade-angle{syntax:'<angle>';inherits:false;initial-value:0deg}
+.trade-holding::after{clip-path:none;background:conic-gradient(#10251bb0 var(--trade-angle),transparent 0);animation:trade-sweep 1.2s linear forwards}
+@keyframes trade-sweep{from{--trade-angle:0deg}to{--trade-angle:360deg}}
+#adventurePanel .unified-shop>.merchant-stock{grid-column:1!important;grid-row:2!important;position:static!important;inset:auto!important;transform:none!important;width:auto!important;margin:0!important}
+#adventurePanel .unified-shop>.merchant-bag{grid-column:2!important;grid-row:2!important;position:static!important;inset:auto!important;transform:none!important;width:auto!important;margin:0!important}
+#adventurePanel .unified-shop>.shop-wallet{grid-column:1/3!important;grid-row:1!important}

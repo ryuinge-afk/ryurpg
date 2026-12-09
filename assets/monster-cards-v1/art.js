@@ -1,0 +1,38 @@
+'use strict';
+window.RYU_MONSTER_CARD_ART = Object.freeze({
+  back: 'assets/monster-cards-v1/back.webp',
+  portraits: Object.freeze({
+    mossSlime: 'assets/monster-cards-v1/mossSlime.webp',
+    slime: 'assets/monster-cards-v1/slime.webp',
+    rabbit: 'assets/monster-cards-v1/rabbit.webp',
+    spirit: 'assets/monster-cards-v1/spirit.webp',
+    mushroom: 'assets/monster-cards-v1/mushroom.webp',
+    golem: 'assets/monster-cards-v1/golem.webp',
+    scorpion: 'assets/monster-cards-v1/scorpion.webp',
+    snowFox: 'assets/monster-cards-v1/snowFox.webp',
+    iceCrab: 'assets/monster-cards-v1/iceCrab.webp',
+    caveFox: 'assets/monster-cards-v1/caveFox.webp',
+    caveCrab: 'assets/monster-cards-v1/caveCrab.webp',
+    frostWisp: 'assets/monster-cards-v1/frostWisp.webp',
+    glacierGuard: 'assets/monster-cards-v1/glacierGuard.webp',
+    pouchImp: 'assets/monster-cards-v1/pouchImp.webp',
+    riceSpirit: 'assets/monster-cards-v1/riceSpirit.webp',
+    drumGoblin: 'assets/monster-cards-v1/drumGoblin.webp',
+    rootBeast: 'assets/monster-cards-v1/rootBeast.webp',
+    sporeWraith: 'assets/monster-cards-v1/sporeWraith.webp',
+    mossGuardian: 'assets/monster-cards-v1/mossGuardian.webp',
+    girl: 'assets/monster-cards-v1/girl.webp',
+    shade: 'assets/monster-cards-v1/shade.webp',
+    echo: 'assets/monster-cards-v1/echo.webp',
+    metronome: 'assets/monster-cards-v1/metronome.webp',
+    note: 'assets/monster-cards-v1/note.webp',
+    speaker: 'assets/monster-cards-v1/speaker.webp',
+    guitarGhost: 'assets/monster-cards-v1/guitarGhost.webp',
+    drum: 'assets/monster-cards-v1/drum.webp',
+    microphone: 'assets/monster-cards-v1/microphone.webp',
+    piano: 'assets/monster-cards-v1/piano.webp',
+    conductor: 'assets/monster-cards-v1/conductor.webp',
+    conductorBoss: 'assets/monster-cards-v1/conductorBoss.webp',
+    raidConductor: 'assets/monster-cards-v1/raidConductor.webp'
+  })
+});

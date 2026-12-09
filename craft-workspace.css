@@ -1,0 +1,251 @@
+/* v282: the life workshop and fishing gear workshop reuse the cooking layout. Generated from the cooking rules (#townPanel -> #lifePanel, #fishingWorkshop). */
+/* from style.css */
+
+/* from moonlight-ui.css */
+
+/* from interface-253.css */
+#lifePanel .cook-inventory .cook-item-grid, #fishingWorkshop .cook-inventory .cook-item-grid{border:1px solid #ccc4a9;background:linear-gradient(#fffef7,#faf9ee);gap:0;padding:4px;grid-template-rows:repeat(4,44px);box-shadow:inset 0 1px #fff}
+#lifePanel .cook-inventory .cook-item-grid>.inventory-item, #fishingWorkshop .cook-inventory .cook-item-grid>.inventory-item{isolation:isolate;position:relative;margin:0;background:none!important;border:0!important;border-radius:0;box-shadow:none!important;display:grid;place-items:center;align-content:center;gap:0;padding:0;min-height:0;overflow:visible}
+#lifePanel .cook-inventory .cook-item-grid>.inventory-item::after, #fishingWorkshop .cook-inventory .cook-item-grid>.inventory-item::after{content:"";pointer-events:none;position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(72%,44px);height:19%;max-height:10px;border-radius:50%;background:radial-gradient(ellipse at 50% 56%,#afa588 0%,#cbc2a6 28%,#e4ddc3 52%,#f6f1db 68%,transparent 76%);z-index:-1}
+#lifePanel .cook-inventory .cook-item-grid>.inventory-slot-empty::after, #fishingWorkshop .cook-inventory .cook-item-grid>.inventory-slot-empty::after{opacity:.68}
+#lifePanel .cook-inventory .cook-item-grid>.inventory-item:not(.inventory-slot-empty):is(:hover,:focus-visible), #fishingWorkshop .cook-inventory .cook-item-grid>.inventory-item:not(.inventory-slot-empty):is(:hover,:focus-visible){outline:1px solid #979bc4;outline-offset:-2px;background:#cfd0ed45!important}
+#lifePanel .cook-inventory .cook-item-grid>.inventory-item i, #fishingWorkshop .cook-inventory .cook-item-grid>.inventory-item i{margin:0 0 3px;background-color:transparent;border:0;box-shadow:none;width:min(33px,82%);height:33px;position:relative}
+#lifePanel .cook-inventory .cook-item-grid>.inventory-item i b, #fishingWorkshop .cook-inventory .cook-item-grid>.inventory-item i b{background:none;min-width:0;right:-3px;bottom:0;padding:0;color:#fff;font:bold 10px/11px Arial,sans-serif;text-shadow:-1px -1px #31283a,1px -1px #31283a,-1px 1px #31283a,1px 1px #31283a}
+#lifePanel .cook-inventory .cook-item-grid>.inventory-item strong, #fishingWorkshop .cook-inventory .cook-item-grid>.inventory-item strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#lifePanel:has(.cooking-workspace) .dialog-card, #fishingWorkshop:has(.cooking-workspace) .dialog-card{width:min(740px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto}
+#lifePanel:has(.cooking-workspace) #townText:empty, #fishingWorkshop:has(.cooking-workspace) #townText:empty, #lifePanel:has(.cooking-workspace) #townActions:empty, #fishingWorkshop:has(.cooking-workspace) #townActions:empty{display:none}
+#lifePanel .cooking-workspace, #fishingWorkshop .cooking-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;margin-top:0}
+#lifePanel .cooking-workspace>.cook-station, #fishingWorkshop .cooking-workspace>.cook-station{display:flex;flex-direction:column;gap:6px;padding:0!important;margin:0!important;min-width:0;background:none;border:0}
+#lifePanel .cook-inventory .cook-item-grid, #fishingWorkshop .cook-inventory .cook-item-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,33px)!important;width:100%;box-sizing:border-box;gap:0}
+#lifePanel .cook-item-grid>.inventory-item, #fishingWorkshop .cook-item-grid>.inventory-item{touch-action:manipulation;cursor:pointer}
+#lifePanel .cook-item-grid>.unneeded>.item-art, #fishingWorkshop .cook-item-grid>.unneeded>.item-art{opacity:.35}
+#lifePanel .cook-item-grid>.inventory-item>i, #fishingWorkshop .cook-item-grid>.inventory-item>i{width:min(27px,82%);height:27px}
+@media (max-width:400px){#lifePanel .cooking-workspace, #fishingWorkshop .cooking-workspace{gap:8px}#lifePanel .cook-inventory .cook-item-grid, #fishingWorkshop .cook-inventory .cook-item-grid{grid-template-rows:repeat(4,29px)!important}}
+/* from cooking-workshop.css */
+#lifePanel:has(.cooking-workspace) > .town-panel, #fishingWorkshop:has(.cooking-workspace) > .town-panel{
+  width: min(690px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+}
+#lifePanel .cooking-workspace, #fishingWorkshop .cooking-workspace{
+  --cook-gap: 14px;
+  display: grid;
+  grid-template: "recipes inventory" auto "recipes station" auto / minmax(0, .7fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: var(--cook-gap);
+  text-align: left;
+}
+#lifePanel .cooking-workspace h3, #fishingWorkshop .cooking-workspace h3{
+  margin: 0;
+  color: #45371f;
+  font-size: 15px;
+  line-height: 1.4;
+}
+#lifePanel .cooking-workspace > .recipe-picker, #fishingWorkshop .cooking-workspace > .recipe-picker{
+  grid-area: recipes;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+#lifePanel .recipe-picker h3, #fishingWorkshop .recipe-picker h3{ margin-bottom: 3px; }
+#lifePanel .recipe-picker button, #fishingWorkshop .recipe-picker button{
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 41px;
+  padding: 4px 9px;
+  border: 1px solid #bbaa88;
+  border-radius: 5px;
+  color: #473b2b;
+  background: linear-gradient(#faf4e2,#eee3c9);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+#lifePanel .recipe-picker button.active, #fishingWorkshop .recipe-picker button.active{
+  color: #fff9e5;
+  background: #375b49;
+  border-color: #46654e;
+  box-shadow: inset 0 0 0 1px #759273;
+}
+#lifePanel .recipe-picker button:disabled, #fishingWorkshop .recipe-picker button:disabled{ opacity: .7; }
+#lifePanel .recipe-picker button.active:disabled, #fishingWorkshop .recipe-picker button.active:disabled{ opacity: 1; }
+#lifePanel .recipe-picker .item-art, #fishingWorkshop .recipe-picker .item-art{ flex: 0 0 29px; width: 29px; height: 29px; }
+#lifePanel .cook-inventory, #fishingWorkshop .cook-inventory{ grid-area: inventory; }
+#lifePanel .cook-inventory-head, #fishingWorkshop .cook-inventory-head, #lifePanel .cook-recipe-head, #fishingWorkshop .cook-recipe-head{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+}
+#lifePanel .cook-inventory-head, #fishingWorkshop .cook-inventory-head{ min-height: 29px; margin-bottom: 6px; }
+#lifePanel .cook-inventory-head .inventory-tabs, #fishingWorkshop .cook-inventory-head .inventory-tabs{
+  display: flex;
+  flex: 0 0 auto;
+  position: static;
+  gap: 3px;
+  height: auto;
+  margin: 0;
+}
+#lifePanel .cook-inventory-head .inventory-tabs button, #fishingWorkshop .cook-inventory-head .inventory-tabs button{ width: 41px; min-height: 28px; font-size: 12px; }
+#lifePanel .cook-inventory .cook-item-grid, #fishingWorkshop .cook-inventory .cook-item-grid{
+  grid-template-rows: repeat(4, 38px) !important;
+  position: static;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+#lifePanel .cook-inventory .cook-item-grid > .inventory-item i, #fishingWorkshop .cook-inventory .cook-item-grid > .inventory-item i{ width: min(33px, 82%); height: 33px; }
+#lifePanel .cook-inventory .cook-item-grid > .unneeded i, #fishingWorkshop .cook-inventory .cook-item-grid > .unneeded i{ opacity: .55; }
+#lifePanel .cooking-workspace > .cook-station, #fishingWorkshop .cooking-workspace > .cook-station{
+  grid-area: station;
+  overflow: visible;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 10px !important;
+  border-top: 1px solid #beae87;
+}
+#lifePanel .cook-recipe-head .cook-method, #fishingWorkshop .cook-recipe-head .cook-method{ color: #735d38; font-size: 12px; white-space: nowrap; }
+#lifePanel .cook-station .cook-effect, #fishingWorkshop .cook-station .cook-effect{ color: #665535; font-size: 12px; line-height: 1.45; }
+#lifePanel .cook-ingredient-slots, #fishingWorkshop .cook-ingredient-slots{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 0;
+}
+#lifePanel .cook-ingredient-slots button, #fishingWorkshop .cook-ingredient-slots button{
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 27px auto auto;
+  justify-items: center;
+  align-content: center;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 65px;
+  padding: 4px 2px;
+  color: #4b402f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
+}
+#lifePanel .cook-ingredient-slots .item-art, #fishingWorkshop .cook-ingredient-slots .item-art{ width: 26px; height: 26px; opacity: .7; }
+#lifePanel .cook-ingredient-slots .filled .item-art, #fishingWorkshop .cook-ingredient-slots .filled .item-art{ opacity: 1; }
+#lifePanel .cook-ingredient-slots button b, #fishingWorkshop .cook-ingredient-slots button b{ color: #755c32; font: 700 11px/1.1 system-ui, sans-serif; }
+#lifePanel .cook-ingredient-slots .unavailable b, #fishingWorkshop .cook-ingredient-slots .unavailable b{ color: #8b4835; }
+#lifePanel .cook-station .cook-quantity, #fishingWorkshop .cook-station .cook-quantity{ justify-content: flex-start; gap: 6px; }
+#lifePanel .cook-quantity > button, #fishingWorkshop .cook-quantity > button{ width: 31px; min-width: 31px; height: 29px; min-height: 29px; font: 700 17px/1 sans-serif; }
+#lifePanel .cook-quantity > b, #fishingWorkshop .cook-quantity > b, #lifePanel .cook-quantity > small, #fishingWorkshop .cook-quantity > small{ font-size: 12px; }
+#lifePanel .cook-station > .cook-start, #fishingWorkshop .cook-station > .cook-start, #lifePanel .cook-game-actions button, #fishingWorkshop .cook-game-actions button{
+  min-height: 35px;
+  height: auto;
+  padding: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+#lifePanel .cook-station > .cook-start:disabled, #fishingWorkshop .cook-station > .cook-start:disabled{ opacity: .63; }
+#lifePanel .cook-batch-progress, #fishingWorkshop .cook-batch-progress, #lifePanel .cook-hold-progress, #fishingWorkshop .cook-hold-progress{
+  width: 100%;
+  height: 7px;
+  accent-color: #498762;
+}
+#lifePanel .cook-instruction, #fishingWorkshop .cook-instruction{ margin: 0; color: #4b402f; font-size: 13px; line-height: 1.5; word-break: keep-all; }
+#lifePanel .cook-game-meter, #fishingWorkshop .cook-game-meter{
+  position: relative;
+  box-sizing: border-box;
+  height: 22px;
+  margin: 7px 5px;
+  border: 2px solid #705c42;
+  border-radius: 9px;
+  background: linear-gradient(to right,#e2cfad,#f4e6ca 50%,#e2cfad);
+  box-shadow: inset 0 1px 3px #4c371849;
+}
+#lifePanel .cook-zone, #fishingWorkshop .cook-zone{
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 39%; width: 22%;
+  border-inline: 2px solid #32624b;
+  background: repeating-linear-gradient(120deg,#88b28b 0 5px,#a7c7a6 5px 10px);
+  box-sizing: border-box;
+}
+#lifePanel .boil .cook-zone, #fishingWorkshop .boil .cook-zone{ left: 43%; width: 26%; }
+#lifePanel .cook-zone.first-hit, #fishingWorkshop .cook-zone.first-hit, #lifePanel .on-target .cook-zone, #fishingWorkshop .on-target .cook-zone{ filter: saturate(1.4); }
+#lifePanel .cook-pointer, #fishingWorkshop .cook-pointer{
+  position: absolute;
+  top: -5px; bottom: -5px;
+  width: 5px;
+  transform: translateX(-50%);
+  border: 1px solid #442e20;
+  border-radius: 3px;
+  background: #fff8de;
+  box-shadow: 0 1px 2px #3b281a70;
+}
+#lifePanel .cook-game-status, #fishingWorkshop .cook-game-status{
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  min-height: 18px; font-size: 13px;
+}
+#lifePanel .cook-game-status strong, #fishingWorkshop .cook-game-status strong{ color: #3b5b46; }
+#lifePanel .cook-game-status small, #fishingWorkshop .cook-game-status small{ margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+#lifePanel .cook-game-actions, #fishingWorkshop .cook-game-actions{ display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.35fr); gap: 5px; }
+#lifePanel .cook-game-actions button, #fishingWorkshop .cook-game-actions button{ box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; margin: 0; touch-action: none; user-select: none; }
+#lifePanel .cook-game-actions [aria-pressed="true"], #fishingWorkshop .cook-game-actions [aria-pressed="true"]{ background: #b88d4a; }
+#lifePanel .cooking-workspace :is(button,[role="button"]):focus-visible, #fishingWorkshop .cooking-workspace :is(button,[role="button"]):focus-visible{ outline: 2px solid #3a7563; outline-offset: -2px; }
+@media (max-width: 520px){#lifePanel:has(.cooking-workspace) > .town-panel, #fishingWorkshop:has(.cooking-workspace) > .town-panel{ --ml-px: 9px; --ml-py: 11px; }#lifePanel .cooking-workspace, #fishingWorkshop .cooking-workspace{ --cook-gap: 8px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.65fr); }#lifePanel .cooking-workspace h3, #fishingWorkshop .cooking-workspace h3{ font-size: 13px; }#lifePanel .recipe-picker button, #fishingWorkshop .recipe-picker button{ min-height: 42px; padding: 3px 4px; gap: 4px; font-size: 12px; }#lifePanel .recipe-picker .item-art, #fishingWorkshop .recipe-picker .item-art{ flex-basis: 22px; width: 22px; height: 22px; }#lifePanel .cook-inventory-head .inventory-tabs button, #fishingWorkshop .cook-inventory-head .inventory-tabs button{ width: 34px; min-height: 27px; font-size: 11px; }#lifePanel .cook-inventory .cook-item-grid, #fishingWorkshop .cook-inventory .cook-item-grid{ grid-template-rows: repeat(4, 32px) !important; }#lifePanel .cook-inventory .cook-item-grid > .inventory-item i, #fishingWorkshop .cook-inventory .cook-item-grid > .inventory-item i{ width: min(27px, 82%); height: 27px; }#lifePanel .cook-ingredient-slots, #fishingWorkshop .cook-ingredient-slots{ gap: 3px; }#lifePanel .cook-ingredient-slots button, #fishingWorkshop .cook-ingredient-slots button{ min-height: 60px; padding-inline: 1px; font-size: 11px; }#lifePanel .cook-station .cook-effect, #fishingWorkshop .cook-station .cook-effect{ font-size: 11px; }}
+#lifePanel .recipe-picker-head, #fishingWorkshop .recipe-picker-head{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; margin-bottom: 3px; }
+#lifePanel .recipe-picker-head h3, #fishingWorkshop .recipe-picker-head h3{ white-space: nowrap; }
+#lifePanel .recipe-picker-head h3, #fishingWorkshop .recipe-picker-head h3{ margin: 0; }
+#lifePanel .recipe-kinds, #fishingWorkshop .recipe-kinds{ display: flex; gap: 3px; }
+#lifePanel .recipe-picker .recipe-kinds button, #fishingWorkshop .recipe-picker .recipe-kinds button{ min-height: 26px; padding: 2px 9px; font-size: 12px; justify-content: center; }
+#lifePanel .recipe-picker .recipe-list, #fishingWorkshop .recipe-picker .recipe-list{ display: flex; flex-direction: column; gap: 5px; max-height: min(360px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+#lifePanel .cook-inventory .cook-item-grid, #fishingWorkshop .cook-inventory .cook-item-grid{
+  grid-template-rows: none !important;
+  grid-auto-rows: 38px;
+  max-height: calc(4 * 38px + 3 * var(--inventory-gap, 6px) + 16px);
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+#lifePanel .cook-inventory .cook-item-grid > .placed, #fishingWorkshop .cook-inventory .cook-item-grid > .placed{ box-shadow: inset 0 0 0 2px #6f9b5c; }
+#lifePanel .cook-station .cook-failure, #fishingWorkshop .cook-station .cook-failure{ margin: 0; padding: 7px 9px; border-radius: 5px; color: #7a2d1c; background: #f6dccf; border: 1px solid #d9a58f; font-size: 12.5px; font-weight: 700; line-height: 1.45; }
+#lifePanel .cook-station .cook-failure{ margin: 0; padding: 7px 9px; border-radius: 5px; color: #7a2d1c; background: #f6dccf; border: 1px solid #d9a58f; font-size: 12.5px; font-weight: 700; line-height: 1.45; }
+/* workshop-only pieces */
+#lifePanel .craft-workspace { margin-top: 4px; }
+#lifePanel .recipe-picker .craft-icon { flex: 0 0 29px; width: 29px; height: 29px; display: grid; place-items: center; overflow: hidden; }
+#lifePanel .recipe-picker .craft-icon :is(img, canvas, span) { max-width: 29px; max-height: 29px; width: auto; height: auto; object-fit: contain; }
+#lifePanel .recipe-picker .craft-icon .flower-thumbnail { width: 24px; height: 29px; }
+#lifePanel .recipe-picker button > span:last-child { display: flex; flex-direction: column; }
+#lifePanel .recipe-picker .craft-lock { color: #9a4f3f; font-size: 10.5px; font-weight: 600; }
+#lifePanel .recipe-picker button.active .craft-lock { color: #ffd9c9; }
+#lifePanel .recipe-picker-head .craft-level { color: #735d38; font-size: 11.5px; }
+#lifePanel .cook-station .life-starter { width: 100%; min-height: 32px; font-size: 12.5px; }
+#lifePanel .cook-quantity > small { margin-left: auto; color: #735d38; }
+#lifePanel #lifeProgress { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; }
+#lifePanel #lifeProgress[hidden] { display: none; }
+#lifePanel #lifeProgress span { font-size: 12px; color: #5b4a2c; }
+#lifePanel .dialog-card:has(.craft-workspace) { width: min(740px, calc(100vw - 16px)); }
+/* fishing gear workshop */
+#fishingWorkshop .angling-card { width: min(740px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto; }
+#fishingWorkshop .recipe-picker .recipe-section { display: block; margin: 6px 2px 0; color: #735d38; font-size: 11.5px; font-weight: 700; letter-spacing: .5px; }
+#fishingWorkshop .recipe-picker .recipe-section:first-child { margin-top: 0; }
+#fishingWorkshop .recipe-picker .craft-icon { flex: 0 0 29px; width: 29px; height: 29px; display: grid; place-items: center; }
+#fishingWorkshop .recipe-picker .craft-icon img { max-width: 29px; max-height: 29px; object-fit: contain; }
+#fishingWorkshop .recipe-picker button > span:last-child { display: flex; flex-direction: column; }
+#fishingWorkshop .recipe-picker .craft-lock { color: #7a6440; font-size: 10.5px; font-weight: 600; }
+#fishingWorkshop .recipe-picker button.active .craft-lock { color: #e9f1d8; }
+#fishingWorkshop .ingredient-need { display: grid; grid-template-rows: 27px auto auto; justify-items: center; align-content: center; gap: 2px; min-height: 62px; padding: 4px 2px; border: 1px dashed #bba67d; border-radius: 5px; color: #4b402f; font-size: 12px; font-weight: 600; text-align: center; }
+#fishingWorkshop .ingredient-need.filled { border-style: solid; border-color: #6f8f62; background: #e5ead9; }
+#fishingWorkshop .ingredient-need.unavailable b { color: #8b4835; }
+#fishingWorkshop .ingredient-need .item-art { width: 26px; height: 26px; }
+#fishingWorkshop .ingredient-need b { font: 700 11px/1.1 system-ui, sans-serif; color: #755c32; }
+#fishingWorkshop .cook-quantity > small { margin-left: auto; color: #735d38; }
+#fishingWorkshop .angling-note:empty { display: none; }
+#fishingWorkshop .angling-body { display: block !important; grid-template-columns: none !important; }

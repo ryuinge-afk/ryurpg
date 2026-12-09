@@ -1,0 +1,90 @@
+/* Match every tracker control to the small remove button; glyphs cannot escape their boxes. */
+#statusDock #questTracker{overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none!important;-ms-overflow-style:none}
+#questTracker::-webkit-scrollbar,#questTracker::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+#statusDock #questTracker :is(header>button,article>.quest-untrack){display:grid!important;place-items:center!important;box-sizing:border-box!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;flex:0 0 18px!important;padding:0!important;margin:0!important;line-height:0!important;overflow:hidden!important;border-radius:3px!important}
+#questTracker button svg{display:block;width:12px;height:12px;margin:0;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#questTracker[data-compact=true]>header{min-height:18px!important}
+#statusDock #questTracker[data-compact=true]>header>button:last-child{display:grid!important}
+body[data-quest-tracking=minimized] #statusDock #questTracker{display:none!important}
+body[data-quest-tracking=minimized]:not(.title-visible) #statusDock #questTrackingDock:not([hidden]){display:grid!important;place-items:center;position:static;width:30px;height:30px;justify-self:start;padding:0;pointer-events:auto;cursor:pointer;border:1px solid #c5a667;border-radius:5px;background:#193c33f5;color:#ffe4a3;font:bold 17px/1 Georgia,serif}
+html{-webkit-user-select:none;user-select:none}
+#questTracker[data-compact=true] article{padding-right:24px!important}
+/* Gold and sort controls use one shared row, rather than two unrelated rows. */
+#itemPanel .inventory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;margin:0 0 6px}
+#itemPanel .inventory-toolbar>.inventory-wallet{height:24px!important;box-sizing:border-box!important;position:static!important;width:max-content!important;max-width:55%;margin:0!important;padding:0 6px!important;gap:4px;line-height:1}
+#itemPanel .inventory-toolbar .coin-icon{width:16px!important;height:16px!important;flex:0 0 16px}
+#itemPanel .inventory-toolbar #inventorySort{height:24px;align-items:stretch;margin:0!important;flex:none}
+#itemPanel .inventory-toolbar #inventorySort button{height:24px!important;box-sizing:border-box!important;display:grid;place-items:center}
+.egg-collection{position:fixed;z-index:30;left:50%;top:43%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;border:1px solid #c6ac71;border-radius:7px;background:#17372ff2;color:#f6eac9;box-shadow:0 3px 14px #0005;pointer-events:none}
+.egg-collection.hidden{display:none}
+.egg-collection>b{font-size:11px;line-height:1.3}
+.egg-collect-icon{position:relative;width:32px;height:32px}
+.egg-collect-icon>img{position:absolute;inset:0;width:32px;height:32px;object-fit:contain;opacity:.24}
+.egg-collect-icon>.egg-collect-fill{opacity:1;clip-path:inset(100% 0 0)}
+.egg-collect-progress{width:92px;height:3px;border-radius:2px;background:#0b201b;overflow:hidden}
+.egg-collect-progress>i{display:block;width:0;height:100%;background:#bde6ce}
+.egg-collection.collecting .egg-collect-fill{animation:egg-fill 1s linear forwards}
+.egg-collection.collecting .egg-collect-progress>i{animation:egg-progress 1s linear forwards}
+@keyframes egg-fill{to{clip-path:inset(0)}}@keyframes egg-progress{to{width:100%}}
+#hud .tools #attendanceButton{overflow:visible!important}
+#hud .tools #attendanceButton>.calendar-icon{display:block;width:18px!important;height:18px!important;max-width:none;max-height:none;flex:none;margin:0!important;padding:0!important;transform:none!important;overflow:visible}
+/* Compact the marked groups by reducing padding, not by cropping their contents. */
+body.moonlight-game{--map-header:26px}
+#regionalMap .location{height:25px!important;grid-template-columns:22px minmax(0,1fr)!important;grid-template-rows:11px 9px!important;column-gap:3px!important;row-gap:0!important;padding:1px 3px!important;align-content:center}
+#regionalMap .location .region-emblem{width:22px!important;height:22px!important}
+#regionalMap .location #region{font-size:9px!important;line-height:11px!important}
+#regionalMap .location .region-time{font-size:7.5px!important;line-height:9px!important}
+#hud .tools{gap:3px!important}
+#hud .tools>button,#hud .tools #attendanceButton{width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;font-size:15px!important}
+#hud .tools #attendanceButton>.calendar-icon{width:18px!important;height:18px!important}
+#plazaChat #plazaChatForm{grid-template-columns:minmax(0,1fr) 28px 46px;gap:3px}
+#plazaChat #plazaChatInput{height:28px!important;padding:0 5px!important}
+#plazaChat .chat-emotes,#plazaChat #chatEmoteToggle{width:28px!important;height:28px!important;min-width:28px!important;padding:0!important}
+#plazaChat .chat-send-stack,#plazaChat .chat-send-stack>button[type=submit]{width:46px!important;height:28px!important;margin:0!important;padding:0!important;min-width:0}
+#plazaChat #plazaChatForm{margin-top:3px!important}
+#skillsPanel .skill-upgrade-card>strong{gap:4px!important}
+#skillsPanel .skill-name{flex:0 1 auto!important}
+#skillsPanel .skill-kind{flex:none;font-size:8px;font-weight:500;line-height:1;color:#6a7566;white-space:nowrap}
+#skillsPanel .skill-rank{margin-left:auto}
+#skillsPanel .skill-upgrade-card>p{white-space:nowrap;line-height:1.4;font-size:10px;min-width:0;align-self:center}
+#skillsPanel .skill-upgrade-card:has(.skill-use)>p{grid-column:2;grid-row:2}
+#skillsPanel .skill-upgrade-card>.skill-use{grid-column:3;grid-row:2!important;height:22px!important;min-height:22px!important;margin:0!important;padding:0!important}
+@media(max-width:400px){#skillsPanel .skill-upgrade-card>p{font-size:9.5px}}
+
+#townPanel .cook-inventory .cook-item-grid{border:1px solid #ccc4a9;background:linear-gradient(#fffef7,#faf9ee);gap:0;padding:4px;grid-template-rows:repeat(4,44px);box-shadow:inset 0 1px #fff}
+#townPanel .cook-inventory .cook-item-grid>.inventory-item{isolation:isolate;position:relative;margin:0;background:none!important;border:0!important;border-radius:0;box-shadow:none!important;display:grid;place-items:center;align-content:center;gap:0;padding:0;min-height:0;overflow:visible}
+#townPanel .cook-inventory .cook-item-grid>.inventory-item::after{content:"";pointer-events:none;position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(72%,44px);height:19%;max-height:10px;border-radius:50%;background:radial-gradient(ellipse at 50% 56%,#afa588 0%,#cbc2a6 28%,#e4ddc3 52%,#f6f1db 68%,transparent 76%);z-index:-1}
+#townPanel .cook-inventory .cook-item-grid>.inventory-slot-empty::after{opacity:.68}
+#townPanel .cook-inventory .cook-item-grid>.inventory-item:not(.inventory-slot-empty):is(:hover,:focus-visible){outline:1px solid #979bc4;outline-offset:-2px;background:#cfd0ed45!important}
+#townPanel .cook-inventory .cook-item-grid>.inventory-item i{margin:0 0 3px;background-color:transparent;border:0;box-shadow:none;width:min(33px,82%);height:33px;position:relative}
+#townPanel .cook-inventory .cook-item-grid>.inventory-item i b{background:none;min-width:0;right:-3px;bottom:0;padding:0;color:#fff;font:bold 10px/11px Arial,sans-serif;text-shadow:-1px -1px #31283a,1px -1px #31283a,-1px 1px #31283a,1px 1px #31283a}
+#townPanel .cook-inventory .cook-item-grid>.inventory-item strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Cooking shares the real inventory tray; only the recipe input station is new. */
+#townPanel:has(.cooking-workspace) .dialog-card{width:min(740px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto}
+#townPanel:has(.cooking-workspace) #townText:empty,#townPanel:has(.cooking-workspace) #townActions:empty{display:none}
+#townPanel .cooking-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;margin-top:0}
+.cooking-workspace>.recipe-picker{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 2px}
+.cooking-workspace .recipe-picker button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:32px;padding:4px;font-size:11px;border:1px solid #bdab87;background:#eee2c8;color:#53472f;border-radius:4px}
+.cooking-workspace .recipe-picker button.active{background:#365f50;color:#fff2d2;border-color:#c5a963}
+.cooking-workspace .recipe-picker .item-art{width:24px;height:24px;flex:0 0 24px}
+#townPanel .cooking-workspace>.cook-station{display:flex;flex-direction:column;gap:6px;padding:0!important;margin:0!important;min-width:0;background:none;border:0}
+.cook-station h3,.cook-inventory h3{font-size:12px;line-height:1.4;margin:0 0 4px}
+.cook-station>small{font-size:10px;line-height:1.5;color:#65563c}
+.cook-ingredient-slots{display:flex;gap:4px;flex-wrap:wrap;min-height:55px}
+.cook-ingredient-slots>button{flex:1;min-width:40px;padding:3px;border:1px dashed #af9e7c;border-radius:3px;background:#eee4cd;color:#806e4c;display:flex;align-items:center;flex-direction:column;gap:2px}
+.cook-ingredient-slots .item-art{width:25px;height:25px;opacity:.3}
+.cook-ingredient-slots small{font-size:8px;line-height:1.25;white-space:nowrap}
+.cook-ingredient-slots>.filled{border-style:solid;border-color:#678670;background:#e4ead6}.cook-ingredient-slots>.filled .item-art{opacity:1}
+.cook-ingredient-slots>.missing-ingredient{opacity:.45}
+.cook-station .cook-quantity{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-width:0}
+.cook-station .cook-quantity>button{width:24px;height:24px;min-width:24px;min-height:24px;padding:0;display:grid;place-items:center}
+.cook-station .cook-quantity>b{font-size:11px}.cook-station .cook-quantity>small{font-size:10px;margin-left:auto}
+.cook-station>.cook-start,.cook-station .meal-actions>button{height:28px;min-height:28px;margin:0;padding:0 3px;font-size:10px;display:grid;place-items:center;box-sizing:border-box}
+.cook-station .meal-actions{display:grid;grid-template-columns:1fr 1fr;gap:3px}.cook-station .meal-actions.single{grid-template-columns:1fr}
+.cook-inventory{min-width:0}.cook-inventory>.inventory-tabs{display:flex;margin:0 0 5px;gap:3px;height:26px}.cook-inventory .inventory-tabs>button{flex:1;min-width:0;padding:0!important;min-height:26px;font-size:10px}
+#townPanel .cook-inventory .cook-item-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,33px)!important;width:100%;box-sizing:border-box;gap:0}
+#townPanel .cook-item-grid>.inventory-item{touch-action:manipulation;cursor:pointer}
+#townPanel .cook-item-grid>.unneeded>.item-art{opacity:.35}
+#townPanel .cook-item-grid>.inventory-item>i{width:min(27px,82%);height:27px}
+@media(min-width:651px){.cooking-workspace>.recipe-picker{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:400px){#townPanel .cooking-workspace{gap:8px}.cooking-workspace .recipe-picker button{font-size:10px;gap:2px}.cooking-workspace .recipe-picker .item-art{width:20px;height:20px;flex-basis:20px}#townPanel .cook-inventory .cook-item-grid{grid-template-rows:repeat(4,29px)!important}.cook-ingredient-slots small{font-size:7px}}

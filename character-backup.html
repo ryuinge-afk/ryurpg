@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>기존 캐릭터 백업 · 달빛 마을</title>
+  <style>
+    * { box-sizing: border-box }
+    html { min-height: 100%; background: #132b26; color: #28372c; font: 100%/1.6 system-ui, sans-serif }
+    body { min-height: 100vh; min-height: 100dvh; margin: 0; padding: 24px 16px; display: grid; place-items: center }
+    main { width: min(100%, 26rem); padding: clamp(1.4rem, 5vw, 2.2rem); background: #f7efda; border: 1px solid #bc9e65; border-radius: 12px; box-shadow: 0 12px 45px #071b1840 }
+    h1 { margin: 0 0 .8rem; font-size: 1.45rem }
+    p { margin: 0 0 1rem; overflow-wrap: anywhere; word-break: keep-all }
+    button, a { font: inherit }
+    button { background: #265447; padding: .65rem 1rem; border: 0; border-radius: 5px; color: white; cursor: pointer }
+    a { display: inline-block; margin-top: .95rem; color: #345b4c; text-underline-offset: .2em }
+    button:focus-visible, a:focus-visible { outline: 3px solid #a3611d; outline-offset: 3px }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>기존 캐릭터 백업</h1>
+    <p id="status" role="status">저장 기록을 확인하고 있습니다.</p>
+    <button id="download" type="button" hidden>저장 파일 받기</button>
+    <div><a href="./">게임으로 돌아가기</a></div>
+  </main>
+  <script>
+    'use strict';
+    const ownerName = '류현상';
+    const jobs = { vocalist: '보컬리스트', rock: '록보컬', ballad: '발라더', rnb: '알앤비싱어', songwriter: '싱어송라이터', idol: '아이돌' };
+    const statusLine = document.getElementById('status');
+    const download = document.getElementById('download');
+    function currentCharacter() {
+      const raw = localStorage.getItem('ryu-moon-v1');
+      if (!raw) return { message: '이 브라우저에는 저장된 캐릭터가 없습니다.' };
+      const save = JSON.parse(raw);
+      if (save?.version !== 1) return { message: '저장 파일 형식을 확인할 수 없습니다.' };
+      const identity = JSON.parse(localStorage.getItem('ryu-player-identity-v1') || 'null');
+      const names = [save.nickname, identity?.nickname].filter(name => typeof name === 'string' && name.length);
+      const other = names.find(name => name !== ownerName);
+      if (other) return { message: '이 브라우저에 저장된 캐릭터는 ‘' + other + '’입니다. 류현상으로 플레이한 브라우저에서 열어 주세요.' };
+      const name = names.includes(ownerName) ? ownerName : '이름 미기록';
+      const level = Number.isSafeInteger(save.level) && save.level > 0 ? 'Lv. ' + save.level : '';
+      const message = [name, level, jobs[save.job]].filter(Boolean).join(' · ');
+      return { name, save, message };
+    }
+    function refresh() {
+      download.hidden = true;
+      try {
+        const result = currentCharacter();
+        statusLine.textContent = result.message;
+        download.hidden = !result.save;
+        return result;
+      } catch {
+        statusLine.textContent = '이 브라우저의 저장 기록을 읽지 못했습니다.';
+      }
+    }
+    download.addEventListener('click', () => {
+      const result = refresh();
+      if (!result?.save) return;
+      const now = new Date();
+      const backup = { format: 'ryu-moon-character-backup', version: 1, savedAt: now.toISOString(), source: location.origin, nickname: result.name === ownerName ? ownerName : null, save: result.save };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = result.name + '-캐릭터-' + now.toISOString().replace(/[:.]/g, '-') + '.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+    addEventListener('storage', refresh);
+    addEventListener('pageshow', refresh);
+    refresh();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.job-ranking { min-width: 0; color: #403626; }
+.job-ranking .rank-jobs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+.job-ranking .rank-jobs button { min-width: 0; padding: 6px 2px; font: inherit; font-size: 13px; color: #58452e; background: #f4e6c9; border: 1px solid #b9a077; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.job-ranking .rank-jobs button[aria-pressed="true"] { background: #29443e; color: #fff4d8; border-color: #ba9960; }
+.job-ranking .rank-note { font-size: 12px; margin: 9px 0 6px; color: inherit; }
+.job-ranking .rank-results { height: clamp(96px,34dvh,320px); overflow-y: auto; background: #faf0d9; border: 1px solid #b99b68; border-radius: 4px; padding: 8px; text-align: center; }
+.job-ranking table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.job-ranking th, .job-ranking td { padding: 6px 4px; text-align: left; }
+.job-ranking th { position: sticky; top: -8px; background: #eadaaf; color: #514126; font-size: 12px; }
+.job-ranking td { color: #403626; border-bottom: 1px solid #dfd0ac; }
+.job-ranking th:first-child, .job-ranking td:first-child { width: 20%; }
+.job-ranking th:last-child, .job-ranking td:last-child { text-align: right; }
+.job-ranking small { color: #366651; margin-left: 6px; }
+.job-ranking .rank-self { background: #e1e9cf; }
+.job-ranking .rank-medal { font-weight: 700; }
+.job-ranking .rank-medal-1 { color: #876319; }
+.job-ranking .rank-medal-2 { color: #586779; }
+.job-ranking .rank-medal-3 { color: #92542d; }

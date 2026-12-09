@@ -1,0 +1,33 @@
+
+#aquariumPanel{z-index:160;--ml-ink:#e8dfbb;--ml-muted:#aac6bd}
+#aquariumPanel .ml-window-head{margin-bottom:0}
+#aquariumPanel .aq-heading p{margin:0;color:#a9cac1;font-size:11px;line-height:1.4}
+#aquariumPanel .aq-help{color:#abc9bf;font-size:11px;line-height:1.7}
+#aquariumPanel .aq-notice{color:#e5cd8a;font-size:12px;line-height:1.5}
+#aquariumPanel .aquarium-card{width:min(940px,calc(100vw - 32px));max-width:940px;max-height:94dvh;padding:24px;display:flex;flex-direction:column;gap:12px;overflow:hidden;background:linear-gradient(145deg,#163e41f5,#102d34fa);border:1px solid #beaa73;border-radius:16px;box-shadow:0 24px 90px #0009,inset 0 0 0 4px #0b202680;color:#e5eee4}
+.aq-heading{text-align:center;flex:none}.aq-heading .eyebrow{font-size:9px;letter-spacing:2.4px;color:#b6ccbd}.aq-heading h2{margin:5px 0;color:#f2dfa7;font-size:24px}.aq-heading p{font-size:11px;color:#b6d0cd;margin:0}
+.aq-glass{position:relative;flex:none;overflow:hidden;border:5px solid #745634;border-radius:10px;box-shadow:0 0 0 1px #c2ab76,inset 0 0 20px #0006;background:#063e48}
+.aq-glass canvas{display:block;width:100%;max-height:32dvh;aspect-ratio:20/9;outline:none}
+.aq-count{position:absolute;right:10px;top:9px;padding:5px 10px;background:#092b3cb8;border:1px solid #9ad6d84a;border-radius:20px;font-size:11px;pointer-events:none;color:#cce9e4}
+.aq-tabs{display:flex;gap:8px;flex:none}.aq-tabs button{flex:1;padding:9px 4px!important;min-height:36px!important;border:1px solid #6b8581;border-radius:7px;background:#1c4144;color:#c1d5ce;font-size:13px}
+.aq-tabs button.active{background:#ddc789!important;color:#203c3a!important;border-color:#e7d9b0}
+.aq-content{min-height:100px;overflow:auto;overscroll-behavior:contain;flex:1;scrollbar-width:thin;scrollbar-color:#8f916b #173b3e}
+.aq-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}.aq-columns section{min-width:0}.aq-columns h3{font-size:13px;margin:4px 0 10px;color:#dfcd9c}
+.aq-fish-row{display:flex;align-items:center;gap:9px;border-bottom:1px solid #53787350;padding:8px 0;min-width:0}
+.aq-fish-row>img{width:48px;height:38px;object-fit:contain;flex:none}.aq-fish-row>div{min-width:0;flex:1}.aq-fish-row strong{font-size:12px;display:block;color:#e9ead7}.aq-fish-row small{display:block;font-size:10px;color:#9ebeb8;line-height:1.5;margin-top:3px}
+.aq-content button{min-height:32px;padding:6px 10px;border:1px solid #8e9166;border-radius:7px;background:#294c4a;color:#ece3bd;cursor:pointer;font-size:12px}.aq-content button:disabled{opacity:.4;cursor:default}
+.aq-empty{color:#9bb9b5;font-size:12px;line-height:1.8;padding:16px 4px}
+.aq-notice{min-height:18px;flex:none;color:#ebce8a;font-size:12px;line-height:1.5;margin:0;text-align:center}
+.aq-decor-tools{display:flex;gap:10px;margin:7px 0 14px}.aq-decor-tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}.aq-decor-tools img{width:44px;height:44px;object-fit:contain}
+.aq-settings{display:flex;align-items:end;flex-wrap:wrap;gap:10px}.aq-settings label{font-size:11px;color:#bbd2c7;display:flex;flex-direction:column;gap:5px}
+.aq-content select{max-width:100%;min-height:34px;border:1px solid #829386;background:#183b3e;color:#ecdfb8;padding:4px 8px;border-radius:6px;font-size:12px}.aq-help{font-size:11px;color:#afc7bd;margin:12px 0}
+.aq-book-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 12px;font-size:13px}.aq-book{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.aq-species{text-align:center;background:#113238;border:1px solid #66877955;border-radius:8px;padding:10px 4px}.aq-species img{display:block;margin:auto;width:75px;height:55px;object-fit:contain}.aq-species strong{display:block;font-size:11px;line-height:1.5;color:#e1d8b8}.aq-species small{display:block;font-size:9px;color:#9fbbb5;line-height:1.6}.aq-species.undiscovered img{filter:grayscale(1);opacity:.35}
+#aquariumTestBar{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:155;background:#123c42ee;border:1px solid #b5ad75;border-radius:10px;padding:7px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:94vw}
+#aquariumTestBar button,#aquariumTestBar a{font-size:11px;padding:6px 9px;color:#f1dfac;background:#284f4e;border:1px solid #7a8d76;border-radius:6px;text-decoration:none}
+@media(max-width:600px){
+ #aquariumPanel .aquarium-card{width:calc(100vw - 16px);max-height:94dvh;padding:16px 12px;gap:9px}
+ .aq-heading h2{font-size:20px}.aq-glass canvas{max-height:25dvh}.aq-tabs button{font-size:12px}
+ .aq-columns{grid-template-columns:1fr;gap:16px}.aq-fish-row img{width:48px}
+ .aq-decor-tools{gap:5px}.aq-decor-tools button{padding:6px!important;flex-direction:column;font-size:10px}.aq-decor-tools img{width:40px;height:36px}.aq-book{grid-template-columns:repeat(3,minmax(0,1fr))}.aq-species img{width:60px;height:45px}.aq-notice{font-size:11px}
+}
+

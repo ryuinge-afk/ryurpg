@@ -1,0 +1,589 @@
+{
+  "license": "Per-source: CC0-1.0, CC-BY-3.0, CC-BY-4.0",
+  "sources": {
+    "a": "https://opengameart.org/content/rpg-sound-pack",
+    "r": "https://opengameart.org/content/80-cc0-rpg-sfx",
+    "k": "https://opengameart.org/content/50-rpg-sound-effects",
+    "c": "https://opengameart.org/content/cure-magic",
+    "w": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+    "fire": "https://opengameart.org/content/fire-crackling",
+    "magic": "https://opengameart.org/content/8-magic-attacks",
+    "virix": "https://opengameart.org/content/magic-sfx-sample",
+    "cure": "https://opengameart.org/content/cure-magic",
+    "original": "Original procedural composition for Ryu Moon Village, 2026-11-11",
+    "feedback": "Original sound design for Ryu Moon Village",
+    "maleVoice": "https://opengameart.org/content/grunts-male-death-and-pain",
+    "femaleVoice": "https://opengameart.org/content/female-hurt-grunts-groans"
+  },
+  "mapping": {
+    "menu": [
+      "original",
+      "menu.wav",
+      0.24
+    ],
+    "start": [
+      "original",
+      "start.wav",
+      1.9
+    ],
+    "portal": [
+      "original",
+      "portal.wav",
+      1.65
+    ],
+    "door": [
+      "k",
+      "doorOpen_2.ogg",
+      0.7
+    ],
+    "swing": [
+      "a",
+      "swing2.wav",
+      0.45
+    ],
+    "swing-light": [
+      "a",
+      "swing.wav",
+      0.35
+    ],
+    "swing-heavy": [
+      "a",
+      "swing3.wav",
+      0.52
+    ],
+    "hit": [
+      "r",
+      "item_wood_02.ogg",
+      0.38
+    ],
+    "heal": [
+      "c",
+      "Cure4.wav",
+      1.1
+    ],
+    "level": [
+      "c",
+      "Cure7.wav",
+      1.65
+    ],
+    "equip": [
+      "k",
+      "clothBelt.ogg",
+      0.62
+    ],
+    "quest": [
+      "c",
+      "Cure2.wav",
+      1.2
+    ],
+    "error": [
+      "a",
+      "interface6.wav",
+      0.35
+    ],
+    "craft": [
+      "k",
+      "metalPot2.ogg",
+      0.6
+    ],
+    "wood": [
+      "k",
+      "chop.ogg",
+      0.55
+    ],
+    "stone": [
+      "r",
+      "stones_02.ogg",
+      0.53
+    ],
+    "water": [
+      "w",
+      "bubble_02.ogg",
+      0.58
+    ],
+    "firework": [
+      "r",
+      "spell_fire_07.ogg",
+      1.9
+    ],
+    "boat": [
+      "w",
+      "splash_04.ogg",
+      0.6
+    ],
+    "splash": [
+      "w",
+      "splash_08.ogg",
+      1
+    ],
+    "reel": [
+      "r",
+      "chain_02.ogg",
+      0.23
+    ],
+    "bite": [
+      "w",
+      "bubble_03.ogg",
+      0.66
+    ],
+    "hook": [
+      "w",
+      "splash_03.ogg",
+      0.65
+    ],
+    "arcade-shot": [
+      "r",
+      "spell_fire_01.ogg",
+      0.25
+    ],
+    "arcade-hit": [
+      "r",
+      "spell_fire_02.ogg",
+      0.32
+    ],
+    "drum-low": [
+      "r",
+      "wood_04.ogg",
+      0.3
+    ],
+    "drum-high": [
+      "r",
+      "wood_02.ogg",
+      0.18
+    ],
+    "tick": [
+      "k",
+      "metalClick.ogg",
+      0.12
+    ],
+    "voice-wave": [
+      "magic",
+      "25_Wind_01.wav",
+      0
+    ],
+    "rnb-cast": [
+      "virix",
+      "Wind effects 5.wav",
+      0
+    ],
+    "rock-cast": [
+      "magic",
+      "30_Earth_02.wav",
+      0
+    ],
+    "ballad-cast": [
+      "virix",
+      "Healing Full.wav",
+      0
+    ],
+    "songwriter-cast": [
+      "magic",
+      "45_Charge_05.wav",
+      0
+    ],
+    "idol-cast": [
+      "virix",
+      "Misc 02.wav",
+      0
+    ],
+    "burst-rnb": [
+      "magic",
+      "18_Thunder_02.wav",
+      0
+    ],
+    "burst-rock": [
+      "magic",
+      "04_Fire_explosion_04_medium.wav",
+      0
+    ],
+    "burst-ballad": [
+      "virix",
+      "Ice attack 2.wav",
+      0
+    ],
+    "burst-songwriter": [
+      "magic",
+      "30_Earth_02.wav",
+      0
+    ],
+    "burst-idol": [
+      "magic",
+      "13_Ice_explosion_01.wav",
+      0
+    ],
+    "burst-vocalist": [
+      "magic",
+      "25_Wind_01.wav",
+      0
+    ],
+    "impact-vocalist": [
+      "virix",
+      "Wind effects 5.wav",
+      0
+    ],
+    "impact-rnb": [
+      "virix",
+      "Wind effects 5.wav",
+      0
+    ],
+    "impact-rock": [
+      "virix",
+      "Fire impact 1.wav",
+      0
+    ],
+    "impact-ballad": [
+      "virix",
+      "Misc 02.wav",
+      0
+    ],
+    "impact-songwriter": [
+      "magic",
+      "30_Earth_02.wav",
+      0
+    ],
+    "impact-idol": [
+      "virix",
+      "Misc 02.wav",
+      0
+    ],
+    "support-0-rnb": [
+      "magic",
+      "45_Charge_05.wav",
+      0
+    ],
+    "support-1-rnb": [
+      "magic",
+      "25_Wind_01.wav",
+      0
+    ],
+    "support-0-rock": [
+      "magic",
+      "45_Charge_05.wav",
+      0
+    ],
+    "support-1-rock": [
+      "magic",
+      "30_Earth_02.wav",
+      0
+    ],
+    "support-0-ballad": [
+      "virix",
+      "Healing Full.wav",
+      0
+    ],
+    "support-1-ballad": [
+      "cure",
+      "Cure2.wav",
+      0
+    ],
+    "support-0-songwriter": [
+      "magic",
+      "45_Charge_05.wav",
+      0
+    ],
+    "support-1-songwriter": [
+      "virix",
+      "Healing Full.wav",
+      0
+    ],
+    "support-0-idol": [
+      "virix",
+      "Misc 02.wav",
+      0
+    ],
+    "support-1-idol": [
+      "cure",
+      "Cure8.wav",
+      0
+    ],
+    "support-0-vocalist": [
+      "magic",
+      "25_Wind_01.wav",
+      0
+    ],
+    "support-1-vocalist": [
+      "virix",
+      "Healing Full.wav",
+      0
+    ],
+    "water-loop": [
+      "w",
+      "loop_water_01.ogg",
+      0
+    ],
+    "fountain-loop": [
+      "w",
+      "loop_water_02.ogg",
+      0
+    ],
+    "stream-loop": [
+      "w",
+      "loop_water_03.ogg",
+      0
+    ],
+    "fire-loop": [
+      "fire",
+      "fire-1.ogg",
+      0
+    ],
+    "critical-break": [
+      "feedback",
+      "critical-break.wav",
+      0.389
+    ],
+    "defeat-conductor": [
+      "feedback",
+      "defeat-conductor.wav",
+      0.8913125
+    ],
+    "defeat-drum": [
+      "feedback",
+      "defeat-drum.wav",
+      0.508
+    ],
+    "defeat-drumGoblin": [
+      "feedback",
+      "defeat-drumGoblin.wav",
+      0.423
+    ],
+    "defeat-echo": [
+      "femaleVoice",
+      "female_hurt_grunts_groans_1.ogg",
+      1.35203125
+    ],
+    "defeat-frostWisp": [
+      "feedback",
+      "defeat-frostWisp.wav",
+      0.55115625
+    ],
+    "defeat-girl": [
+      "femaleVoice",
+      "female_hurt_grunts_groans_1.ogg",
+      0.9405
+    ],
+    "defeat-glacierGuard": [
+      "feedback",
+      "defeat-glacierGuard.wav",
+      0.636
+    ],
+    "defeat-golem": [
+      "feedback",
+      "defeat-golem.wav",
+      0.496
+    ],
+    "defeat-guitarGhost": [
+      "maleVoice",
+      "death pain grunts.wav",
+      1.0025
+    ],
+    "defeat-iceCrab": [
+      "feedback",
+      "defeat-iceCrab.wav",
+      0.342
+    ],
+    "defeat-metronome": [
+      "feedback",
+      "defeat-metronome.wav",
+      0.385
+    ],
+    "defeat-microphone": [
+      "feedback",
+      "defeat-microphone.wav",
+      0.299
+    ],
+    "defeat-mossGuardian": [
+      "feedback",
+      "defeat-mossGuardian.wav",
+      0.506
+    ],
+    "defeat-mossSlime": [
+      "feedback",
+      "defeat-mossSlime.wav",
+      0.28
+    ],
+    "defeat-mushroom": [
+      "feedback",
+      "defeat-mushroom.wav",
+      0.331
+    ],
+    "defeat-note": [
+      "feedback",
+      "defeat-note.wav",
+      0.539625
+    ],
+    "defeat-piano": [
+      "feedback",
+      "defeat-piano.wav",
+      0.774875
+    ],
+    "defeat-pouchImp": [
+      "feedback",
+      "defeat-pouchImp.wav",
+      0.29
+    ],
+    "defeat-rabbit": [
+      "feedback",
+      "defeat-rabbit.wav",
+      0.295
+    ],
+    "defeat-riceSpirit": [
+      "feedback",
+      "defeat-riceSpirit.wav",
+      0.31971875
+    ],
+    "defeat-rootBeast": [
+      "feedback",
+      "defeat-rootBeast.wav",
+      0.35
+    ],
+    "defeat-scorpion": [
+      "feedback",
+      "defeat-scorpion.wav",
+      0.263
+    ],
+    "defeat-shade": [
+      "maleVoice",
+      "death pain grunts.wav",
+      0.92025
+    ],
+    "defeat-slime": [
+      "feedback",
+      "defeat-slime.wav",
+      0.365
+    ],
+    "defeat-snowFox": [
+      "feedback",
+      "defeat-snowFox.wav",
+      0.31
+    ],
+    "defeat-speaker": [
+      "feedback",
+      "defeat-speaker.wav",
+      0.29
+    ],
+    "defeat-spirit": [
+      "feedback",
+      "defeat-spirit.wav",
+      0.5633125
+    ],
+    "defeat-sporeWraith": [
+      "feedback",
+      "defeat-sporeWraith.wav",
+      0.57834375
+    ],
+    "hurt-female": [
+      "femaleVoice",
+      "female_hurt_grunts_groans_1.ogg",
+      0.257
+    ],
+    "hurt-male": [
+      "maleVoice",
+      "death pain grunts.wav",
+      0.258
+    ],
+    "pickup-bell": [
+      "feedback",
+      "pickup-bell.wav",
+      0.273
+    ]
+  },
+  "licenses": {
+    "magic": {
+      "author": "leohpaz",
+      "license": "CC-BY-4.0"
+    },
+    "virix": {
+      "author": "ViRiX Dreamcore (David McKee)",
+      "license": "CC-BY-3.0"
+    },
+    "cure": {
+      "license": "CC0-1.0"
+    },
+    "maleVoice": {
+      "author": "thebardofblasphemy",
+      "license": "CC0-1.0"
+    },
+    "femaleVoice": {
+      "author": "AuraVoice (Nocturnal_Vanguard)",
+      "license": "CC0-1.0"
+    }
+  },
+  "quality": {
+    "sampleRate": 44100,
+    "bitrate": 96000,
+    "preserveSourceChannels": true,
+    "preserveFullTail": true
+  },
+  "labels": {
+    "critical-break": "치명타",
+    "defeat-conductor": "침묵의 지휘자",
+    "defeat-drum": "폭주 드럼",
+    "defeat-drumGoblin": "장구 도깨비",
+    "defeat-echo": "마지막 교실의 귀신",
+    "defeat-frostWisp": "서리의 노래",
+    "defeat-girl": "복도의 여학생 귀신",
+    "defeat-glacierGuard": "빙하의 수호자",
+    "defeat-golem": "유성 골렘",
+    "defeat-guitarGhost": "깨진 기타 유령",
+    "defeat-iceCrab": "얼음 등딱지",
+    "defeat-metronome": "박자 메트로놈",
+    "defeat-microphone": "저주받은 마이크",
+    "defeat-mossGuardian": "이끼 골렘",
+    "defeat-mossSlime": "이끼 슬라임",
+    "defeat-mushroom": "잠꼬대 버섯",
+    "defeat-note": "춤추는 음표",
+    "defeat-piano": "심연의 피아노",
+    "defeat-pouchImp": "복주머니 도깨비",
+    "defeat-rabbit": "달토끼",
+    "defeat-riceSpirit": "쌀알 정령",
+    "defeat-rootBeast": "뿌리 맹수",
+    "defeat-scorpion": "모래 전갈",
+    "defeat-shade": "출석부의 그림자",
+    "defeat-slime": "별방울 슬라임",
+    "defeat-snowFox": "서리 눈여우",
+    "defeat-speaker": "불협화음 스피커",
+    "defeat-spirit": "반딧불 정령",
+    "defeat-sporeWraith": "포자 망령",
+    "hurt-female": "여성 캐릭터 피격",
+    "hurt-male": "남성 캐릭터 피격",
+    "pickup-bell": "아이템·골드 획득"
+  },
+  "voiceEdits": {
+    "hurt-male": {
+      "source": "maleVoice",
+      "start": 29.852,
+      "end": 30.11,
+      "processing": "Short alert exertion take, gentle low-mid cut, onset and breath-tail fades"
+    },
+    "hurt-female": {
+      "source": "femaleVoice",
+      "start": 4.984,
+      "end": 5.25,
+      "processing": "Short alert exertion take, gentle low-mid cut, onset and breath-tail fades"
+    },
+    "defeat-girl": {
+      "source": "femaleVoice",
+      "start": 0.513,
+      "end": 1.041,
+      "processing": "Filtered vocal, original synthesis and room reflections"
+    },
+    "defeat-echo": {
+      "source": "femaleVoice",
+      "start": 9.43,
+      "end": 10.01,
+      "processing": "Filtered vocal, original synthesis and room reflections"
+    },
+    "defeat-shade": {
+      "source": "maleVoice",
+      "start": 38.815,
+      "end": 39.273,
+      "processing": "Filtered vocal, original synthesis and room reflections"
+    },
+    "defeat-guitarGhost": {
+      "source": "maleVoice",
+      "start": 38.817,
+      "end": 39.24,
+      "processing": "Filtered vocal, original synthesis and room reflections"
+    }
+  }
+}

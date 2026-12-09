@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>류현상 캐릭터 생성 · 달빛 마을</title>
+<style>
+*{box-sizing:border-box}html{color:#29392e;background:#142c27;font:100%/1.55 system-ui,sans-serif}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px}main{width:min(100%,25rem);background:#f8f0da;border:1px solid #bd9b5a;border-radius:12px;box-shadow:0 12px 45px #071b1855;overflow:hidden}
+header{padding:1.35rem 1.5rem 1.1rem;background:#243f34;color:#fff0cc;border-bottom:2px solid #bc9861}h1{font-size:1.4rem;margin:0 0 .12rem}header p{margin:0;font-size:.94rem}form{padding:1.3rem 1.5rem 1.5rem}fieldset{border:0;padding:0;margin:0}legend{font-size:.9rem;font-weight:650;margin-bottom:.4rem}.bodies{display:flex;gap:.5rem}.bodies label{flex:1;padding:.55rem .65rem;background:#fffaf0;border:1px solid #b6a783;border-radius:5px;cursor:pointer;text-align:center}.bodies label:has(:checked){background:#e2eada;border-color:#47684c}input{accent-color:#335844}button{font:inherit;font-weight:650;border:0;border-radius:5px;background:#315642;color:white;width:100%;padding:.7rem;cursor:pointer}button:disabled{opacity:.6}button:focus-visible,input:focus-visible{outline:3px solid #b98022;outline-offset:2px}.gift{margin:1rem 0;font-size:.95rem;word-break:keep-all}.gift span{white-space:nowrap}#status{font-size:.9rem;color:#794324;margin:.7rem 0 0;word-break:keep-all}#status:empty{display:none}[hidden]{display:none!important}
+</style></head>
+<body><main><header><h1>류현상</h1><p>Lv. 1 · 보컬리스트</p></header><form id="create">
+<fieldset><legend>캐릭터 선택</legend><div class="bodies"><label><input type="radio" name="body" value="male" checked> 남자</label><label><input type="radio" name="body" value="female"> 여자</label></div></fieldset>
+<p class="gift">시작 지급 · <span>200만 골드</span> · <span>귀환 주문서 200개</span></p>
+<button id="submit" disabled>캐릭터 만들기</button><p id="status" role="status" aria-live="polite"></p>
+</form></main><script src="./online-config.js"></script><script src="./operator-character.js?v=269"></script><script type="module" src="./operator-enrollment.js?v=289"></script></body></html>

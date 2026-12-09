@@ -1,0 +1,9 @@
+.school-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.school-actions img,#petPanel .pet-empty img[src*="retro-school"]{width:76px;height:76px;object-fit:contain}
+
+#gameClock{position:fixed;z-index:6;right:var(--map-edge);top:calc(var(--map-top) + var(--map-height) + 43px);display:block;padding:3px 7px;border:1px solid #bdab6c99;border-radius:4px;background:#17372fe8;color:#ffedbc;font:700 12px/1.25 "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.08em;pointer-events:none}
+#petPanel .pet-empty{gap:7px;padding:10px;min-height:100px;color:#f4e7c2}
+#petPanel .pet-roster-card{display:grid;width:100%;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:6px 8px;background:#223c33;border:1px solid #bdab6c66;border-radius:5px}
+#petPanel .pet-roster-card img{width:48px;height:48px;object-fit:contain}
+#petPanel .pet-roster-card strong{margin:0}
+#petPanel .pet-roster-card button{min-height:36px;padding:5px 10px;white-space:nowrap}

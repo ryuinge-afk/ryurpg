@@ -1,0 +1,50 @@
+.authored-hud-keys{position:fixed;inset:0;pointer-events:none;z-index:10}
+body:has(#quickMenuToggle[aria-expanded="true"]) .authored-hud-keys{z-index:7}
+.authored-hud-key{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;box-sizing:border-box;min-width:0;min-height:0;overflow:hidden;padding:2px;border:1px solid #ccb783;border-radius:12px;background:#172e29ed;color:#fff1cd;font:600 12px/1.2 system-ui;box-shadow:0 2px 5px #0d1a1960;word-break:keep-all;touch-action:manipulation}
+.authored-hud-key:active{background:#395346}
+
+body.title-visible .authored-hud-keys,body:has(.modal:not(.hidden)) .authored-hud-keys{display:none}
+
+@layer authored-hud { [data-hud-removed]{display:none!important;pointer-events:none!important} #statusEffects [data-hud-pinned]{position:absolute!important} }
+@layer authored-hud { [data-job-locked]{visibility:hidden!important;pointer-events:none!important} }
+[data-hud-keycap]::before{content:attr(data-hud-keycap);position:absolute;top:1px;left:15%;border-radius:3px;background:#192b26;color:#fff1bd;font:700 9px/1.15 system-ui;padding:0 2px;pointer-events:none;z-index:2}#statusEffects .hud-key-held :is(.practice-buff-detail,.meal-buff-detail,span:last-child){display:block!important;opacity:1!important;visibility:visible!important}
+
+body.moonlight-game>.authored-hud-keys{zoom:1!important}
+#hud #quickMenuItems[data-opens-up="true"]{position:absolute;bottom:calc(100% + 6px);left:0;width:100%;margin:0}
+#joystick[data-authored-joystick]:not([data-hud-removed]){display:block;touch-action:none}
+#joystick,#joystick *{touch-action:none;user-select:none;-webkit-user-select:none}
+#joystick #stick{pointer-events:none}
+#joystick[data-authored-joystick] #stick{left:calc(50% - 22.5px);top:calc(50% - 22.5px)}
+.authored-hud-key.authored-skill-slot{border-radius:50%;display:grid;align-content:center;justify-items:center;gap:1px;background:linear-gradient(145deg,#294a40,#162e29);border:1px solid #c8ac79;touch-action:none}
+.authored-skill-slot b{font-size:1.4em;line-height:1}
+.authored-skill-slot small{font:inherit;font-size:.78em;line-height:1.08;max-width:90%}
+#hud .quick-menu[data-authored-menu]{width:var(--menu-open-width);transform-origin:top left}
+#hud .quick-menu[data-authored-menu] #quickMenuToggle{transition:none}
+#hud .quick-menu[data-authored-menu] #quickMenuToggle[aria-expanded="true"]{height:var(--menu-open-height)}
+@media (hover:none) and (pointer:coarse){
+ #hud #quickMenuItems button>small,#attack small[data-key-only]{display:none}
+}
+html[data-touch-hud] #attack small[data-key-only],html[data-touch-hud] #hud #quickMenuItems button>small{display:none!important}
+.authored-skill-slot.holding{box-shadow:inset 0 0 0 2px #e8c985}
+#hud .hero-info{transform-origin:top left}
+.authored-hud-key.authored-skill-slot{grid-template-columns:minmax(0,1fr);padding:2px;line-height:1;gap:1px}
+.authored-hud-key.authored-skill-slot>b{font-size:calc(var(--slot-size,48px)*.34);line-height:1}
+.authored-hud-key.authored-skill-slot>small{display:block;width:100%;max-width:none;margin:0;padding:0;font-size:calc(var(--slot-size,48px)*.18);text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.12}
+.authored-hud-key.authored-skill-slot[data-empty="true"]{color:#dac79b}
+.authored-hud-key.authored-skill-slot[data-empty="true"]>b{font:700 calc(var(--slot-size,48px)*.4167)/1 'Noto Sans KR',sans-serif}
+.authored-hud-key.authored-skill-slot[data-empty="true"]>small{white-space:nowrap;color:#cec7ae;font:400 calc(var(--slot-size,48px)/6)/1.1 sans-serif}
+
+[data-hud-keycap]::before,#hud .menu-key,#regionalMap .minimap-key{
+ box-sizing:border-box;min-width:15px;padding:0 3px;border:1px solid #ac9567;border-radius:4px;
+ background:#1a302d;color:#fff3cf;font:700 10px/13px system-ui,sans-serif;text-align:center;
+ pointer-events:none;text-shadow:none;letter-spacing:0
+}
+[data-hud-keycap]::before{top:5%;left:22%;line-height:12px}
+#hud #quickMenuItems .menu-key{margin-left:auto;flex:none;opacity:1}
+#regionalMap .minimap-key{position:absolute;bottom:4px;right:4px}
+#attack[data-hud-keycap] small[data-key-only]{display:none}
+html[data-touch-hud] [data-hud-keycap]::before,html[data-touch-hud] .menu-key,html[data-touch-hud] .minimap-key{display:none!important}
+@media(hover:none) and (pointer:coarse){
+ [data-hud-keycap]::before,#hud .menu-key,#regionalMap .minimap-key{display:none!important}
+}
+

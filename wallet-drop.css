@@ -1,0 +1,16 @@
+#inventoryWallet{cursor:pointer;color:inherit;line-height:1.2;min-height:0}
+#inventoryWallet:hover,#inventoryWallet:focus-visible{outline:1px solid #99723d;outline-offset:2px}
+#walletDropDialog{width:min(19rem,calc(100vw - 28px));max-height:calc(100dvh - 32px);box-sizing:border-box;margin:auto;padding:0;color:#392d23;background:#f5ecd8;border:1px solid #baa26e;border-radius:7px;box-shadow:0 12px 36px #12201cb3;font-family:inherit}
+#walletDropDialog::backdrop{background:#10252182}
+#walletDropForm{position:relative;padding:19px 18px 16px;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+#walletDropForm h2{color:#25463d;margin:0 2rem 8px 0;font-size:1.13rem}
+#walletDropForm p{margin:0 0 13px;font-size:.8rem;line-height:1.5}
+#walletDropForm label{display:block;font-size:.77rem;font-weight:700;margin-bottom:5px}
+.wallet-amount{display:flex;align-items:center;gap:6px;background:#fffaf0;border:1px solid #ad9a72;border-radius:4px;padding:4px 9px}
+.wallet-amount input{width:0;flex:1;background:transparent;border:0;font-family:inherit;font-weight:600;font-size:1rem;line-height:1.6;color:#2f3026;min-width:0;text-align:right}
+.wallet-amount span,.wallet-balance{font-size:.74rem}
+.wallet-balance{display:flex;justify-content:space-between;margin:6px 0 12px;color:#61513a}
+#walletDropNotice:empty{display:none}
+#walletDropNotice{color:#862e27}
+#walletDropForm footer{display:flex;justify-content:flex-end;gap:7px}
+#walletDropForm footer button{min-width:62px}

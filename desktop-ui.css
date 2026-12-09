@@ -1,0 +1,13 @@
+@media (hover: hover) and (pointer: fine) {
+  body.moonlight-game > :not(#game, script, link, style, audio, #sceneDissolve) { zoom:var(--game-ui-zoom,1); }
+  body.moonlight-game > :is(.modal,.shade) { box-sizing:border-box; max-width:100%; max-height:100%; }
+  body.moonlight-game .modal > :is(div,section,article,form):not([hidden]) {
+    box-sizing:border-box; max-width:calc(100vw / var(--game-ui-zoom,1) - 16px) !important;
+    max-height:calc(100dvh / var(--game-ui-zoom,1) - 16px) !important;
+    min-width:0 !important; min-height:0 !important; overflow-y:auto; overscroll-behavior:contain;
+  }
+  body.moonlight-game #hud .hero-info { --hud-room:max(100px,min(670px,calc(100vw / var(--game-ui-zoom,1) - var(--map-width,150px) - 62px))); }
+  body.moonlight-game #hud .quick-menu-items { max-height:var(--menu-room,calc(100dvh / var(--game-ui-zoom,1) - 150px)); }
+}
+#hud #regionalMap[role=button] {cursor:pointer;pointer-events:auto}
+#regionalMap:focus-visible {outline:2px solid #ffe2a0;outline-offset:2px}

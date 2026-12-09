@@ -1,0 +1,1450 @@
+{
+  "version": 4,
+  "status": "prototype",
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "animations": {
+    "idle": {
+      "image": "idle-8-directions-v2.webp",
+      "imageSize": [
+        1536,
+        1024
+      ],
+      "fps": 1,
+      "loop": true,
+      "directions": {
+        "S": [
+          {
+            "rect": [
+              152,
+              24,
+              185,
+              479
+            ],
+            "pivot": [
+              93.0,
+              479
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "SE": [
+          {
+            "rect": [
+              512,
+              25,
+              179,
+              480
+            ],
+            "pivot": [
+              109.0,
+              480
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "E": [
+          {
+            "rect": [
+              861,
+              25,
+              146,
+              478
+            ],
+            "pivot": [
+              99.0,
+              478
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "NE": [
+          {
+            "rect": [
+              1223,
+              22,
+              170,
+              475
+            ],
+            "pivot": [
+              100.5,
+              475
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "N": [
+          {
+            "rect": [
+              146,
+              523,
+              189,
+              463
+            ],
+            "pivot": [
+              93.5,
+              463
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "NW": [
+          {
+            "rect": [
+              522,
+              519,
+              174,
+              472
+            ],
+            "pivot": [
+              71.5,
+              472
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "W": [
+          {
+            "rect": [
+              890,
+              521,
+              145,
+              473
+            ],
+            "pivot": [
+              47.0,
+              473
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "SW": [
+          {
+            "rect": [
+              1237,
+              519,
+              182,
+              483
+            ],
+            "pivot": [
+              73.5,
+              483
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ]
+      }
+    },
+    "walk": {
+      "image": "walk-8x6-v4.webp",
+      "imageSize": [
+        2304,
+        4480
+      ],
+      "fps": 8,
+      "loop": true,
+      "cycleDistance": 90,
+      "directions": {
+        "S": [
+          {
+            "rect": [
+              0,
+              0,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17301341589267283
+          },
+          {
+            "rect": [
+              384,
+              0,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17301341589267283
+          },
+          {
+            "rect": [
+              768,
+              0,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17301341589267283
+          },
+          {
+            "rect": [
+              1152,
+              0,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17301341589267283
+          },
+          {
+            "rect": [
+              1536,
+              0,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17301341589267283
+          },
+          {
+            "rect": [
+              1920,
+              0,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17301341589267283
+          }
+        ],
+        "SE": [
+          {
+            "rect": [
+              0,
+              560,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17090539165818922
+          },
+          {
+            "rect": [
+              384,
+              560,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17090539165818922
+          },
+          {
+            "rect": [
+              768,
+              560,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17090539165818922
+          },
+          {
+            "rect": [
+              1152,
+              560,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17090539165818922
+          },
+          {
+            "rect": [
+              1536,
+              560,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17090539165818922
+          },
+          {
+            "rect": [
+              1920,
+              560,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17090539165818922
+          }
+        ],
+        "E": [
+          {
+            "rect": [
+              0,
+              1120,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17666314677930303
+          },
+          {
+            "rect": [
+              384,
+              1120,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17666314677930303
+          },
+          {
+            "rect": [
+              768,
+              1120,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17666314677930303
+          },
+          {
+            "rect": [
+              1152,
+              1120,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17666314677930303
+          },
+          {
+            "rect": [
+              1536,
+              1120,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17666314677930303
+          },
+          {
+            "rect": [
+              1920,
+              1120,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17666314677930303
+          }
+        ],
+        "NE": [
+          {
+            "rect": [
+              0,
+              1680,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.1715686274509804
+          },
+          {
+            "rect": [
+              384,
+              1680,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.1715686274509804
+          },
+          {
+            "rect": [
+              768,
+              1680,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.1715686274509804
+          },
+          {
+            "rect": [
+              1152,
+              1680,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.1715686274509804
+          },
+          {
+            "rect": [
+              1536,
+              1680,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.1715686274509804
+          },
+          {
+            "rect": [
+              1920,
+              1680,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.1715686274509804
+          }
+        ],
+        "N": [
+          {
+            "rect": [
+              0,
+              2240,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              508.0
+            ],
+            "scale": 0.16603483606557376
+          },
+          {
+            "rect": [
+              384,
+              2240,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              508.0
+            ],
+            "scale": 0.16603483606557376
+          },
+          {
+            "rect": [
+              768,
+              2240,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              508.0
+            ],
+            "scale": 0.16603483606557376
+          },
+          {
+            "rect": [
+              1152,
+              2240,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              508.0
+            ],
+            "scale": 0.16603483606557376
+          },
+          {
+            "rect": [
+              1536,
+              2240,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              508.0
+            ],
+            "scale": 0.16603483606557376
+          },
+          {
+            "rect": [
+              1920,
+              2240,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              508.0
+            ],
+            "scale": 0.16603483606557376
+          }
+        ],
+        "NW": [
+          {
+            "rect": [
+              0,
+              2800,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17048503611971103
+          },
+          {
+            "rect": [
+              384,
+              2800,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17048503611971103
+          },
+          {
+            "rect": [
+              768,
+              2800,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17048503611971103
+          },
+          {
+            "rect": [
+              1152,
+              2800,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17048503611971103
+          },
+          {
+            "rect": [
+              1536,
+              2800,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17048503611971103
+          },
+          {
+            "rect": [
+              1920,
+              2800,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              504.5
+            ],
+            "scale": 0.17048503611971103
+          }
+        ],
+        "W": [
+          {
+            "rect": [
+              0,
+              3360,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17481520591341076
+          },
+          {
+            "rect": [
+              384,
+              3360,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17481520591341076
+          },
+          {
+            "rect": [
+              768,
+              3360,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17481520591341076
+          },
+          {
+            "rect": [
+              1152,
+              3360,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17481520591341076
+          },
+          {
+            "rect": [
+              1536,
+              3360,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17481520591341076
+          },
+          {
+            "rect": [
+              1920,
+              3360,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              493.5
+            ],
+            "scale": 0.17481520591341076
+          }
+        ],
+        "SW": [
+          {
+            "rect": [
+              0,
+              3920,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17197355035605288
+          },
+          {
+            "rect": [
+              384,
+              3920,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17197355035605288
+          },
+          {
+            "rect": [
+              768,
+              3920,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17197355035605288
+          },
+          {
+            "rect": [
+              1152,
+              3920,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17197355035605288
+          },
+          {
+            "rect": [
+              1536,
+              3920,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17197355035605288
+          },
+          {
+            "rect": [
+              1920,
+              3920,
+              384,
+              560
+            ],
+            "pivot": [
+              192.0,
+              511.5
+            ],
+            "scale": 0.17197355035605288
+          }
+        ]
+      }
+    },
+    "attack": {
+      "image": "attack-8-directions.png",
+      "imageSize": [
+        1086,
+        1448
+      ],
+      "fps": 9,
+      "loop": false,
+      "directions": {
+        "S": [
+          {
+            "rect": [
+              74,
+              4,
+              94,
+              175
+            ],
+            "pivot": [
+              47.0,
+              175
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              247,
+              6,
+              106,
+              173
+            ],
+            "pivot": [
+              52.5,
+              173
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              414,
+              7,
+              118,
+              171
+            ],
+            "pivot": [
+              58.5,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              577,
+              6,
+              116,
+              173
+            ],
+            "pivot": [
+              57.5,
+              173
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              759,
+              7,
+              109,
+              172
+            ],
+            "pivot": [
+              54.0,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              941,
+              5,
+              94,
+              174
+            ],
+            "pivot": [
+              46.5,
+              174
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "SE": [
+          {
+            "rect": [
+              63,
+              188,
+              107,
+              172
+            ],
+            "pivot": [
+              58.0,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              245,
+              189,
+              105,
+              172
+            ],
+            "pivot": [
+              52.5,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              412,
+              190,
+              122,
+              170
+            ],
+            "pivot": [
+              60.5,
+              170
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              574,
+              189,
+              150,
+              171
+            ],
+            "pivot": [
+              59.0,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              758,
+              190,
+              112,
+              171
+            ],
+            "pivot": [
+              55.5,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              934,
+              188,
+              103,
+              172
+            ],
+            "pivot": [
+              54.5,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "E": [
+          {
+            "rect": [
+              62,
+              369,
+              102,
+              172
+            ],
+            "pivot": [
+              56.5,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              243,
+              369,
+              105,
+              172
+            ],
+            "pivot": [
+              52.5,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              413,
+              370,
+              120,
+              171
+            ],
+            "pivot": [
+              59.0,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              570,
+              370,
+              157,
+              171
+            ],
+            "pivot": [
+              65.0,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              754,
+              370,
+              116,
+              171
+            ],
+            "pivot": [
+              60.0,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              935,
+              369,
+              96,
+              172
+            ],
+            "pivot": [
+              51.0,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "NE": [
+          {
+            "rect": [
+              61,
+              548,
+              112,
+              174
+            ],
+            "pivot": [
+              63.0,
+              174
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              238,
+              549,
+              112,
+              171
+            ],
+            "pivot": [
+              58.5,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              407,
+              550,
+              126,
+              173
+            ],
+            "pivot": [
+              61.5,
+              173
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              572,
+              551,
+              149,
+              172
+            ],
+            "pivot": [
+              65.0,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              756,
+              550,
+              118,
+              175
+            ],
+            "pivot": [
+              60.5,
+              175
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              928,
+              548,
+              112,
+              174
+            ],
+            "pivot": [
+              62.5,
+              174
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "N": [
+          {
+            "rect": [
+              67,
+              729,
+              100,
+              173
+            ],
+            "pivot": [
+              49.5,
+              173
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              243,
+              730,
+              107,
+              172
+            ],
+            "pivot": [
+              52.0,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              408,
+              736,
+              126,
+              169
+            ],
+            "pivot": [
+              62.5,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              578,
+              734,
+              121,
+              169
+            ],
+            "pivot": [
+              60.0,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              756,
+              735,
+              111,
+              169
+            ],
+            "pivot": [
+              55.0,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              934,
+              729,
+              101,
+              173
+            ],
+            "pivot": [
+              50.0,
+              173
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "NW": [
+          {
+            "rect": [
+              68,
+              916,
+              106,
+              169
+            ],
+            "pivot": [
+              49.5,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              234,
+              916,
+              125,
+              168
+            ],
+            "pivot": [
+              65.0,
+              168
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              412,
+              916,
+              118,
+              170
+            ],
+            "pivot": [
+              58.5,
+              170
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              579,
+              915,
+              127,
+              169
+            ],
+            "pivot": [
+              60.0,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              760,
+              916,
+              113,
+              169
+            ],
+            "pivot": [
+              53.5,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              935,
+              916,
+              106,
+              169
+            ],
+            "pivot": [
+              50.0,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "W": [
+          {
+            "rect": [
+              69,
+              1096,
+              106,
+              172
+            ],
+            "pivot": [
+              48.0,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              244,
+              1096,
+              111,
+              171
+            ],
+            "pivot": [
+              54.0,
+              171
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              405,
+              1099,
+              124,
+              169
+            ],
+            "pivot": [
+              61.5,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              556,
+              1098,
+              154,
+              169
+            ],
+            "pivot": [
+              88.5,
+              169
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              760,
+              1098,
+              114,
+              170
+            ],
+            "pivot": [
+              53.5,
+              170
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              937,
+              1096,
+              106,
+              172
+            ],
+            "pivot": [
+              47.5,
+              172
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ],
+        "SW": [
+          {
+            "rect": [
+              65,
+              1277,
+              107,
+              168
+            ],
+            "pivot": [
+              50.0,
+              168
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              242,
+              1278,
+              113,
+              163
+            ],
+            "pivot": [
+              56.0,
+              163
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              407,
+              1278,
+              129,
+              165
+            ],
+            "pivot": [
+              64.0,
+              165
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              568,
+              1279,
+              143,
+              166
+            ],
+            "pivot": [
+              80.5,
+              166
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              764,
+              1279,
+              112,
+              164
+            ],
+            "pivot": [
+              55.5,
+              164
+            ],
+            "pivotMethod": "approximate lower-body center"
+          },
+          {
+            "rect": [
+              933,
+              1277,
+              106,
+              168
+            ],
+            "pivot": [
+              50.0,
+              168
+            ],
+            "pivotMethod": "approximate lower-body center"
+          }
+        ]
+      }
+    }
+  }
+}

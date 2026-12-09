@@ -1,0 +1,9 @@
+body.moonlight-game #nicknamePanel .nickname-card{width:min(480px,94vw);max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden}
+body.moonlight-game #nicknamePanel .ml-window-head{min-height:66px;margin-bottom:14px;padding-block:8px}
+body.moonlight-game #nicknamePanel .ml-window-crest{width:60px;height:44px}
+#nicknameCharacterPreview{display:block;width:min(100%,200px);height:clamp(132px,24dvh,210px);margin:0 auto 10px;object-fit:contain;pointer-events:none;image-rendering:pixelated;background:radial-gradient(ellipse at 50% 67%,#e4e8d0 0%,transparent 70%)}
+body.moonlight-game #nicknamePanel p{font-size:12px;line-height:1.6;margin:0 0 8px}
+body.moonlight-game #nicknamePanel .nickname-check{margin-top:10px}
+body.moonlight-game #nicknamePanel .primary{width:100%;margin-top:8px}
+@media(max-width:600px){body.moonlight-game #nicknamePanel .nickname-card{--ml-py:14px}body.moonlight-game #nicknamePanel .ml-window-title{font-size:21px}}
+@media(max-height:650px){body.moonlight-game #nicknamePanel .ml-window-head{min-height:56px;margin-bottom:10px}}

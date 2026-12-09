@@ -1,0 +1,71 @@
+#itemPanel [data-slot=aura]{grid-column:6!important;grid-row:6!important}
+#mountTestBar>div{max-width:min(710px,92vw);flex-wrap:wrap}
+@media(max-width:650px){#mountTestBar{max-height:32dvh;overflow-y:auto}#mountTestBar>div{gap:3px}}
+
+@media (max-width: 650px) and (orientation: portrait) {
+  #atelierPanel .atelier-content:has(.wearable-offer) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    row-gap: 5px;
+  }
+  #atelierPanel .atelier-content:has(.wearable-offer) > article {
+    display: contents;
+  }
+  #atelierPanel .atelier-content:has(.wearable-offer) > #atelierList {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    max-height: clamp(168px, 27dvh, 234px);
+    overflow-y: auto;
+  }
+  #atelierPanel .atelier-content:has(.wearable-offer) :is(#atelierPreview, #atelierName, #atelierDescription, #atelierCost) {
+    grid-column: 2;
+    min-width: 0;
+    margin: 0;
+    justify-self: center;
+    text-align: center;
+  }
+  #atelierPanel .atelier-content:has(.wearable-offer) #atelierDescription {
+    text-wrap: pretty;
+    word-break: keep-all;
+  }
+  #atelierPanel .atelier-content:has(.wearable-offer) #atelierCost:empty {
+    display: none;
+  }
+  #atelierPanel #atelierActions:has(.wearable-offer) {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding-top: 4px;
+  }
+  #atelierPanel #atelierActions > button:only-of-type,
+  #atelierPanel #atelierActions > .wearable-offer {
+    grid-column: 1 / -1;
+  }
+  #atelierPanel #atelierActions > .wearable-offer {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 9px;
+    text-align: left;
+  }
+  #atelierPanel .wearable-offer > .item-art {
+    width: 42px;
+    height: 44px;
+    justify-self: center;
+  }
+  #atelierPanel .wearable-offer strong {
+    word-break: keep-all;
+  }
+  #atelierPanel .wearable-offer small {
+    margin: 2px 0;
+  }
+  #atelierPanel .wearable-offer > .wearable-actions {
+    grid-column: 3;
+  }
+  #atelierPanel #atelierActions .wearable-actions button {
+    flex: none;
+    min-width: 48px;
+  }
+}

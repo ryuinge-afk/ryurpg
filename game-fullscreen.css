@@ -1,0 +1,20 @@
+/* Keep controls inside the iPhone's notch and home-indicator area in both orientations. */
+:root{--game-safe-top:env(safe-area-inset-top,0px);--game-safe-bottom:env(safe-area-inset-bottom,0px);--game-safe-left:env(safe-area-inset-left,0px);--game-safe-right:env(safe-area-inset-right,0px);--map-top:max(8px,var(--game-safe-top));--map-edge:max(8px,var(--game-safe-right))}
+@media(pointer:coarse){
+ .hero-card{top:max(12px,var(--game-safe-top));left:max(12px,var(--game-safe-left))}
+ .quick-menu{left:max(15px,var(--game-safe-left))}
+ .actions{right:max(20px,var(--game-safe-right));bottom:max(22px,var(--game-safe-bottom))}
+ #joystick{left:max(30px,var(--game-safe-left));bottom:max(35px,var(--game-safe-bottom))}
+ .game-chat{left:max(10px,var(--game-safe-left));bottom:max(12px,var(--game-safe-bottom))}
+ .modal,.shade{padding-top:max(10px,var(--game-safe-top));padding-bottom:max(10px,var(--game-safe-bottom));padding-left:max(10px,var(--game-safe-left));padding-right:max(10px,var(--game-safe-right))}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ .quick-menu{top:calc(125px + var(--game-safe-top))}
+ .actions{right:max(15px,var(--game-safe-right));bottom:calc(70px + var(--game-safe-bottom))}
+ #joystick{left:max(20px,var(--game-safe-left));bottom:calc(165px + var(--game-safe-bottom))}
+ .game-chat{left:max(12px,var(--game-safe-left));bottom:max(8px,var(--game-safe-bottom))}
+}
+body.moonlight-game #fullscreenHelp{z-index:200}
+body.moonlight-game #fullscreenHelp .fullscreen-help-card{width:min(440px,94vw);max-height:calc(100dvh - var(--game-safe-top) - var(--game-safe-bottom) - 24px);overflow-y:auto;touch-action:pan-y}
+#fullscreenHelp ol{padding-left:24px;font-size:13px;line-height:1.8}#fullscreenHelp li{padding:5px 0}#fullscreenHelp .fullscreen-note{font-size:11px;line-height:1.7;color:#82755b}#fullscreenHelp .fullscreen-intro{font-size:13px;line-height:1.8}#fullscreenHelp .fullscreen-copy{padding:10px 16px;border:1px solid #ad9159;background:#285447;color:#fff2ce;border-radius:5px}#fullscreenHelp .fullscreen-copy-status{font-size:11px;overflow-wrap:anywhere}
+

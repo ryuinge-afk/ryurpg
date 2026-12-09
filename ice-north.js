@@ -1,0 +1,110 @@
+'use strict';
+window.createIceNorth=function(api,old={},travel){
+ const art=RYU_ICE_ART,p=api.player,c=api.ctx,$=s=>document.querySelector(s),valid=['blizzard','village','castle','forge','cave'];
+ const num=(n,max=999999)=>Math.min(max,Math.max(0,Math.floor(Number(n)||0)));
+ const state={version:1,scene:valid.includes(old.scene)?old.scene:'blizzard',stage:Math.max(1,num(old.stage,3)),pathQuest:num(old.pathQuest,1),pathKills:num(old.pathKills,6),pathCompletions:num(old.pathCompletions),castleQuest:num(old.castleQuest,2),bossProof:!!old.bossProof,owns:{frostMic:!!old.owns?.frostMic,frostRing:!!old.owns?.frostRing},oreReady:Array.from({length:4},(_,i)=>num(old.oreReady?.[i],Number.MAX_SAFE_INTEGER)),runs:num(old.runs)};
+ let time=0,lock=2,notice=0,dialog=null,action=null,field=[],dungeon=[],orbs=[],chestTaken=false;
+ const names={blizzard:'눈보라 갈림길',village:'빙하의 노래 · 얼음 마을',castle:'얼음성 · 공명의 전당',forge:'서리울림 대장간',cave:'얼음동굴'},near=(o,r=88)=>Math.hypot(p.x-o.x,(p.y-o.y)*1.25)<r;
+ const active=()=>travel.active(),inside=()=>!['blizzard','village'].includes(state.scene),combat=()=>state.scene==='blizzard'||state.scene==='cave';
+ const enemies=()=>state.scene==='blizzard'?field:state.scene==='cave'?dungeon:[];
+ document.body.insertAdjacentHTML('beforeend','<section id="icePanel" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="iceTitle"><div class="dialog-card ice-card"><button class="panel-close" aria-label="닫기">×</button><div class="ice-heading"><img id="icePortrait" alt=""><div><span class="eyebrow">빙하에 남은 노래</span><h2 id="iceTitle"></h2></div></div><p id="iceSpeech"></p><div id="iceContent"></div></div></section><div id="iceProgress" class="hidden" role="status"><strong>빙하 광석 채집 중</strong><progress max="1" value="0"></progress></div>');
+ function close(){dialog=null;action=null;$('#icePanel').classList.add('hidden');$('#iceProgress').classList.add('hidden');}
+ $('#icePanel .panel-close').onclick=close;$('#icePanel').onpointerdown=e=>{if(e.target===$('#icePanel'))close();};
+ const blocked=(x,y)=>art.blocked(state.scene,x,y);
+ function safe(scene,x,y){return scene==='blizzard'&&(Math.abs(x)<125&&Math.abs(y)>630||art.road(scene,x,y))||scene==='cave'&&y>500;}
+ function makeMonster(kind,i,scene,x,y,eligible=true,copyId){const d=(scene==='cave'&&RYU_ICE_CAVE_STATS[kind])||MOON_TYPES[kind];return RYU_CHAMPIONS.create({spawnMap:scene==='cave'?'ice:cave:'+state.stage:'ice:blizzard',spawnName:d.name,id:9000+(scene==='cave'?100:0)+i,kind,moon:true,frontier:true,ice:true,x,y,homeX:x,homeY:y,hp:d.hp,max:d.hp,damage:d.damage,dead:0,deathAnim:0,flash:0,t:Math.random()*6,cool:1.5,aggro:false,aggressive:true,flip:false,windup:0},eligible,copyId);}
+ RYU_CHAMPIONS.check('ice:blizzard',(x,y)=>!art.blocked('blizzard',x,y)&&!safe('blizzard',x,y)&&!art.oreNodes.some(o=>Math.hypot(x-o.x,y-o.y)<110));
+ function fieldSpawn(i,respawn=false,copyId){const rng=RYU_CHAMPIONS.random(9000+i),kind=i%2?'iceCrab':'snowFox';let x,y;for(let j=0;j<300;j++){x=-1200+rng()*2400;y=-500+rng()*1130;if(!art.blocked('blizzard',x,y)&&!safe('blizzard',x,y)&&!art.oreNodes.some(o=>Math.hypot(x-o.x,y-o.y)<110))break;}return makeMonster(kind,i,'blizzard',x,y,respawn,copyId);}
+ field=Array.from({length:18},(_,i)=>fieldSpawn(i));
+ RYU_CHAMPIONS.populate('ice:blizzard',field);
+ function caveCleared(){return dungeon.every(m=>m.dead)&&(api.placedCleared?.('ice:cave:'+state.stage)??true);}
+ function caveLayout(stage){return stage===3?[['glacierGuard',0,-110],['frostWisp',-245,160],['frostWisp',245,160],['iceCrab',-340,-70],['iceCrab',340,-70],['snowFox',0,230]]:stage===2?[['frostWisp',-210,40],['frostWisp',210,40],['iceCrab',-170,-170],['iceCrab',170,-170],['snowFox',0,250],['snowFox',355,220],['iceCrab',-360,135]]:[['snowFox',-180,220],['snowFox',180,220],['iceCrab',-180,-50],['iceCrab',180,-50],['snowFox',0,-180],['iceCrab',350,115],['snowFox',-350,135]];}
+ for(let stage=1;stage<=3;stage++){
+  const map='ice:cave:'+stage;RYU_CHAMPIONS.check(map,(x,y)=>!art.blocked('cave',x,y)&&!safe('cave',x,y));
+  caveLayout(stage).forEach(([kind,x,y],i)=>RYU_CHAMPIONS.source({spawnMap:map,id:9100+i,kind,spawnName:MOON_TYPES[kind].name,x,y}));
+ }
+ function buildDungeon(){orbs=[];dungeon=[];caveLayout(state.stage).forEach(([kind,x,y],i)=>dungeon.push(makeMonster(kind,i,'cave',x,y)));RYU_CHAMPIONS.populate('ice:cave:'+state.stage,dungeon);chestTaken=false;}
+ if(state.scene==='cave')buildDungeon();
+ function go(scene,x,y,dir='N'){if(!valid.includes(scene))return false;close();api.clear(true);api.dismount?.();state.scene=scene;orbs=[];lock=1.7;api.place(x,y,dir);api.toast(names[scene]+(scene==='cave'?' · '+state.stage+'구역':''));api.save();return true;}
+ function entered(){go('blizzard',0,760,'N');}
+ function reset(){if(state.scene==='cave'){dungeon=[];go('village',1050,35,'S');}else if(state.scene==='castle'||state.scene==='forge')go(state.scene,0,state.scene==='castle'?280:210,'N');else go(state.scene,0,760,'N');return names[state.scene]+' 입구';}
+ function points(scene=state.scene){
+  if(scene==='blizzard')return[{x:0,y:825,name:'서리 갈림길',portal:true,atlasView:'snow'},{x:0,y:-755,name:'얼음 마을',portal:true,atlasScene:'village'},{x:-1510,y:80,name:'서쪽 눈사태 · 통행 불가'},{x:1510,y:80,name:'동쪽 협곡 · 통행 불가'},...art.oreNodes.map(n=>({x:n.x,y:n.y+35,name:'빙하 광맥'}))];
+  if(scene==='village')return[{x:0,y:825,name:'눈보라 갈림길',portal:true,atlasScene:'blizzard'},...Object.entries(art.doors).map(([id,v])=>({...v,name:{castle:'얼음성',forge:'대장간',cave:'얼음동굴'}[id],portal:true,atlasScene:id})),{...art.npcs.serin,name:'길잡이 세린',labelDy:-12},{x:525,y:275,name:'푸른 얼음다리',labelDy:12}];
+  if(scene==='castle'||scene==='forge'){const n=art.npcs[scene==='castle'?'elya':'bran'];return[{x:0,y:scene==='castle'?310:240,name:'얼음 마을',portal:true,atlasScene:'village'},{x:n.x,y:n.y,name:n.name}];}
+  return[{x:0,y:575,name:'얼음 마을로 나가기',portal:true,atlasScene:'village'},{x:0,y:-340,name:state.stage<3?'다음 구역':'수호자의 보물',portal:true}];
+ }
+ function nearest(portalsOnly=false){if(!active())return null;const scene=state.scene,candidates=[];
+  for(const n of Object.values(art.npcs))if(n.scene===scene)candidates.push({...n,kind:n.id,label:'말 걸기',r:88});
+  if(scene==='village')for(const[id,o]of Object.entries(art.doors))candidates.push({...o,kind:'iceDoor',scene:id,label:{castle:'얼음성 입장',forge:'대장간 입장',cave:'동굴 입장'}[id],r:75});
+  if(scene==='castle'||scene==='forge')candidates.push({x:0,y:scene==='castle'?310:240,kind:'iceExit',label:'마을로 나가기',r:65});
+  if(scene==='blizzard')for(const n of art.oreNodes)candidates.push({...n,y:n.y+30,kind:'iceOre',label:'광석 채집',r:65});
+  if(scene==='cave'){candidates.push({x:0,y:575,kind:'iceExit',label:'마을로 나가기',r:70});if(caveCleared())candidates.push({x:0,y:-340,kind:state.stage<3?'iceNext':'iceChest',label:state.stage<3?'다음 구역':chestTaken?'마을로 귀환':'보물 열기',r:85});}
+  const n=candidates.filter(n=>(!portalsOnly||['iceDoor','iceExit','iceNext','iceChest'].includes(n.kind))&&near(n,n.r)).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0];return n?{...n,point:{x:n.x,y:n.y}}:null;
+ }
+ function panel(id,speech,title){close();dialog=id;api.clear();const n=art.npcs[id];$('#iceTitle').textContent=title||n.name;const eye=$('#icePanel .eyebrow');if(eye)eye.textContent=title?n.name:'빙하에 남은 노래';$('#icePortrait').src='assets/'+art.assets[id].file;$('#iceSpeech').textContent=speech;$('#iceContent').replaceChildren();$('#icePanel').classList.remove('hidden');}
+ function button(label,fn,disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=fn;$('#iceContent').append(b);return b;}
+ function openQuest(id){if(!active()||nearest()?.kind!==id)return false;
+  if(id==='serin'){panel(id,'눈보라에 길을 잃는 여행자가 많아요. 갈림길의 서리 눈여우와 얼음 등딱지 6마리를 물리쳐 길을 지켜 주세요.\n보상: 180 골드 · EXP '+RYU_JOURNEY.xpFor('ice','native')+' · 반복 가능');button(state.pathQuest?state.pathKills>=6?'보상 받기':'토벌 '+state.pathKills+' / 6':'퀘스트 수락',()=>{if(nearest()?.kind!=='serin')return;if(state.pathQuest&&state.pathKills>=6){state.pathQuest=0;state.pathKills=0;state.pathCompletions++;api.reward(180,RYU_JOURNEY.xpFor('ice','native'));api.message('의뢰를 완료했습니다. (눈보라 속의 발자국)');}else if(!state.pathQuest){state.pathQuest=1;state.pathKills=0;}api.notice();api.save();openQuest(id);},!!state.pathQuest&&state.pathKills<6);return true;}
+  if(id==='elya'){panel(id,'얼음성의 종이 목소리를 잃었어요. 얼음동굴 3구역의 빙하의 수호자를 진정시켜 주세요. 공격을 준비할 때 나타나는 원을 피하면 안전해요.\n보상: 600 골드 · EXP '+RYU_JOURNEY.xpFor('ice','native'));button(state.castleQuest===2?'공명의 종을 되찾았습니다':state.castleQuest===1?state.bossProof?'완료 보고 · 보상 받기':'빙하의 수호자 처치 0 / 1':'퀘스트 수락',()=>{if(nearest()?.kind!=='elya')return;if(state.castleQuest===1&&state.bossProof){state.castleQuest=2;api.reward(600,RYU_JOURNEY.xpFor('ice','native'));api.message('의뢰를 완료했습니다. (얼어붙은 공명의 종)');}else if(state.castleQuest===0){state.castleQuest=1;state.bossProof=false;}api.notice();api.save();if(state.castleQuest===2)close();else openQuest(id);},state.castleQuest===2||state.castleQuest===1&&!state.bossProof);return true;}
+  return false;
+ }
+ function craft(id){const r=RYU_ICE_RECIPES.find(v=>v.id===id);if(!r||!active()||nearest()?.kind!=='bran')return false;
+  if(api.coins()<r.gold||Object.entries(r.cost).some(([k,n])=>api.count(k)<n)){api.toast('제작 재료와 골드를 확인해야 합니다.');return false;}if(!api.gearRoom()){api.toast('장비 가방에 빈 칸이 필요합니다.');return false;}
+  for(const[k,n]of Object.entries(r.cost))api.add(k,-n);api.spend(r.gold);api.grantIceGear(id);state.owns[id]=true;api.save();api.message('장비를 제작했습니다. ('+RYU_ICE_GEAR[id].name+')');return true;
+ }
+ function openForge(){if(!active()||nearest()?.kind!=='bran')return false;panel('bran','빙하 광석은 갈림길의 광맥과 얼음동굴에서 구해요. 재료를 모아오면 울림이 맑은 악기와 튼튼한 장신구를 만들어 드리죠.','장비 제작');$('#iceContent').append(RYU_SHOP_UI.gold(api.coins()));
+  for(const r of RYU_ICE_RECIPES){const d=RYU_ICE_GEAR[r.id],row=document.createElement('article');row.className='ice-recipe';row.append(RYU_ITEM_ART.element(r.id));const copy=document.createElement('div'),name=document.createElement('strong'),desc=document.createElement('p'),cost=document.createElement('div');name.textContent=d.name;desc.textContent=d.desc;cost.className='ice-cost';for(const[k,n]of Object.entries(r.cost)){const s=document.createElement('span');s.textContent=RYU_ICE_ITEMS[k].name+' '+api.count(k)+' / '+n;s.classList.toggle('missing',api.count(k)<n);cost.append(s);}const gold=document.createElement('span');gold.textContent=r.gold+' 골드';gold.classList.toggle('missing',api.coins()<r.gold);cost.append(gold);copy.append(name,desc,cost);const b=document.createElement('button');b.textContent='제작하기';b.disabled=api.coins()<r.gold||Object.entries(r.cost).some(([k,n])=>api.count(k)<n);b.dataset.iceCraft=r.id;b.onclick=()=>{if(craft(r.id))openForge();};row.append(copy,b);$('#iceContent').append(row);}
+  RYU_SHOP_UI.decorate($('#iceContent'));return true;
+ }
+ function openGuide(id){if(!active()||nearest()?.kind!==id)return;panel(id,id==='serin'?'남쪽은 눈보라 갈림길, 북쪽 건물은 얼음성이에요. 오른쪽 얼음다리를 건너면 동굴이 나오고, 왼쪽의 브란은 광석으로 장비를 만들어 줘요.':id==='elya'?'이 성은 빙하 속에 남은 노래를 지키는 곳이에요. 커다란 소리보다 서로의 목소리를 듣는 일이 더 중요하답니다.':'빙하의 결정도 노래처럼 저마다 울림이 다르죠.');}
+ function interact(n=nearest()){if(!n)return false;
+  if(n.kind==='iceDoor'){if(n.scene==='cave'){state.stage=1;go('cave',0,525,'N');buildDungeon();}else go(n.scene,0,n.scene==='castle'?275:205,'N');return true;}
+  if(n.kind==='iceExit'){const d=art.doors[state.scene];go('village',d.x,d.y+55,'S');return true;}
+  if(n.kind==='iceNext'){state.stage++;go('cave',0,525,'N');buildDungeon();return true;}
+  if(n.kind==='iceChest'){if(chestTaken){go('village',1050,35,'S');return true;}chestTaken=true;state.runs++;api.drop('iceHeart',-24,-285);api.drop('glacierOre',24,-285);api.dropGold(100+Math.floor(Math.random()*81),0,-250);api.toast('보물이 바닥에 떨어졌습니다. 가까이 가서 주워야 합니다.');api.save();return true;}
+  if(n.kind==='iceOre'){if(Date.now()<state.oreReady[n.node]){api.toast('광석이 다시 자라기를 기다려야 합니다.');return true;}api.clear();action={node:n.node,x:p.x,y:p.y,t:0};$('#iceProgress').classList.remove('hidden');return true;}
+  if(n.kind==='bran')openForge();else openQuest(n.kind);return true;
+ }
+ function moveMonster(m,tx,ty,speed,dt){const dx=tx-m.x,dy=ty-m.y,len=Math.hypot(dx,dy);if(len<5)return;m.walking=true;const nx=m.x+dx/len*speed*dt,ny=m.y+dy/len*speed*dt*.8;if(!blocked(nx,m.y)&&!safe(state.scene,nx,m.y))m.x=nx;if(!blocked(m.x,ny)&&!safe(state.scene,m.x,ny))m.y=ny;if(Math.abs(dx)>2)m.flip=dx>0;}
+ function update(dt){time+=dt;lock=Math.max(0,lock-dt);notice=Math.max(0,notice-dt);if(!active())return;
+  if(action){if(Math.hypot(p.x-action.x,p.y-action.y)>8)close();else{action.t+=dt;$('#iceProgress progress').value=action.t/1.4;if(action.t>=1.4){const n=art.oreNodes[action.node];state.oreReady[action.node]=Date.now()+90000;api.drop('glacierOre',n.x,n.y+50);close();api.save();}}}
+  if(!lock&&api.canTravel()){if(state.scene==='blizzard'){if(p.y>825&&Math.abs(p.x)<105){close();travel.back();return;}if(p.y<-750&&Math.abs(p.x)<105){go('village',0,760,'N');return;}if(Math.abs(p.x)>1470&&Math.abs(p.y-80)<100&&!notice){api.toast(p.x<0?'눈사태가 길을 막고 있습니다.':'협곡 너머의 길은 아직 이어지지 않았습니다.');notice=4;}}else if(state.scene==='village'&&p.y>825&&Math.abs(p.x)<105){go('blizzard',0,-690,'S');return;}}
+  for(const m of enemies()){m.t+=dt;m.cool-=dt;m.flash=Math.max(0,m.flash-dt);m.deathAnim=Math.max(0,m.deathAnim-dt);m.walking=false;if(m.dead){if(state.scene==='blizzard'){m.dead=Math.max(0,m.dead-dt);if(!m.dead)Object.assign(m,fieldSpawn((m.sourceId??m.id)-9000,true,m.id));}continue;}
+   const d=Math.hypot(p.x-m.x,p.y-m.y),safePlayer=safe(state.scene,p.x,p.y);if(!safePlayer&&d<RYU_CHAMPIONS.notice(m,190))m.aggro=true;if(safePlayer||d>390||Math.hypot(m.x-m.homeX,m.y-m.homeY)>390)m.aggro=false;
+   if(m.windup>0){m.windup-=dt;if(m.windup<=0){if(Math.hypot(p.x-m.targetX,p.y-m.targetY)<105)api.damage(m.damage,true);if(!active())return;m.burst=.45;}continue;}
+   m.burst=Math.max(0,(m.burst||0)-dt);if(m.aggro){if(m.kind==='glacierGuard'&&m.cool<=0&&d<175){m.cool=3.8;m.windup=1.15;m.targetX=p.x;m.targetY=p.y;continue;}
+    if(m.kind==='frostWisp'&&d<245&&m.cool<=0){m.cool=2.5;const v=Math.hypot(p.x-m.x,p.y-m.y)||1;orbs.push({x:m.x,y:m.y-20,dx:(p.x-m.x)/v*145,dy:(p.y-m.y)/v*145,life:2.8,damage:m.damage});}
+    if(d>(m.kind==='frostWisp'?145:38))moveMonster(m,p.x,p.y,MOON_TYPES[m.kind].speed,dt);
+    else if(m.kind!=='frostWisp'&&m.kind!=='glacierGuard'&&m.cool<=0){m.cool=1.75;api.damage(m.damage,false);if(!active())return;}
+   }else moveMonster(m,m.homeX+Math.sin(m.t*.4)*42,m.homeY+Math.cos(m.t*.33)*30,MOON_TYPES[m.kind].speed*.38,dt);
+  }
+  for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;o.x+=o.dx*dt;o.y+=o.dy*dt;if(Math.hypot(p.x-o.x,p.y-20-o.y)<20){api.damage(o.damage,true);if(!active())return;o.life=0;}if(o.life<=0||blocked(o.x,o.y))orbs.splice(i,1);}
+ }
+ function defeated(m){if(m.dead)return;const d=MOON_TYPES[m.kind];m.dead=state.scene==='blizzard'?d.respawn:999999;m.deathAnim=.72;m.windup=0;m.aggro=false;api.drop(d.drop,m.x+18,m.y+10);if(m.champion)api.drop(d.drop,m.x-22,m.y+12);const base=m.kind==='glacierGuard'?45:m.kind==='frostWisp'?10:5;api.dropGold((base+Math.floor(Math.random()*(base+4)))*(m.champion?2:1),m.x-10,m.y+25);api.xp(api.monsterXP(m));
+  if(state.scene==='blizzard'&&state.pathQuest)state.pathKills=Math.min(6,state.pathKills+1);if(m.kind==='glacierGuard'&&state.castleQuest===1)state.bossProof=true;if(state.scene==='cave'&&caveCleared()){api.toast(state.stage<3?'길이 열렸습니다. 북쪽 포탈로 이동해야 합니다.':'수호자가 잠들었습니다. 북쪽의 보물상자를 확인해야 합니다.');api.notice();}api.save();
+ }
+ function drawMonster(m){if(m.dead&&!m.deathAnim)return;const d=MOON_TYPES[m.kind],key={snowFox:'fox',iceCrab:'crab',frostWisp:'wisp',glacierGuard:'golem'}[m.kind],frame=m.walking||m.kind==='frostWisp'?Math.floor(m.t*(m.kind==='snowFox'?6:4))%2:0,a=art.assets[key+frame],height=d.height*RYU_CHAMPIONS.scale(m),sourceHeight=Math.max(art.assets[key+'0'].height,art.assets[key+'1'].height),w=a.width*height/sourceHeight;
+  c.save();api.monsterRing(m);api.shadow(m.x,m.y,height*.3,height*.09);if(m.dead){c.globalAlpha=m.deathAnim/.72;c.translate(m.x,m.y);c.scale(1,Math.max(.12,m.deathAnim/.72));c.translate(-m.x,-m.y);}c.save();api.monsterRecoil(c,m);
+  if(m.champion)c.filter='hue-rotate(82deg)';const bob=m.kind==='frostWisp'?6+Math.sin(m.t*3)*4:m.walking?Math.sin(m.t*8)*1.1:0;art.sprite(c,api.image,key+frame,m.x,m.y-bob,w,m.flip);c.filter='none';c.restore();api.monsterIndicator(m,d.name,height+12);c.restore();
+ }
+ function windStreaks(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const m=c.getTransform(),dpr=c.canvas.width/(c.canvas.clientWidth||c.canvas.width),w=c.canvas.width/dpr,h=c.canvas.height/dpr;c.save();c.setTransform(dpr,0,0,dpr,0,0);c.lineWidth=.8;for(let i=0;i<55;i++){const x=((i*173.7+time*(195+i%5*14))%(w+120))-60,y=((i*97.3+time*(67+i%7*5))%(h+80))-40;c.strokeStyle='rgba(229,246,255,'+(.08+(i%4)*.04)+')';c.beginPath();c.moveTo(x,y);c.lineTo(x+16+i%12,y+6);c.stroke();}c.restore();}
+ function weather(){if(state.scene==='blizzard'||state.scene==='village'){RYU_SNOWFALL.draw(c,api.image,time,{bounds:[-1600,-900,3200,1800],density:state.scene==='blizzard'?1.8:1,wind:state.scene==='blizzard'?55:0,speed:state.scene==='blizzard'?2.2:1});if(state.scene==='blizzard'){windStreaks();const b=art.bounds(state.scene);c.save();const g=c.createLinearGradient(-1600,0,1600,0);g.addColorStop(0,'#abcce039');g.addColorStop(.5,'#c7e4f20a');g.addColorStop(1,'#c0def03a');c.globalAlpha=.6+.15*Math.sin(time*.28);c.fillStyle=g;c.fillRect(b.left,b.top,3150,1650);c.restore();}}}
+ function draw(hero){const s=state.scene;art.floor(c,api.image,s);const portal=(x,y)=>RYU_TRANSIT.portal(c,x,y,90);if(s==='blizzard'){portal(0,830);portal(0,-755);}else if(s==='village'){portal(0,830);for(const d of Object.values(art.doors))portal(d.x,d.y+5);}else {portal(0,s==='cave'?575:s==='castle'?310:240);if(s==='cave'&&caveCleared()){if(state.stage<3)portal(0,-340);else if(chestTaken)portal(0,-340);else art.sprite(c,api.image,'chest',0,-340,90);}}
+  for(const m of enemies()){if(m.windup>0||m.burst>0){c.save();c.strokeStyle=m.burst>0?'#e9fbff':'#77e8ff';c.fillStyle=m.burst>0?'#c2f7ff88':'#92eaff30';c.lineWidth=3;c.beginPath();c.ellipse(m.targetX,m.targetY,105,75,0,0,Math.PI*2);c.fill();c.stroke();if(m.windup>0){c.beginPath();c.ellipse(m.targetX,m.targetY,105*(1-m.windup/1.15),75*(1-m.windup/1.15),0,0,7);c.stroke();}c.restore();}}
+  const list=art.objects[s].map(o=>({y:o.y,draw:()=>{c.save();if(s==='blizzard'&&o.node!==undefined&&Date.now()<state.oreReady[o.node])c.globalAlpha=.3;art.drawObject(c,api.image,o);c.restore();}}));
+  for(const n of Object.values(art.npcs))if(n.scene===s)list.push({y:n.y,draw:()=>{api.shadow(n.x,n.y,16,6);art.sprite(c,api.image,n.id,n.x,n.y,86*art.assets[n.id].width/art.assets[n.id].height);api.text(n.name,n.x,n.y-98,10,'#c7ff8d');}});
+  list.push(...(api.travelActors?.()||[]));list.push(...enemies().map(m=>({y:m.y,draw:()=>drawMonster(m)})),...(api.onlineActors?.()||[]),{y:p.y,draw:hero});list.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());for(const o of art.objects[s])if(o.id==='lamp')art.light(c,o,time);
+  for(const o of orbs){c.save();c.shadowColor='#78dfff';c.shadowBlur=14;c.fillStyle='#c3f7ff';c.beginPath();c.arc(o.x,o.y,7,0,7);c.fill();c.restore();}weather();
+ }
+ function hud(){$('#region').textContent=names[state.scene]+(state.scene==='cave'?' · '+state.stage+'/3':'');$('#worldClock').textContent=state.scene==='blizzard'?'눈보라':state.scene==='cave'?'남은 적 '+enemies().filter(m=>!m.dead).length+' · 북쪽으로 진행':'빙하에 머무는 푸른 밤';$('.location small').textContent='';const n=nearest(),b=$('#attack');b.querySelector('b').textContent=n?.label||'공격';b.querySelector('small').textContent='SPACE';b.disabled=!!action;b.classList.toggle('context-action',!!n);$('#skill').disabled=!combat()||!api.canCast('vocalist');$('#classSkill').disabled=!combat()||!api.canCast(api.currentJob());$('#contextHint').classList.remove('show');}
+ function mini(mark){
+  for(const o of points())mark.square(o);
+  for(const npc of Object.values(art.npcs))if(npc.scene===state.scene)mark.dot(npc,'#c7ff8d');
+  for(const enemy of enemies())if(!enemy.dead)mark.dot(enemy,'#f65e64');
+ }
+ function quests(){return[{name:'눈보라 속의 발자국',owner:'세린',active:!!state.pathQuest,detail:state.pathKills>=6?'세린에게 보고':'눈보라 갈림길 몬스터 처치',done:state.pathKills,total:6},{name:'얼어붙은 공명의 종',owner:'엘리아',active:state.castleQuest===1,detail:state.bossProof?'엘리아에게 보고':'얼음동굴의 수호자 처치',done:state.bossProof?1:0,total:1}];}
+ function log(root,tab){for(const[q,done]of [[quests()[0],state.pathCompletions>0],[quests()[1],state.castleQuest===2]]){if(tab==='complete'?!done:q.owner==='엘리아'&&done||(tab==='active')!==q.active)continue;const a=document.createElement('article');a.className='quest-log-item'+(tab==='complete'?' complete':'');const title=document.createElement('strong'),text=document.createElement('p');title.textContent=q.name+' · '+q.owner;text.textContent=tab==='complete'?'완료한 의뢰':q.active?q.detail+' '+q.done+' / '+q.total:'얼음 마을의 '+q.owner+'에게 수락';a.append(title,text);if(tab==='complete'){const stamp=document.createElement('div');stamp.className='quest-complete-stamp';stamp.textContent='완료';a.append(stamp);}root.append(a);}}
+ function restore(){if(state.scene==='cave')buildDungeon();lock=2;}
+ return{drawMonster,nativeDone:key=>key==='snowPath'?state.pathCompletions>0:key==='bell'&&state.castleQuest===2,active,inside,combat,entered,reset,restore,go,nearest,interact,close,busy:()=>!!dialog||!!action,blocked,update,draw,hud,mini,points,quests,log,openForge,openQuest,openGuide,craft,defeated,scene:()=>state.scene,lootScene:()=>('ice:'+state.scene+':'+state.stage),owns:id=>!!state.owns[id],relinquish:id=>{if(Object.hasOwn(state.owns,id))state.owns[id]=false;},get enemies(){return enemies();},bounds:(scene=state.scene)=>art.bounds(scene),map:(ctx,scene=state.scene)=>art.map(ctx,api.image,scene),serialize:()=>({...state,owns:{...state.owns},oreReady:[...state.oreReady]}),debug:()=>({...state,dialog,action,chestTaken,enemies:enemies().map(m=>({...m})),points:points(),npcs:art.npcs})};
+};

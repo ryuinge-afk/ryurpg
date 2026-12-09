@@ -1,0 +1,87 @@
+body.moonlight-game :is(#npcDialogue,#affinityPanel){z-index:96;padding:10px;box-sizing:border-box}
+body.moonlight-game :is(#npcDialogue,#affinityPanel)>.dialog-card{
+  display:flex;flex-direction:column;box-sizing:border-box;width:min(430px,100%);max-width:100%;
+  max-height:calc(100dvh - 24px);min-width:0;padding:0;border-width:2px;border-radius:12px;
+  overflow:hidden;touch-action:pan-y;overscroll-behavior:contain;text-align:left
+}
+body.moonlight-game :is(#npcDialogue,#affinityPanel) .panel-close{
+  right:12px;top:12px;min-height:32px;width:32px;height:32px;font-size:22px
+}
+.npc-speaker{
+  display:flex;align-items:center;gap:13px;flex:none;min-width:0;padding:16px 54px 16px 20px;
+  color:#fff6dd;background:linear-gradient(105deg,#284843,#203b39 85%);border-bottom:2px solid #ba9a61
+}
+.npc-avatar{position:relative;box-sizing:border-box;align-self:center;flex:0 0 56px;height:70px;overflow:hidden;border:1px solid #809078;border-radius:7px;background:linear-gradient(145deg,#4a6557,#344b43)}
+.npc-avatar[hidden],.npc-bond[hidden],.npc-dialogue-greeting[hidden],.npc-dialogue-options[hidden]{display:none}
+.npc-avatar :is(img,canvas){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 1%}
+.npc-speaker-text{min-width:0}
+.npc-place,.npc-bond{display:block;font:500 12px/1.5 'Malgun Gothic',sans-serif;color:#d6e3d4;overflow-wrap:anywhere}
+.npc-place:empty{display:none}
+body.moonlight-game :is(#npcDialogue,#affinityPanel) .npc-speaker h2{
+  display:block;color:#fff3d8;font:700 22px/1.4 'Noto Serif KR','Malgun Gothic',serif;
+  margin:2px 0;letter-spacing:-.03em;text-align:left;word-break:keep-all;overflow-wrap:anywhere
+}
+.npc-bond{color:#e0c991}
+#npcDialogueName:focus{outline:none}
+.npc-dialogue-body,.affinity-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 20px}
+body.moonlight-game #npcDialogue .npc-topic{
+  color:#756043;font:700 12px/1.5 'Malgun Gothic',sans-serif;margin:0 0 6px;text-align:left
+}
+body.moonlight-game #npcDialogue .npc-dialogue-greeting{
+  margin:0;padding:0;color:#342d24;background:transparent;border:0;text-align:left;
+  font:500 16px/1.7 'Noto Serif KR','Malgun Gothic',serif;word-break:keep-all;overflow-wrap:anywhere
+}
+.npc-reply{display:grid;justify-items:start;gap:6px;margin-top:10px}.npc-reply:empty{margin-top:0}
+body.moonlight-game #npcDialogue .npc-reply button{
+  display:inline-flex;align-items:center;gap:8px;min-height:42px;max-width:100%;padding:7px 13px;
+  border:1px solid #8d9c87;border-radius:12px 12px 12px 4px;background:#e0e7d6;color:#254c40;
+  font:600 14px/1.45 'Malgun Gothic',sans-serif;text-align:left;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation
+}
+.npc-conversation-status:empty{display:none}
+.npc-conversation-status{margin:5px 0 0;color:#416954;font-size:12px;font-weight:700}
+.npc-dialogue-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 0;padding:0;border:0}
+body.moonlight-game #npcDialogue .npc-dialogue-options>button{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:42px;
+  min-width:0;width:100%;padding:8px 12px;border-radius:6px;border:1px solid #bca57e;box-shadow:none;
+  color:#483d2e;background:#faf3df;font:600 14px/1.45 'Malgun Gothic',sans-serif;
+  text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;touch-action:manipulation
+}
+body.moonlight-game #npcDialogue .npc-dialogue-options:has([data-npc-choice="affinityQuest"],[data-npc-choice="nativeQuest"],[data-npc-choice^="journey"]){grid-template-columns:minmax(0,1fr);margin-top:0;border:0;padding-top:4px}
+body.moonlight-game #npcDialogue .npc-dialogue-options:has(>:only-child){grid-template-columns:minmax(0,1fr)}
+.npc-dialogue-options small{font-size:12px;line-height:1.4;font-weight:400;color:#6b5d49;margin-top:3px}
+body.moonlight-game #npcDialogue .npc-dialogue-options>button:disabled{opacity:1;color:#736652;background:#efe7d3;border-color:#c7b99d;box-shadow:none}
+body.moonlight-game #npcDialogue :is(.npc-reply,.npc-dialogue-options)>button:hover,
+body.moonlight-game #npcDialogue :is(.npc-reply,.npc-dialogue-options)>button:focus-visible{border-color:#628274;background:#eef0dc}
+body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="back"],
+body.moonlight-game .modal .npc-return{
+  color:#436455!important;border:0!important;background:transparent!important;box-shadow:none!important;
+  font:600 13px/1.5 'Malgun Gothic',sans-serif;text-decoration:underline;text-underline-offset:3px;text-align:left;
+  width:fit-content!important;min-height:36px!important;margin:0!important;padding:6px 0!important;touch-action:manipulation
+}
+body.moonlight-game #affinityPanel .npc-return{flex:none;margin:4px 20px 0!important}
+#dialog.npc-quest-only #mountShopButton,#dialog.npc-quest-only .sell-launch,#frontierDialog.npc-quest-only [data-npc-service="shop"]{display:none!important}
+@media(max-width:520px){
+ .npc-speaker{gap:10px;padding:12px 52px 12px 15px}.npc-avatar{flex-basis:47px;height:57px}
+ .npc-dialogue-body,.affinity-body{padding:15px}.npc-dialogue-options{gap:6px}
+ body.moonlight-game #affinityPanel .npc-return{margin-inline:15px!important}
+ body.moonlight-game #npcDialogue :is(.npc-dialogue-options,.npc-reply)>button{min-height:44px}
+}
+@media(max-height:420px){.npc-speaker{padding-block:7px}.npc-avatar{height:43px;flex-basis:32px}}
+
+#npcDialogue .npc-topic[hidden]{display:none}
+
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-topic{margin:0 0 6px;color:#23483e;font:700 17px/1.4 'Malgun Gothic',sans-serif}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-greeting{font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+.npc-quest-facts:empty{display:none}
+.npc-quest-facts{display:grid;gap:10px;margin:12px 0 14px;color:#413b2e;font:500 13px/1.5 'Malgun Gothic',sans-serif}
+.npc-quest-facts section{display:grid;grid-template-columns:2.6em minmax(0,1fr);align-items:baseline;gap:5px}
+body.moonlight-game #npcDialogue .npc-quest-facts h4{margin:0;color:#406858;text-align:left;font:700 12px/1.5 'Malgun Gothic',sans-serif}
+.npc-quest-facts :is(ul,ol){margin:0;padding:0;list-style:none;text-align:left}
+.npc-quest-objectives ol{counter-reset:npc-step;display:grid;gap:4px}
+.npc-quest-objectives li{counter-increment:npc-step;display:grid;grid-template-columns:1.2em 1fr;align-items:baseline;gap:5px;word-break:keep-all}
+.npc-quest-objectives li::before{content:counter(npc-step) ".";color:#597366;font-weight:700}
+.npc-quest-rewards ul{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 6px}
+.npc-quest-rewards li{padding:2px 7px;border-radius:4px;background:#e9ddbd;color:#594520;white-space:nowrap;font-size:12px;font-weight:600}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #d8c9a7}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>[data-npc-choice="journeyAction"]{order:1;align-items:center;width:auto;min-width:7.5em;min-height:42px;padding-inline:16px;background:#315d50;color:#fff6de;border-color:#294e43}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>[data-npc-choice="journeyAction"]:disabled{color:#6c6659;background:#e6dcc6;border-color:#c1b597}

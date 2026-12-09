@@ -1,0 +1,76 @@
+/* UI changes use the existing artwork, typefaces and palette. */
+#hud .hero-info :is(.health,.mana){height:9.1px}
+#hud .hero-info .experience{height:6.3px}
+#hud .hero-info .experience #xpbar{box-shadow:none;filter:none;animation:none}
+#questTrackingDock{--tracking-size:32px;top:calc(var(--map-top) + var(--map-height) + 12px + var(--tracking-size));width:var(--tracking-size);height:var(--tracking-size);font-size:20px;z-index:7}
+#questTrackingDock[hidden]{display:none!important}
+body:not(.title-visible) #questTrackingDock{pointer-events:auto}
+body.title-visible #questTrackingDock{display:none}
+body[data-quest-tracking="folded"] :is(#questTracker,#firstSteps),body[data-quest-tracking="closed"] :is(#questTracker,#firstSteps){display:none!important}
+#questTracker{max-width:min(230px,60vw);width:220px;top:180px}
+#questTracker>header{display:flex;align-items:center;gap:3px;padding:3px 6px;color:#fff1ca;background:#19352de0;border-bottom:1px solid #c7ae7150;border-radius:5px}
+#questTracker>header>strong{flex:1;font-size:11px}
+#questTracker>header>button,#firstSteps :is(#foldFirstSteps,.first-tracking-close){width:30px;height:30px;flex:0 0 30px;padding:0;border:1px solid #c4ad7360;border-radius:4px;background:#17372fe8;color:#f7e7bd;font-size:20px;cursor:pointer}
+body:has(#firstSteps:not([hidden])) #questTracker{display:none}
+.quest-tracking-option{display:flex;justify-content:flex-end;padding:4px 36px 6px 6px}
+#questTrackingToggle{padding:5px 9px;border:1px solid #a78b55;border-radius:4px;color:#3c3727;background:#e5d5ad;font-size:12px;cursor:pointer}
+#questTrackingToggle[aria-pressed=true]{color:#fff3d5;background:#34574c}
+#skillsPanel .skills-card{position:relative;box-sizing:border-box;width:min(650px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:24px;color:#493923}
+#skillsPanel h2{margin:0 0 12px}
+#skillStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0;border-bottom:1px solid #ae9365;padding-bottom:12px}
+#skillStages button{padding:9px 4px;border:1px solid #a78c60;border-radius:5px;background:#e5d7b6;color:#493923;cursor:pointer}
+#skillStages .active{background:#34574c;color:#fff3cf}
+#skillsPanel .skill-points{display:flex;flex-wrap:wrap;gap:5px 12px;padding:8px 0;font-weight:700}
+#skillsPanel .skill-points small{font-weight:400}
+#skillsPanel .skill-upgrade-card{position:relative;padding:13px;margin:10px 0;border:1px solid #bca47a;border-radius:7px;background:#f9f0db;color:#403321}
+#skillsPanel .skill-upgrade-card strong{font-size:15px;color:#44311e}
+#skillsPanel .skill-upgrade-card p{font-size:13px;line-height:1.7;margin:7px 0;color:#443923}
+#skillsPanel .skill-upgrade-card small{display:block;line-height:1.6;color:#255866;font-size:12px}
+#skillsPanel .skill-upgrade-card button{margin:10px 6px 0 0;padding:8px 15px;border:1px solid #917944;border-radius:5px;background:#2e5048;color:#fff0cd;cursor:pointer}
+#skillsPanel .skill-upgrade-card button:disabled{opacity:.45;cursor:default}
+#skillsPanel .skill-upgrade-card .skill-use{background:#e7d6ac;color:#344b3e}
+#jobPanel .dialog-card .status-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#titlePane .title-list .title-locked{opacity:.65;cursor:default;background:#e2d8c6}
+#titlePane .title-list .title-condition{font-size:10px;color:#6f5a38;line-height:1.3}
+/* Keep one book: chapter and main quests both occupy the illustrated pages. */
+#questPanel .quest-spread:has(#chapterPage:not([hidden])){grid-template-columns:140px minmax(0,1fr)}
+#questPanel .ledger:has(#chapterPage:not([hidden])){padding:24px 6px 8px;background:transparent;overflow:hidden}
+#questPanel .ledger>#chapterPage{min-height:0;flex:0 0 auto;height:min(660px,76dvh)}
+#questPanel #storyBook{position:relative;inset:auto;padding:0;width:100%;height:100%;min-height:0}
+#questPanel #storyBook .story-volume{width:100%;max-width:100%;height:100%;min-height:0}
+#questPanel .story-main-quest{padding:9px 0;border-bottom:1px solid #9b7d5050}
+#questPanel .story-main-quest h3{margin:3px 0 5px}
+#questPanel .story-main-quest[data-state=locked]{opacity:.58}
+#questPanel .story-main-quest[data-state=complete]>small{color:#4d7455;font-weight:700}
+#questPanel .story-main-quest p{font-size:12px}
+@media(max-height:550px),(max-width:600px){#questTrackingDock{--tracking-size:30px}}
+@media(max-width:650px) and (orientation:portrait){
+ #skillsPanel .skills-card{padding:22px 16px;max-height:90dvh}
+ #questPanel .travel-journal:has(#chapterPage:not([hidden])){border:0;background:transparent;box-shadow:none;width:calc(100vw - 12px);height:92dvh;max-height:96dvh;overflow:hidden}
+ #questPanel .quest-spread:has(#chapterPage:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0;gap:0;height:100%}
+ #questPanel .quest-spread:has(#chapterPage:not([hidden]))>.contents{background:none;border:0;padding:4px 35px 0 8px;overflow:visible}
+ #questPanel .quest-spread:has(#chapterPage:not([hidden]))>.contents h2{display:none}
+ #questPanel .quest-spread:has(#chapterPage:not([hidden])) #types{display:flex;flex-direction:row;align-items:center;gap:4px;justify-content:flex-start;flex-wrap:nowrap}
+ #questPanel .quest-spread:has(#chapterPage:not([hidden])) #types button{writing-mode:horizontal-tb;text-orientation:mixed;width:auto;min-height:30px;align-self:auto;white-space:nowrap;padding:6px 10px;letter-spacing:0;font-size:12px;clip-path:none;border-radius:5px}
+ #questPanel .ledger:has(#chapterPage:not([hidden])){background:transparent;padding:0;max-height:none;overflow:hidden}
+ #questPanel .ledger:has(#chapterPage:not([hidden])) .quest-tracking-option{padding:5px 10px}
+ #questPanel .ledger>#chapterPage{height:auto;flex:1;min-height:0}
+ #questPanel #storyBook .story-volume{background-size:200% 100%;background-position:left center;height:100%;max-width:100%}
+ #questPanel #storyBook .story-paper{inset:8% 11% 12% 9%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+ #questPanel #storyBook .story-left{overflow:visible;border:0}
+ #questPanel #storyBook .story-left>small{font-size:10px;letter-spacing:1px}
+ #questPanel #storyBook .story-left>h2{font-size:18px;margin:3px 0 7px}
+ #questPanel #storyBook .story-tabs{display:flex;flex-direction:row;gap:4px;overflow-x:auto;margin:4px 0;padding:0 0 4px;scrollbar-width:thin}
+ #questPanel #storyBook .story-tabs button{flex:0 0 auto;width:auto;min-height:29px;padding:5px 9px;clip-path:none;border-radius:4px}
+ #questPanel #storyBook .story-tabs button span{display:none}
+ #questPanel #storyBook .story-summary{display:none}
+ #questPanel #storyBook .story-prologue{padding:4px 8px;font-size:11px}
+ #questPanel #storyBook .story-right{width:100%;overflow:auto;overscroll-behavior:contain;padding:0 3px;box-sizing:border-box}
+ #questPanel #storyBook .story-right h2{font-size:20px;line-height:1.5}
+ #questPanel #storyBook .story-right p{font-size:13px;line-height:1.8}
+ #questPanel #storyBook .story-right h3{font-size:16px}
+ #questPanel #storyBook .story-paper footer{grid-column:1}
+ #questPanel #storyBook .story-leaf{left:9%;width:80%;transform-origin:right center}
+ #questPanel #questX{color:#fff0d2;background:#2c483e;border-radius:50%}
+}
+@media(max-height:550px){#questPanel .ledger>#chapterPage{height:73dvh}#questTracker{top:90px}}

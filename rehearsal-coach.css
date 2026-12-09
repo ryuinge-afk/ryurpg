@@ -1,0 +1,17 @@
+/* The first-play coach lives above panels and targets the original controls. */
+body #firstSteps[data-coach]:not([hidden]){display:block!important;position:fixed!important;z-index:11000;left:10px;top:10px;transform:none!important;width:min(280px,calc(100vw - 20px));max-height:80dvh;overflow:auto;padding:12px 14px;color:#fff3d3;border:1px solid #c3a269;border-radius:10px;background:linear-gradient(125deg,#263f37fa,#142a25fa);box-shadow:0 5px 19px #12201965;pointer-events:auto}
+body #firstSteps[data-coach][hidden],#rehearsalFocus[hidden]{display:none!important}
+#firstSteps[data-coach] .rehearsal-heading{gap:8px}#firstSteps[data-coach] .guide-face{flex:none}
+#firstSteps[data-coach] #firstStepText{margin:8px 0;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;font-size:13px}
+#firstSteps[data-coach] #firstStepTarget{padding:5px 10px;min-height:26px;border-radius:5px;color:#2c291c;background:#f1d693;border:1px solid #c6a164;font-weight:700}
+#firstSteps[data-coach] #pauseFirstSteps{color:#ecdfbf;font:inherit;font-size:11px;min-height:26px}
+#firstSteps[data-coach] .rehearsal-progress{display:flex;gap:3px;margin:6px 0}
+#firstSteps[data-coach] .rehearsal-progress i{flex:1}
+#rehearsalFocus{box-sizing:border-box;position:fixed;z-index:10998;pointer-events:none;border:2px solid #ffda77;border-radius:6px;box-shadow:0 0 0 1px #674820,0 0 10px 2px #ffd8797a}
+#rehearsalFocus[data-world=true]{border-radius:50%}
+#rehearsalFocus::after{content:'';position:absolute;display:block;width:13px;height:15px;background:#ffd976;clip-path:polygon(27% 0,73% 0,73% 48%,100% 48%,50% 100%,0 48%,27% 48%);transform-origin:center;filter:drop-shadow(0 1px 1px #463520)}
+#rehearsalFocus[data-arrow=down]::after{bottom:calc(100% + 3px);left:calc(50% - 6px)}
+#rehearsalFocus[data-arrow=up]::after{top:calc(100% + 3px);left:calc(50% - 6px);transform:rotate(180deg)}
+#rehearsalFocus[data-arrow=left]::after{left:calc(100% + 3px);top:calc(50% - 7px);transform:rotate(90deg)}
+#rehearsalFocus[data-arrow=right]::after{right:calc(100% + 3px);top:calc(50% - 7px);transform:rotate(-90deg)}
+@media(max-width:620px){body #firstSteps[data-coach]:not([hidden]){width:min(230px,calc(100vw - 20px));padding:8px 10px}#firstSteps[data-coach] #firstStepText{font-size:12px;margin:5px 0}#firstSteps[data-coach] .guide-face{width:24px;height:27px}#firstSteps[data-coach] .rehearsal-progress{margin:4px 0}}

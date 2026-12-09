@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>계절 장비 착용실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142a25;color:#f3e9cd;font:15px system-ui}main{max-width:1120px;margin:auto;padding:20px}h1{font-size:22px;margin:0 0 12px}p{color:#c0cfc6;line-height:1.6}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}select,button{min-height:44px;background:#28443a;color:#fff3ce;border:1px solid #a69363;border-radius:7px;padding:9px;font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #afe3ef;outline-offset:2px}label{display:flex;gap:6px;align-items:center}#stage{display:block;width:100%;background:#60755f;border-radius:9px;image-rendering:pixelated}#loading{min-height:24px;margin:8px 0}a{color:#afe3ef}.directions{display:flex;gap:6px;align-items:center}small{color:#b8c7bc}@media(max-width:600px){main{padding:14px}h1{font-size:20px}nav{gap:8px}label select{max-width:190px}}
+</style>
+</head>
+<body>
+<main>
+<h1>계절 장비 착용실</h1>
+<p>새 장비 착용 전후를 같은 크기와 발 위치로 비교합니다. 걷기·공격·직업별 스킬·탈것 동작을 확인할 수 있습니다.<br>이 화면의 선택은 게임의 골드·보유 의상·저장 데이터에 영향을 주지 않습니다.</p>
+<nav aria-label="외형과 동작">
+<label>머리 장비 <select id="head"><option value="rabbitBand">토끼머리띠</option><option value="furEarmuffs">털귀마개</option><option value="santaHat">산타모자</option><option value="">미착용</option></select></label>
+<label>의상 <select id="outfit"><option value="seolbim">설빔</option><option value="santaCoat">산타옷</option><option value="">기존 검은 셔츠</option></select></label>
+<label>동작 <select id="motion"><option value="walk">걷기</option><option value="idle">정지</option><option value="attack">기본 공격</option><option value="camel">낙타 탑승</option><option value="horse">말 탑승</option><option value="bike">자전거</option><option value="car">자동차</option><option value="vocalist">보컬리스트</option><option value="rnb">알앤비싱어</option><option value="rock">록보컬</option><option value="ballad">발라더</option><option value="songwriter">싱어송라이터</option><option value="idol">아이돌</option></select></label>
+</nav>
+<nav aria-label="비교 화면">
+<label>보기 <select id="view"><option value="focus">한 방향 집중 보기</option><option value="all">8방향 함께 보기</option></select></label>
+<div class="directions"><button id="prevDir" aria-label="이전 방향">‹</button><label>방향 <select id="direction"></select></label><button id="nextDir" aria-label="다음 방향">›</button></div>
+<label>확대 <select id="zoom"><option value="2">2배</option><option value="1">실제 게임 크기</option></select></label>
+<button id="pause" aria-pressed="false">일시정지</button><button id="next">한 프레임</button>
+</nav>
+<p id="availability"></p>
+<p id="loading" role="status">이미지 불러오는 중…</p>
+<canvas id="stage" width="1080" height="300" aria-label="같은 동작의 원본과 선택 외형 비교"></canvas>
+<p><small>모든 프레임은 게임의 원래 비율과 기준점을 사용합니다. 좁은 화면에서는 비교 쌍이 위아래로 배치됩니다.</small></p>
+<p><a href="./">게임으로 돌아가기</a></p>
+</main>
+<script src="assets/avatar-parts-v1/manifest.js"></script>
+<script src="assets/santa-hat-v2/art.js"></script><script src="assets/santa-hat-v2/anchors.js"></script><script src="assets/wearables-v1/art.js"></script><script src="pixel-player.js"></script><script src="female-pixel.js"></script><script src="appearance.js"></script>
+<script src="assets/sprites.js"></script>
+<script src="assets/frontiers/manifest.js"></script>
+<script src="assets/cast-frames-v2.js"></script>
+<script src="adventure-art.js"></script>
+<script>
+'use strict';
+const A=RYU_APPEARANCE,$=id=>document.getElementById(id),images={},dirs=['S','SE','E','NE','N','NW','W','SW'];
+const directionNames={S:'남 · 정면',SE:'남동',E:'동 · 오른쪽',NE:'북동',N:'북 · 뒷면',NW:'북서',W:'서 · 왼쪽',SW:'남서'};
+let running=true,frame=0,last=null,layout=null;
+
+$('availability').textContent='토끼머리띠는 아직 획득처가 없습니다. 이 화면에서는 모든 장비를 자유롭게 시험할 수 있습니다. 방향·동작·프레임을 바꿔 확인해 보세요.';
+for(const dir of dirs){const o=document.createElement('option');o.value=dir;o.textContent=dir+' · '+directionNames[dir];$('direction').append(o);}
+function setRunning(value){running=value;last=null;$('pause').textContent=value?'일시정지':'재생';$('pause').setAttribute('aria-pressed',String(!value));}
+function frameCount(action=$('motion').value){return action==='camel'?4:['idle','bike','car'].includes(action)?1:6;}
+$('pause').onclick=()=>setRunning(!running);
+$('next').onclick=()=>{setRunning(false);frame=(frame+1)%frameCount();};
+for(const [id,step]of [['prevDir',-1],['nextDir',1]])$(id).onclick=()=>{$('direction').value=dirs[(dirs.indexOf($('direction').value)+step+8)%8];};
+$('motion').onchange=()=>{frame=0;last=null;layout=null;};
+$('zoom').onchange=()=>{layout=null;};
+$('view').onchange=()=>{layout=null;const all=$('view').value==='all';for(const id of ['direction','prevDir','nextDir'])$(id).disabled=all;};
+addEventListener('resize',()=>{layout=null;});
+async function load(){
+ for(const file of Object.keys(RYU_HAT_ANCHORS.sources)){const im=images[file]=new Image();im.src='assets/'+file;await im.decode();}
+ if(!await A.ready||!await A.hatReady||!await A.wearReady)throw Error('Avatar parts unavailable');
+ requestAnimationFrame(render);
+}
+function pose(action,dir,index=frame){
+ if(action==='camel'){
+  const a=RYU_FRONTIER_ASSETS.camel,row={S:0,SE:1,E:2,NE:3,N:4,NW:3,W:2,SW:1}[dir],r=a.cells[row*4+index%4],s=a.scale;
+  return {im:images['frontiers/camel.png'],r,x:-r[2]*s/2,y:-r[3]*s*.96,s,mode:'camel',flip:['W','SW','NW'].includes(dir)};
+ }
+ if(['idle','walk','attack'].includes(action)){
+  const a=RYU_SPRITES.animations[action],f=a.directions[dir][index%a.directions[dir].length],s=f.scale??(action==='idle'?.175:.48);
+  return {im:images[f.image||a.image],r:f.rect,x:Math.round(-f.pivot[0]*s),y:Math.round(-f.pivot[1]*s),s,mode:'body',flip:false};
+ }
+ if(action==='horse')return {im:images['adventure/horse-walk-v2.webp'],r:[index*256,({S:0,SE:1,E:2,NE:3,N:4,NW:3,W:2,SW:1}[dir])*256,256,256],x:-128*.38,y:-242*.38,s:.38,mode:'horse',flip:['SW','W','NW'].includes(dir)};
+ if(['bike','car'].includes(action)){
+  const r=RYU_ADVENTURE_ART.mounts[action][dirs.indexOf(dir)+1],s=action==='bike'?.34:.4;
+  return {im:images['adventure/'+action+'-atlas.png'],r,x:-r[2]*s/2,y:-r[3]*s,s,mode:action,flip:false};
+ }
+ const a=RYU_CAST_FRAMES[action],row=['N','NE','NW'].includes(dir)?a.back:a.front,f=row.frames[index%row.frames.length],s=row.scale;
+ return {im:images['skills/'+action+'-cast-v2.webp'],r:f.rect,x:-f.pivot[0]*s,y:-f.pivot[1]*s,s,mode:'body',flip:['W','SW','NW'].includes(dir)};
+}
+function measure(){
+ const stage=$('stage'),width=Math.max(240,Math.floor(stage.clientWidth)),z=+$('zoom').value,action=$('motion').value,all=$('view').value==='all';
+ // Measure the whole animation once. Only the panel layout changes; sprite scale never fits a frame to a panel.
+ let left=0,right=0,top=0,bottom=0;
+ for(const dir of dirs)for(let i=0;i<frameCount(action);i++){
+  const f=pose(action,dir,i),x=f.flip?-f.x-f.r[2]*f.s:f.x;
+  left=Math.max(left,-x*z);right=Math.max(right,(x+f.r[2]*f.s)*z);top=Math.max(top,-f.y*z);bottom=Math.max(bottom,(f.y+f.r[3]*f.s)*z);
+ }
+ const half=Math.ceil(Math.max(left,right))+18,cardWidth=Math.max(132,half*2),cardHeight=Math.ceil(top+bottom)+96,gap=14,stack=width<cardWidth*2+gap;
+ const columns=all&&!stack?Math.min(4,Math.max(1,Math.floor((width+gap)/(cardWidth*2+gap*2)))):1;
+ const pairWidth=(width-gap*(columns-1))/columns,pairHeight=cardHeight*(stack?2:1)+gap,rows=Math.ceil((all?8:1)/columns),height=rows*pairHeight;
+ const dpr=Math.min(devicePixelRatio||1,2);stage.width=Math.round(width*dpr);stage.height=Math.round(height*dpr);stage.style.height=height+'px';
+ return {width,height,z,all,top,cardHeight,gap,stack,columns,pairWidth,pairHeight,dpr};
+}
+function drawCard(c,dir,x,y,width,selected){
+ const {z,top,cardHeight}=layout,f=pose($('motion').value,dir),anchorX=Math.round(x+width/2),anchorY=Math.round(y+top+66);
+ c.fillStyle=selected?'#546b55':'#586f59';c.fillRect(x,y,width,cardHeight);
+ c.fillStyle=selected?'#fff0bd':'#dce6bf';c.font='14px system-ui';c.textAlign='center';c.fillText(dir+' · '+(selected?'선택 장비':'기존 모습'),anchorX,y+24);
+ c.fillStyle='#354c3e';c.fillRect(x+8,anchorY,width-16,1);c.fillRect(anchorX,anchorY-3,1,7);
+ c.save();c.translate(anchorX,anchorY);c.scale(f.flip?-z:z,z);
+ A.setGear(selected?{helmet:$('head').value,top:$('outfit').value}:{});
+ A.draw(c,f.im,f.r,f.x,f.y,f.r[2]*f.s,f.r[3]*f.s,f.mode,dir,{hair:'black',outfit:'black'});
+ c.restore();
+}
+function render(t){
+ if(last===null)last=t;
+ if(running&&t-last>=140){frame=(frame+Math.floor((t-last)/140))%frameCount();last=t;}
+ if(!layout)layout=measure();
+ const c=$('stage').getContext('2d'),{width,height,all,stack,columns,pairWidth,pairHeight,cardHeight,gap,dpr}=layout;
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);c.imageSmoothingEnabled=false;
+ const shown=all?dirs:[$('direction').value];
+ shown.forEach((dir,i)=>{const x=(i%columns)*(pairWidth+gap),y=Math.floor(i/columns)*pairHeight,w=stack?pairWidth:(pairWidth-gap)/2;drawCard(c,dir,x,y,w,false);drawCard(c,dir,stack?x:x+w+gap,stack?y+cardHeight:y,w,true);});
+ const status=(all?'8방향':$('direction').value+' · '+directionNames[$('direction').value])+' · 프레임 '+(frame+1)+'/'+frameCount()+' · '+(running?'재생 중':'일시정지');
+ if($('loading').textContent!==status)$('loading').textContent=status;
+ requestAnimationFrame(render);
+}
+load().catch(e=>{$('loading').textContent='불러오기에 실패했습니다. 새로고침해 주세요.';console.error(e);});
+</script>
+</body>
+</html>

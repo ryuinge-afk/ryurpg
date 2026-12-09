@@ -1,0 +1,7 @@
+New transparent inventory atlas for the existing cozy Korean 2.5D RPG.
+Reference: assets/life/atlas-v1.png. Preserve its outlined, hand-painted pixel-like style, warm palette and slightly overhead perspective.
+4 columns by 3 rows, equal cells, one complete silhouette per cell. No text, grid or backdrop.
+Row 1: pinecones and pine needles; amber tree resin; colorful wildflower petals; prickly-pear cactus fruit.
+Row 2: date palm fruit; pale palm fiber; glowing blue-purple star petals; frosty mint sprig.
+Row 3: pine-needle tea; cactus juice flask; starflower essence bottle; winter mint tea.
+Generated with imagegen. Original PNG preserved; rendered with atlas source rectangles (362 x 362), no redraw or resampling.

@@ -1,0 +1,113 @@
+'use strict';
+// v282: treasure digging. Hold the attack button for 2 seconds with a shovel equipped to dig where you stand.
+// Each town has a treasure hunter named after a gem; 루비 of 달빛 마을 starts the Lv.8 important quest.
+// Ten famous gems come out of the ground as rough stones; a gem cutter will use them later. Each sells for 250 gold.
+const RYU_GEMS=[['gemRuby','루비',350,.72],['gemSapphire','사파이어',220,.72],['gemEmerald','에메랄드',145,.62],['gemDiamond','다이아몬드',195,.25],
+ ['gemAmethyst','자수정',275,.55],['gemTopaz','토파즈',40,.85],['gemGarnet','가넷',5,.65],['gemOpal','오팔',300,.3],['gemAquamarine','아쿠아마린',185,.55],['gemPeridot','페리도트',85,.6]];
+window.RYU_TREASURE_ITEMS=Object.freeze({
+ woodShovel:{name:'나무 삽',category:'shovel',power:1,price:0,desc:'풀밭이나 모래처럼 무른 땅을 파기 좋은 가벼운 삽. 손잡이에 루비의 이름이 새겨져 있다.'},
+ ironShovel:{name:'강철 삽',category:'shovel',power:2,price:30000,desc:'돌길처럼 단단한 땅도 거뜬히 파는 강철 삽. 묵직한 만큼 원석도 잘 찾는다.'},
+ // Earlier finds that are no longer dug up stay valid in bags.
+ oldCoin:{name:'오래된 동전',category:'other',price:150,legacy:true,desc:'흙 속에서 잠들어 있던 동전. 누가 언제 묻었는지 아무도 모른다.'},
+ roughGem:{name:'반짝이는 원석',category:'other',price:625,legacy:true,desc:'흙을 털어 내자 안쪽에서 빛이 새어 나오는 원석.'},
+ treasureChest:{name:'작은 보물 상자',category:'other',price:5000,legacy:true,desc:'자물쇠가 녹슨 작은 상자. 흔들면 짤랑거리는 소리가 난다.'},
+ ...Object.fromEntries(RYU_GEMS.map(([id,name,hue,sat])=>[id,{name:name+' 원석',category:'other',price:625,hue,sat,
+  desc:'흙 속에서 캐낸 '+name+' 원석. 아직 다듬지 않아 거칠지만 안쪽에서 빛이 비친다.'}]))
+});
+// The treasure hunters are one family; each town has a member named after a gem, wearing that gem's colour.
+window.RYU_TREASURE_HUNTERS=Object.freeze({
+ village:{gem:'루비',hue:350,sat:.72},moon:{gem:'지르콘',hue:190,sat:.6},star:{gem:'사파이어',hue:220,sat:.72},
+ ice:{gem:'크리스탈',hue:265,sat:.3},desert:{gem:'토파즈',hue:40,sat:.85},joseon:{gem:'에메랄드',hue:145,sat:.62},retro:{gem:'코발트',hue:215,sat:.9},
+ school:{gem:'가넷',hue:5,sat:.65},seoul:{gem:'다이아',hue:195,sat:.25},chinaTown:{gem:'페리도트',hue:85,sat:.6},japanTown:{gem:'아메시스트',hue:275,sat:.55}
+});
+window.createTreasureDig=(api,old={})=>{
+ const ITEMS=RYU_TREASURE_ITEMS,shovels=Object.keys(ITEMS).filter(id=>ITEMS[id].category==='shovel'),gems=Object.keys(ITEMS).filter(id=>id.startsWith('gem'));
+ const QUEST={title:'금은보화를 찾아서',level:8,need:3};
+ const nameOf=gem=>'트레저헌터 '+gem;
+ const hunters=Object.fromEntries(Object.entries(RYU_TREASURE_HUNTERS).map(([area,v])=>[area,{...v,area,name:nameOf(v.gem)}]));
+ const ruby=Object.assign(hunters.village,{x:-365,y:205});
+ const isHunter=name=>Object.values(hunters).some(h=>h.name===name);
+ const state={owned:Array.isArray(old?.owned)?old.owned.filter(id=>shovels.includes(id)):[],shovel:shovels.includes(old?.shovel)?old.shovel:null,
+  quest:[0,1,2].includes(old?.quest)?old.quest:0,found:Math.max(0,Math.floor(Number(old?.found)||0)),digs:Math.max(0,Math.floor(Number(old?.digs)||0))};
+ if(state.shovel&&!state.owned.includes(state.shovel))state.shovel=null;
+ let digging=null,readyAt=0;
+ // Hunters outside 달빛 마을 stand a little to the side of each town's host the first time the town is drawn.
+ function here(){const area=api.area();const h=hunters[area];if(!h)return null;if(area==='village')return api.villageOutdoor()?h:null;
+  if(!Number.isFinite(h.x)){const spot=api.hostSpot(area);if(!spot)return null;h.x=spot.x+(h.offsetX??92);h.y=spot.y+(h.offsetY??22);}return h;}
+ const near=()=>{const h=here(),p=api.player();return !!h&&Math.hypot(p.x-h.x,(p.y-h.y)*1.4)<72;};
+ const power=()=>ITEMS[state.shovel]?.power||0;
+ // Gems by rarity: common ones turn up more often than ruby, sapphire, emerald and diamond.
+ const gemWeights={gemGarnet:3,gemAmethyst:3,gemPeridot:3,gemTopaz:3,gemAquamarine:2.5,gemOpal:2,gemRuby:1.2,gemSapphire:1.2,gemEmerald:1.2,gemDiamond:.5};
+ function pickGem(){const total=gems.reduce((n,id)=>n+(gemWeights[id]||1),0);let r=Math.random()*total;for(const id of gems){r-=gemWeights[id]||1;if(r<=0)return id;}return gems[0];}
+ function roll(){const r=Math.random(),strong=power()>=2;const t=strong?[.03,.45,.85]:[.05,.55,.92];return r<t[0]?null:r<t[1]?'gold':r<t[2]?'stone':'gem';}
+ function canDig(){return !!state.shovel&&!digging;}
+ function startDig(){
+  if(!state.shovel){api.toast('삽을 장착해야 땅을 팔 수 있습니다.');return false;}
+  const ground=api.ground();
+  if(ground==='inside'){api.toast('건물 안에서는 땅을 팔 수 없습니다.');return false;}
+  if(ground==='water'){api.toast('물속은 팔 수 없습니다.');return false;}
+  if(ground==='hard'&&power()<2){api.toast('삽이 너무 약해 발굴을 할 수 없습니다.');return false;}
+  if(digging||performance.now()<readyAt)return false;
+  api.beforeDig();digging={until:performance.now()+1200,x:api.player().x,y:api.player().y};api.toast('땅을 파고 있습니다.',1.3);return true;
+ }
+ function tick(){
+  if(!digging)return;const p=api.player();
+  if(Math.hypot(p.x-digging.x,p.y-digging.y)>14){digging=null;api.toast('삽질을 멈췄습니다.');return;}
+  if(performance.now()<digging.until)return;
+  digging=null;readyAt=performance.now()+600;state.digs++;
+  const hit=roll();let text='아무것도 나오지 않았습니다.',found=false;
+  if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했다.';found=true;}
+  else if(hit==='stone'){if(api.give('stone',1)){text='작은 돌을 캐냈다.';found=true;}else text='가방이 가득 차서 돌을 두고 왔다.';}
+  else if(hit==='gem'){const id=pickGem();if(api.give(id,1)){text=ITEMS[id].name+'을(를) 발견했다.';found=true;}else text='가방이 가득 차서 '+ITEMS[id].name+'을(를) 두고 왔다.';}
+  if(found&&state.quest===1)state.found=Math.min(QUEST.need,state.found+1);
+  api.toast(text,2.6);api.effect(p.x,p.y,found);api.save();
+ }
+ function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;if(!state.owned.includes('woodShovel'))state.owned.push('woodShovel');state.shovel=state.shovel||'woodShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
+ function report(){if(!near()||state.quest!==1||state.found<QUEST.need)return false;state.quest=2;api.gold(500);api.xp(api.rewardXP());api.save();
+  api.toast(here().name+': 역시 보는 눈이 있네요! 보물찾기는 축제가 끝나도 계속돼요. 저도 축제에 꼭 갈게요. 다른 마을에도 제 가족들이 있으니 찾아보세요.',7);return true;}
+ function choices(npc){
+  if(!isHunter(npc))return[];
+  const rewards=['500 골드','경험치 '+api.rewardXP(),'나무 삽'];
+  if(state.quest===0){const locked=api.level()<QUEST.level;return[{id:'treasureQuest',title:QUEST.title,locked,
+   detail:'반가워요, 저는 보물을 찾아 떠도는 트레저헌터예요. 축제요? 가고 싶지만 오늘 캐야 할 땅이 산더미라서… 제 삽을 빌려드릴 테니 같이 원석을 찾아 주면 일찍 끝낼 수 있을 거예요.',
+   summary:'중요 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 땅 파기','무엇이든 '+QUEST.need+'번 발견하기'],rewards,action:'퀘스트 수락',run:accept}];}
+  if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:'공격 버튼을 2초간 꾹 누르면 그 자리를 팔 수 있습니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발견 '+state.found+' / '+QUEST.need,
+   objectives:['발견 '+state.found+' / '+QUEST.need],rewards,action:'완료 보고',disabled:state.found<QUEST.need,run:report}];
+  return[];
+ }
+ function questRow(){
+  if(state.quest===2)return {name:QUEST.title,owner:ruby.name,done:true};
+  return {name:QUEST.title,owner:ruby.name,active:state.quest===1,waiting:api.level()<QUEST.level,
+   detail:state.quest===1?(state.found>=QUEST.need?'트레저헌터에게 보고':'공격 버튼을 2초간 눌러 땅 파기 · 발견 '+state.found+' / '+QUEST.need):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
+   done:state.found,total:QUEST.need};
+ }
+ // Same outfit for the whole family: only the brown clothes and hair take the member's gem colour.
+ const base=new Image();base.src='assets/interiors/npc-4.png';const tinted=new Map();
+ function tint(h){
+  if(tinted.has(h.gem))return tinted.get(h.gem);if(!base.naturalWidth)return null;
+  const c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const g=c.getContext('2d');g.drawImage(base,0,0);
+  const img=g.getImageData(0,0,c.width,c.height),d=img.data;
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,max=Math.max(r,gg,b),min=Math.min(r,gg,b),l=(max+min)/2,sat=max===min?0:(max-min)/(1-Math.abs(2*l-1));
+   let hue=0;if(max!==min){hue=max===r?((gg-b)/(max-min))%6:max===gg?(b-r)/(max-min)+2:(r-gg)/(max-min)+4;hue=(hue*60+360)%360;}
+   if(!(hue>=0&&hue<=48&&sat>.12&&l<.5))continue;
+   const L=Math.min(.82,l*(h.sat<.35?1.75:1.25)),S=h.sat,C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs((h.hue/60)%2-1)),m=L-C/2,k=Math.floor(h.hue/60)%6;
+   const [rr,g2,bb]=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][k];d[i]=(rr+m)*255;d[i+1]=(g2+m)*255;d[i+2]=(bb+m)*255;}
+  g.putImageData(img,0,0);tinted.set(h.gem,c);return c;
+ }
+ function drawHunter(ctx,h){
+  api.shadow(h.x,h.y);const art=tint(h);
+  if(art){const height=84,width=height*art.width/art.height;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(h.x-width/2),Math.round(h.y-height),Math.round(width),Math.round(height));ctx.restore();}
+  else{ctx.fillStyle='hsl('+h.hue+' 55% 45%)';ctx.fillRect(h.x-11,h.y-54,22,54);}
+  api.label(h.name,h.x,h.y-96);
+ }
+ function draw(){if(api.villageOutdoor())drawHunter(api.ctx(),ruby);}
+ function drawAway(){const h=here();if(h&&h!==ruby)drawHunter(api.ctx(),h);}
+ function buyIron(){
+  const v=ITEMS.ironShovel;
+  if(state.owned.includes('ironShovel')){api.toast('이미 강철 삽을 가지고 있습니다.');return;}
+  RYU_PURCHASE.open({itemId:'ironShovel',name:v.name,desc:v.desc,price:v.price,max:1,run:()=>{if(!near()||!api.spend(v.price)){api.toast('골드가 부족하거나 트레저헌터와 너무 멀습니다.');return false;}state.owned.push('ironShovel');state.shovel='ironShovel';api.save();api.toast('강철 삽을 장착했습니다.');return true;}});
+ }
+ return {ruby,here,near,canDig,startDig,tick,choices,questRow,draw,drawAway,buyIron,digging:()=>!!digging,
+  owned:()=>[...state.owned],equipped:()=>state.shovel,equip:id=>{if(id!==null&&!state.owned.includes(id))return false;state.shovel=id;api.save();return true;},
+  serialize:()=>({...state,owned:[...state.owned]}),debug:()=>({...state,digging})};
+};

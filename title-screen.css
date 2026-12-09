@@ -1,0 +1,60 @@
+/* The title is a full scenic view. Its layers never resize game actors or alter saves. */
+body.moonlight-game #welcome.title-screen{position:fixed;inset:0;z-index:15;display:block;isolation:isolate;overflow:hidden;box-sizing:border-box;padding:0;background:#071a28;color:#fff0d0;text-align:center;touch-action:manipulation;}
+#welcome.title-screen .title-backdrop{position:absolute;inset:-1.5%;z-index:-4;pointer-events:none;animation:titleBreathe 24s ease-in-out infinite alternate;}
+.title-backdrop img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;}
+#welcome.title-screen::before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(ellipse at 50% 37%,#04122265 0,transparent 47%),linear-gradient(180deg,#04122212 15%,transparent 45%,#03151e27 62%,#031219d9 100%);}
+#welcome.title-screen::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;box-shadow:inset 0 0 100px 20px #03101c50;}
+#titleFireflies{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;}
+#welcome.title-screen .title-main{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:min(600px,92%);animation:titleReveal 1.5s ease-out both;}
+.title-kicker{margin:0 0 13px;color:#e5d9b4;font:500 10px/1.5 Georgia,serif;letter-spacing:.42em;text-indent:.42em;text-shadow:0 2px 10px #061725;}
+#welcome.title-screen h1{display:flex;flex-direction:column;gap:0;align-items:center;margin:0;font-family:"Noto Serif KR","Nanum Myeongjo","Batang",Georgia,serif;font-weight:800;line-height:1.16;letter-spacing:.015em;color:#fff2d0;text-shadow:0 2px 0 #7b613d,0 4px 1px #13262a,0 6px 22px #071b32,0 0 48px #071b32;}
+.title-name{font-size:clamp(50px,5.5vw,82px);}
+.title-chapter{display:block;font-size:clamp(40px,4.5vw,65px);letter-spacing:.04em;}
+.title-chapter em{display:inline-block;position:relative;top:3px;margin-left:3px;font:italic 1.28em/.9 Georgia,serif;color:#f2cf82;text-shadow:0 2px 0 #80643d,0 4px 16px #102b3a;}
+.title-rule{display:flex;justify-content:center;align-items:center;gap:15px;margin:21px auto 0;color:#f5dfa6;}
+.title-rule span{font-size:14px;letter-spacing:.36em;text-indent:.36em;text-shadow:0 2px 9px #071b2d;white-space:nowrap;}
+.title-rule i{display:block;position:relative;width:67px;height:1px;background:linear-gradient(90deg,transparent,#d7bc80);}
+.title-rule i:last-child{transform:rotate(180deg);}
+.title-rule i::after{content:"";position:absolute;right:0;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#e0c589;}
+.title-story{margin:18px 0 0;font:400 13px/1.8 "Noto Serif KR","Batang",serif;letter-spacing:.13em;color:#ece7d4;text-shadow:0 2px 12px #05111f,0 1px 4px #05111f;}
+#welcome.title-screen .title-entry{position:absolute;left:50%;bottom:max(11%,calc(env(safe-area-inset-bottom,0px) + 32px));transform:translateX(-50%);width:min(320px,calc(100% - 60px));animation:titleReveal 1.4s .25s ease-out both;}
+body.moonlight-game #welcome.title-screen #start.primary{display:block;position:relative;width:100%;min-width:0;min-height:60px;box-sizing:border-box;margin:0;padding:16px 32px;border:1px solid #d2b67a;outline:1px solid #a88a5766;outline-offset:4px;border-radius:5px;background:linear-gradient(105deg,#193e3dee,#335652ef,#173936f5);box-shadow:inset 0 0 0 3px #122f3066,inset 0 5px 14px #a9d4b81a,0 9px 28px #0007;color:#fff1ce;font:700 17px/1.4 "Noto Serif KR","Batang",serif;letter-spacing:.22em;text-indent:.22em;text-shadow:0 2px 2px #102a2b;transition:background .2s,box-shadow .2s,transform .2s,opacity .2s;cursor:pointer;touch-action:manipulation;}
+#welcome.title-screen #start::before,#welcome.title-screen #start::after{content:"";position:absolute;top:calc(50% - 3px);width:6px;height:6px;border:1px solid #dfc28a;transform:rotate(45deg);box-shadow:0 0 10px #edd29355;}
+#welcome.title-screen #start::before{left:19px;}#welcome.title-screen #start::after{right:19px;}
+body.moonlight-game #welcome.title-screen #start:disabled{opacity:.65;font-size:13px;letter-spacing:.08em;cursor:wait;}
+body.moonlight-game #welcome.title-screen #start:not(:disabled){animation:titleButtonGlow 4s ease-in-out infinite;}
+body.moonlight-game #welcome.title-screen #start:not(:disabled):hover{transform:translateY(-2px);background:linear-gradient(105deg,#254e49,#476d61,#21453e);box-shadow:0 0 30px #e4cb7930,0 10px 26px #0008;}
+body.moonlight-game #welcome.title-screen #start:focus-visible{outline:2px solid #fff0be;outline-offset:6px;}
+body.moonlight-game #welcome.title-screen #start:not(:disabled):active{transform:translateY(1px);}
+.title-status{min-height:18px;margin:16px 0 0;font-size:10px;line-height:1.6;letter-spacing:.08em;color:#d1d7cc;text-shadow:0 1px 5px #00111d;}
+#welcome.title-screen #loadError{font-size:12px;line-height:1.6;margin-top:8px;color:#ffd1b3;text-shadow:0 1px 4px #000;}
+#welcome.title-screen #loadError:empty{display:none;}
+.title-footer{position:absolute;left:16px;right:16px;bottom:max(17px,env(safe-area-inset-bottom,0px));color:#c5d0c6aa;font:10px/1.6 Georgia,serif;letter-spacing:.17em;pointer-events:none;}
+body.moonlight-game #welcome .title-music{pointer-events:auto;min-height:32px;padding:5px 14px;border:1px solid #d9cd9a55;border-radius:18px;background:#0c252c88;color:#e0e6cf;font-family:inherit;font-size:11px;line-height:1.6;letter-spacing:.08em;cursor:pointer;box-shadow:none;}
+body.moonlight-game #welcome .title-music:hover,body.moonlight-game #welcome .title-music:focus-visible{color:#fff4cb;border-color:#e9d395;background:#24433b;outline:1px solid #ead89a;outline-offset:3px;}
+body.title-visible #hud,body.title-visible .game-chat,body.title-visible #chatPanel,body.title-visible #sceneBanner{visibility:hidden;}
+body.title-away #welcome *{animation-play-state:paused!important;}
+.title-departure{position:fixed;inset:0;z-index:200;pointer-events:none;background:#071724;animation:titleDepart .65s ease-out forwards;}
+@keyframes titleBreathe{from{transform:scale(1)}to{transform:scale(1.025)}}
+@keyframes titleReveal{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+@keyframes titleButtonGlow{0%,100%{border-color:#c4a46b;box-shadow:inset 0 0 0 3px #122f3066,0 8px 26px #0007,0 0 16px #e5cf7e08}50%{border-color:#f2d793;box-shadow:inset 0 0 0 3px #122f3066,0 8px 26px #0007,0 0 24px #e5cf7e26}}
+@keyframes titleDepart{from{opacity:.9}to{opacity:0}}
+@media(max-width:600px){
+ #welcome.title-screen .title-main{top:25%;width:94%;}
+ .title-kicker{font-size:8px;letter-spacing:.3em;margin-bottom:12px;}
+ .title-name{font-size:clamp(46px,13vw,66px);}.title-chapter{font-size:clamp(39px,11vw,55px);}
+ .title-rule{margin-top:21px;gap:12px;}.title-rule i{width:40px;}.title-rule span{font-size:12px;}
+ .title-story{font-size:12px;letter-spacing:.08em;margin-top:16px;}
+ #welcome.title-screen .title-entry{bottom:max(12%,calc(env(safe-area-inset-bottom,0px) + 40px));width:min(270px,calc(100% - 72px));}
+ .title-status{font-size:10px;}.title-footer{font-size:8px;}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .title-backdrop img{object-position:50% 23%;}
+ #welcome.title-screen .title-main{top:max(12%,env(safe-area-inset-top,0px));}
+ .title-kicker{font-size:8px;margin-bottom:4px;}.title-name{font-size:39px;}.title-chapter{font-size:33px;}
+ .title-rule{margin-top:12px;}.title-rule span{font-size:11px;}.title-rule i{width:38px;}.title-story{display:none;}
+ #welcome.title-screen .title-entry{bottom:max(12%,calc(env(safe-area-inset-bottom,0px) + 16px));width:240px;}
+ body.moonlight-game #welcome.title-screen #start.primary{min-height:46px;padding:10px 28px;font-size:15px;}
+ .title-status{margin-top:9px;font-size:9px;}.title-footer{bottom:max(5px,env(safe-area-inset-bottom,0px));font-size:8px;}
+}
+@media(prefers-reduced-motion:reduce){#welcome.title-screen *,body.moonlight-game #welcome.title-screen #start:not(:disabled),.title-departure{animation:none!important;transition:none!important;} .title-departure{display:none;}}

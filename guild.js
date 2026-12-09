@@ -1,0 +1,83 @@
+'use strict';
+/* Guild state is additive to the existing save. No invented remote members or PvP. */
+window.RYU_GUILD_ROLES=Object.freeze({master:'길드마스터',deputy:'부마스터',member:'길원'});
+window.createGuildContent=function(api,old){
+ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const day=()=>Math.floor((Date.now()+32400000)/86400000),hall={id:'guild',...RYU_BUILDINGS.guild},self=()=>api.name(),roles=RYU_GUILD_ROLES;
+ let state=old?.version===1?structuredClone(old):{version:1,guild:null};
+ let world=null;let buffSignature='';let tab='community',access='menu',shown=false,arena=null,selected=null,draft=null,mode='walk',avatar={x:380,y:378},goal=null,clock=0;
+ const imgs={},asset=file=>{if(!imgs[file]){const im=imgs[file]=new Image();im.src='assets/'+file;}return imgs[file];};
+ const hallFile='guild/hall.webp';
+ const skills={life:{name:'편안한 쉼표',desc:'가만히 있을 때 HP·MP 회복량 +10%',cost:100},craft:{name:'장인의 합주',desc:'길드 가구 제작의 나뭇가지·돌 소모량 10% 감소',cost:120},chorus:{name:'결속의 화음',desc:'10분간 최대 HP·MP +5% · 재사용 15분 · 발동 20 길드자금',cost:150},tempo:{name:'집중의 박자',desc:'10분간 물리·마법 공격력 +3% · 재사용 15분 · 발동 20 길드자금',cost:150}};
+ const g=()=>state.guild,member=()=>g()?.members.find(m=>m.name===self()),officer=()=>['master','deputy'].includes(member()?.role),master=()=>member()?.role==='master';
+ function persist(){api.refresh?.();api.save();hud();}function note(s){api.toast(s);}function guard(admin=false){if(!g()||!member()){note('길드에 먼저 가입해야 합니다.');return false;}if(admin&&!officer()){note('길드마스터·부마스터만 사용할 수 있습니다.');return false;}return true;}
+ function resetDay(){if(!g())return;const d=day();if(g().daily?.day!==d)g().daily={day:d,kills:0,donated:0,raids:0,claimed:[]};}
+ function level(){return 1+Math.min(9,Math.floor((g()?.xp||0)/300));}function award(n){g().funds+=n;g().xp+=n;}
+ function image(c,im,x,y,w,h){if(im.complete&&im.naturalWidth)c.drawImage(im,x-w/2,y-h,w,h);}
+ function roleChange(name,role){if(!guard()||!master()||!roles[role])return false;const m=g().members.find(x=>x.name===name);if(!m||m===member())return false;if(role==='master')member().role='member';m.role=role;persist();render();return true;}
+ document.body.insertAdjacentHTML('beforeend','<section id="guildPanel" class="modal hidden" role="dialog" aria-label="길드"><div class="dialog-card guild-card"><button class="panel-close" aria-label="길드 닫기">×</button><header><span>MOONLIGHT GUILD</span><h2>길드 회관</h2><small id="guildWallet"></small></header><nav id="guildTabs"></nav><div id="guildBody"></div></div></section>');
+ const panel=$('#guildPanel'),body=$('#guildBody'),tabs=[['home','길드'],['estate','영지·하우징'],['raid','레이드'],['skills','길드 스킬'],['war','길드전'],['community','커뮤니티'],['quests','퀘스트']];
+ const menuTabs=[['community','커뮤니티'],['quests','퀘스트'],['skills','길드 스킬']];
+ const receptionNearby=()=>world?.scene()==='hall'&&world?.nearest()?.kind==='harmony';
+ const visibleTabs=()=>access==='menu'?menuTabs:member()?tabs:[['create','길드 창설'],['join','길드 가입']];
+ const menu=document.createElement('button');menu.id='guildButton';menu.innerHTML='길드 <small class="menu-key">G</small>';menu.setAttribute('aria-keyshortcuts','G');$('#quickMenuItems').append(menu);menu.onclick=()=>open();
+ panel.querySelector('.panel-close').onclick=close;panel.onclick=e=>{if(e.target===panel)close();};
+ function show(next,source){if(!api.started()||!api.canOpen())return;if(world?.combat())return note('레이드에서는 전투를 마치거나 귀환해야 합니다.');if(source==='reception'&&!receptionNearby())return note('길드 회관의 관리인 하모니에게 말을 걸어야 합니다.');api.stop();shown=true;access=source;tab=next;panel.classList.remove('hidden');resetDay();render();}
+ function open(next='community'){show(menuTabs.some(([id])=>id===next)?next:'community','menu');}
+ function openReception(next=member()?'home':'create'){show(next,'reception');}
+ function close(){arena=null;shown=false;panel.classList.add('hidden');return true;}
+ function buttons(){for(const b of body.querySelectorAll('[data-action]'))b.onclick=()=>act(b.dataset.action,b.dataset.id);}
+ function render(){resetDay();const available=visibleTabs();if(!available.some(([id])=>id===tab))tab=available[0][0];panel.querySelector('h2').textContent=access==='menu'?'길드':'길드 회관';$('#guildWallet').textContent=member()?`${api.test?'[체험] ':''}${g().name} · Lv.${level()} · 길드자금 ${g().funds} · ${roles[member().role]}`:'길드 미가입';$('#guildTabs').innerHTML=available.map(([id,name])=>`<button data-tab="${id}" class="${tab===id?'active':''}" ${access==='menu'&&!member()?'disabled':''}>${name}</button>`).join('');for(const b of $('#guildTabs').children)b.onclick=()=>{if(draft)return note('배치를 저장하거나 취소해야 합니다.');arena=null;tab=b.dataset.tab;render();};
+ if(!member()){
+  let content;
+  if(access==='menu')content='<h3>아직 가입한 길드가 없습니다</h3><p><strong>달빛마을 길드 회관</strong>에 있는 <strong>관리인 하모니</strong>에게 말을 걸어 길드를 창설하거나 가입해야 합니다.</p><p class="guild-muted">가입 후 커뮤니티·퀘스트·길드 스킬을 이용할 수 있습니다.</p>';
+  else if(tab==='join')content='<h3>길드 가입</h3>'+(g()?`<article><h3>${esc(g().name)}</h3><p>${esc(g().notice||'함께할 길드원을 기다립니다.')}</p><p>길드원 ${g().members.length} / 30</p><button data-action="join" ${g().members.length>=30?'disabled':''}>${g().members.length>=30?'정원 가득 참':'이 길드에 가입'}</button></article><p class="guild-muted">이 기기에 저장된 길드 정보입니다. 다른 유저의 길드 목록은 온라인 연결 후 표시됩니다.</p>`:'<p>현재 가입할 수 있는 길드가 없습니다.</p><p class="guild-muted">다른 유저의 길드 목록과 가입 신청은 온라인 연결 후 이곳에서 이용할 수 있습니다.</p>');
+  else content='<h3>함께 만드는 하나의 무대</h3><p>길드를 창설하면 길드마스터가 됩니다.</p><label>길드 이름 <input id="guildName" maxlength="12" placeholder="2~12자 한글·영문·숫자"></label><button data-action="create">길드 창설 · 무료</button><p class="guild-muted">현재 길드 정보는 이 기기에 저장됩니다.</p>';
+  body.innerHTML='<div class="guild-welcome"><img src="assets/guild/harmony.webp" alt="길드 관리인 하모니"><div>'+content+'</div></div>';buttons();return;
+ }
+ if(['estate','raid','war'].includes(tab)){renderWorldTab();buttons();return;}
+ if(tab==='home'){body.innerHTML=`<h3>${esc(g().name)}의 합주단</h3><p>${esc(g().notice||'함께 첫 무대를 준비합니다.')}</p><div class="guild-grid"><article><h3>길드 성장</h3><p>Lv.${level()} · 누적 경험치 ${g().xp}</p><progress max="300" value="${g().xp%300}"></progress><p>길드자금 ${g().funds} · 공헌 ${member()?.contribution||0}</p><button data-action="donate">나뭇가지 5 + 작은 돌 5 기부</button><small>길드자금·경험치 +20 / 공헌 +10<br>보유: 나뭇가지 ${api.count('branch')} · 돌 ${api.count('stone')}</small></article><article><h3>길드원 ${g().members.length}/30</h3>${g().members.map(m=>`<p>${esc(m.name)} · ${roles[m.role]}${master()&&m.name!==self()?` <button data-action="promote" data-id="${esc(m.name)}">${m.role==='deputy'?'길원으로':'부마스터로'}</button><button data-action="transfer" data-id="${esc(m.name)}">마스터 위임</button><button data-action="kick" data-id="${esc(m.name)}">제명</button>`:''}</p>`).join('')}<small>마스터: 권한·위임·해산 / 부마스터: 공지·연구·영지 / 길원: 참여·기부·게시판</small></article></div>${officer()?'<label>길드 공지 <input id="guildNotice" maxlength="120" value="'+esc(g().notice)+'"></label><button data-action="notice">공지 저장</button>':''}<p class="guild-muted">다른 기기와 아직 연결되어 있지 않습니다. 가입 요청·초대는 수파베이스 연결 후 실제 계정으로 처리합니다.</p><button data-action="leave">${master()?'길드 해산':'길드 탈퇴'}</button>`;}
+ if(tab==='skills'){body.innerHTML='<p>연구는 길드마스터·부마스터, 연구된 파티 스킬 발동은 모든 길드원이 할 수 있습니다.</p><div class="guild-grid">'+Object.entries(skills).map(([id,s])=>`<article><h3>${s.name}</h3><p>${s.desc}</p>${g().skills[id]?`<b>연구 완료</b>${['chorus','tempo'].includes(id)?`<button data-action="cast" data-id="${id}">${g().buffs[id]>Date.now()?'버프 활성 중':'발동'}</button><small>${Math.max(0,Math.ceil(((g().cooldowns[id]||0)-Date.now())/1000))}초 후 재사용</small>`:''}`:`<button data-action="research" data-id="${id}" ${!officer()?'disabled':''}>연구 · ${s.cost} 길드자금</button>`}</article>`).join('')+'</div><p class="guild-muted">현재 파티 효과는 본인에게 적용됩니다. 온라인에서는 같은 지역의 길드원에게 적용할 예정입니다.</p>';}
+ if(tab==='community'){body.innerHTML=`<h3>길드 게시판</h3><form id="guildPostForm"><input id="guildPost" maxlength="200" placeholder="길드에 남길 이야기" aria-label="길드 게시글"><button>등록</button></form><div class="guild-posts">${g().posts.slice().reverse().map(p=>`<article><strong>${esc(p.author)}</strong><small>${new Date(p.at).toLocaleString('ko-KR')}</small><p>${esc(p.text)}</p>${p.author===self()||officer()?`<button data-action="delete" data-id="${p.id}">삭제</button>`:''}</article>`).join('')||'<p>첫 이야기를 남길 수 있습니다.</p>'}</div><p class="guild-muted">게시글은 현재 이 기기에만 저장됩니다.</p>`;body.querySelector('form').onsubmit=e=>{e.preventDefault();act('post');};}
+ if(tab==='quests'){const q=g().daily;body.innerHTML='<p>매일 한국시간 00시 초기화 · 수령은 각 의뢰당 하루 한 번</p><div class="guild-grid">'+[['hunt','마을의 불협화음 정리',q.kills,15,60],['supply','합주단의 생활 재료',q.donated,20,40],['raid','첫 합동 리허설',q.raids,1,100]].map(([id,name,n,need,reward])=>`<article><h3>${name}</h3><p>${Math.min(n,need)} / ${need}</p><progress value="${n}" max="${need}"></progress><p>길드자금·경험치 +${reward}</p><button data-action="claim" data-id="${id}" ${n<need||q.claimed.includes(id)?'disabled':''}>${q.claimed.includes(id)?'수령 완료':'보상 받기'}</button></article>`).join('')+'</div>';}
+ buttons();paint();}
+ function price(f){const discount=g()?.skills.craft?.9:1;return {branch:Math.max(1,Math.ceil(f.wood*discount)),stone:Math.max(1,Math.ceil(f.stone*discount))};}
+ function recipe(){const f=RYU_FURNITURE_CATALOG.find(f=>f.id===$('#guildFurniture')?.value);if(f){const n=price(f);$('#guildRecipe').textContent=`${f.name} · 나뭇가지 ${api.count('branch')}/${n.branch} · 돌 ${api.count('stone')}/${n.stone}`;}}
+ function consume(cost){if(!Object.entries(cost).every(([id,n])=>api.count(id)>=n)){note('재료가 부족합니다.');return false;}for(const[id,n]of Object.entries(cost))api.take(id,n);return true;}
+ function act(action,id){if(['create','join'].includes(action)){if(access!=='reception'||!shown||!receptionNearby())return note('길드 회관의 관리인 하모니에게 말을 걸어야 합니다.');if(member())return note('이미 가입한 길드가 있습니다.');}if(action==='join'){if(!g())return note('가입할 수 있는 길드가 없습니다.');if(g().members.length>=30)return note('길드 정원이 가득 찼습니다.');g().members.push({name:self(),role:'member',contribution:0});tab='home';persist();render();return;}if(action==='visit-estate'||action==='visit-raid'){close();world?.visit(action==='visit-estate'?'estate':'raid');return;}if(action==='raid-reward'){close();world?.rewardDialog();return;}if(action==='create'){const name=$('#guildName').value.trim();if(!/^[가-힣A-Za-z0-9]{2,12}$/.test(name))return note('길드명은 한글·영문·숫자 2~12자로 입력해야 합니다.');if(g())return note('길드 가입 탭에서 등록된 길드를 먼저 확인해야 합니다.');state.guild={id:crypto.randomUUID(),name,members:[{name:self(),role:'master',contribution:0}],notice:'함께 첫 무대를 준비합니다.',funds:api.test?1000:0,xp:0,skills:{},buffs:{},cooldowns:{},posts:[],estate:{level:1,stock:{},placed:[]},rewards:{}};tab='home';resetDay();persist();render();return;}if(!guard())return;resetDay();
+ if(action==='donate'){if(!consume({branch:5,stone:5}))return;award(20);member().contribution+=10;g().daily.donated+=10;}
+ if(action==='notice'){if(!guard(true))return;g().notice=$('#guildNotice').value.trim().slice(0,120);}
+ if(action==='promote')return roleChange(id,g().members.find(m=>m.name===id)?.role==='deputy'?'member':'deputy');
+ if(action==='transfer'){if(!master()||!confirm('길드마스터를 위임하시겠습니까?'))return;return roleChange(id,'master');}
+ if(action==='kick'){if(!master()||id===self()||!confirm('이 길드원을 제명하시겠습니까?'))return;g().members=g().members.filter(m=>m.name!==id);}
+ if(action==='leave'){if(master()&&g().members.length>1)return note('길드마스터를 위임한 후 탈퇴할 수 있습니다.');if(!confirm(master()?'길드와 영지 데이터를 해산하시겠습니까?':'길드를 탈퇴하시겠습니까?'))return;if(world?.leave()===false)return;state.guild=null;access='menu';tab='community';}
+ if(action==='research'){if(!guard(true)||!skills[id]||g().skills[id])return;if(g().funds<skills[id].cost)return note('길드자금이 부족합니다.');g().funds-=skills[id].cost;g().skills[id]=true;}
+ if(action==='cast'){if(!['chorus','tempo'].includes(id)||!g().skills[id])return;if((g().cooldowns[id]||0)>Date.now())return note('아직 재사용할 수 없습니다.');if(g().funds<20)return note('길드자금 20이 필요합니다.');g().funds-=20;g().buffs[id]=Date.now()+600000;g().cooldowns[id]=Date.now()+900000;note(skills[id].name+' 효과가 적용되었습니다.');}
+ if(action==='expand'){if(!guard(true)||g().estate.level>=3)return;if(g().funds<g().estate.level*150)return note('길드자금이 부족합니다.');g().funds-=g().estate.level*150;g().estate.level++;}
+ if(action==='post'){const value=$('#guildPost').value.trim();if(!value)return;g().posts.push({id:crypto.randomUUID(),author:self(),at:Date.now(),text:api.filter(value).slice(0,200)});g().posts=g().posts.slice(-50);}
+ if(action==='delete'){const post=g().posts.find(p=>p.id===id);if(!post||post.author!==self()&&!officer())return;g().posts=g().posts.filter(p=>p.id!==id);}
+ if(action==='claim'){const q=g().daily,defs={hunt:[q.kills,15,60],supply:[q.donated,20,40],raid:[q.raids,1,100]},r=defs[id];if(!r||r[0]<r[1]||q.claimed.includes(id))return;q.claimed.push(id);award(r[2]);}
+ persist();render();}
+ function tick(dt){clock+=dt;const signature=JSON.stringify([g()?.buffs.chorus>Date.now(),g()?.buffs.tempo>Date.now()]);if(signature!==buffSignature){buffSignature=signature;api.refresh?.();}hud();}
+ function paint(){}
+ function renderWorldTab(){const inside=world?.active();
+ if(tab==='estate')body.innerHTML='<div class="guild-destination"><img src="assets/guild/hall.webp" alt=""><div><span class="guild-kicker">OUR REHEARSAL HOME</span><h3>함께 머무는 길드 영지</h3><p>회관 로비의 왼쪽 문으로 들어가야 합니다. 실제 캐릭터로 돌아다니며 가구를 배치하고, 기존 채팅창에서 이야기를 나눌 수 있습니다.</p><button data-action="visit-estate">'+(inside?'길드 영지 입장':'회관까지 걸어가기')+'</button></div></div><div class="guild-grid"><article><h3>영지 확장 · '+g().estate.level+'단계</h3><p>마스터·부마스터가 가구를 제작하고 배치를 저장합니다. 길원은 자유롭게 방문합니다.</p><button data-action="expand" '+(!officer()||g().estate.level>=3?'disabled':'')+'>확장 · '+g().estate.level*150+' 길드자금</button></article><article><h3>가구 보관함</h3><p>기존에 만든 길드 가구는 그대로 보관됩니다. 내 집과 같은 3개 스타일과 배치 방식을 사용합니다.</p></article></div>';
+ if(tab==='raid')body.innerHTML='<div class="guild-destination raid-destination"><span class="guild-raid-emblem">♬</span><div><span class="guild-kicker">THE SILENT CONCERT</span><h3>잊힌 합주당</h3><p>전주실 → 공명 회랑 → 침묵의 무대<br>봉인된 세 구역을 돌파하고 지휘자를 쓰러뜨려야 합니다.</p><button data-action="visit-raid">'+(inside?'레이드 입구로':'회관까지 걸어가기')+'</button></div></div><div class="guild-grid"><article><h3>기존 전투 그대로</h3><p>이동·기본공격·직업 스킬·소비 단축슬롯을 사용합니다. 붉은 바닥이 폭발하기 전에 피해야 합니다. 보스 체력 50%부터 공격이 빨라집니다.</p></article><article><h3>보상 상자</h3><p>첫 일일 완료: 300골드 · EXP 180 · 길드자금 100 · 길드 휘장 3<br>반복 완료: 50골드 · EXP 30 · 길드자금 20 · 휘장 1</p><small>한국시간 00시 초기화 · 휘장으로 영지 장식을 교환</small></article></div>'+(g().raidPending?'<button data-action="raid-reward">보관된 레이드 보상 받기</button>':'');
+ if(tab==='war')body.innerHTML='<div class="guild-empty-state"><h3>길드 대항전</h3><p>실제 상대 길드와 겨루는 전장으로 준비합니다. 다른 길드와의 매칭·전쟁은 온라인 연결 후 열립니다.</p></div>';
+ }
+ function hud(){const el=document.querySelector('#hudGuild');if(el)el.textContent=member()?g().name:'';}
+ function stats(base){if(!member())return base;const r={...base};if(g().buffs.chorus>Date.now()){r.maxHp=Math.round(r.maxHp*1.05);r.maxMp=Math.round(r.maxMp*1.05);}if(g().buffs.tempo>Date.now())for(const k of ['physicalAttackMin','physicalAttackMax','magicAttackMin','magicAttackMax'])r[k]=Math.round(r[k]*1.03);return r;}
+ function nearest(){if(!api.outdoor())return null;return Math.hypot(api.player().x-hall.x,api.player().y-(hall.y+50))<85?{kind:'guild',label:'길드 회관',point:{x:hall.x,y:hall.y+50}}:null;}
+ function actors(visible=()=>true){
+  if(!api.outdoor())return [];
+  const b=RYU_BUILDINGS.geometry(hall,{width:1536,height:1024}),bottom=Math.max(b.bottom,hall.y+65);
+  if(!visible(hall.x,bottom,Math.max(140,b.width+36),bottom-(b.bottom-b.height-35)))return [];
+  const hallImage=asset(hallFile);
+  return [{y:hall.y,draw:()=>{
+   if(hallImage.naturalWidth)image(api.ctx,hallImage,hall.x,b.bottom,b.width,b.height);
+   RYU_TRANSIT.portal(api.ctx,hall.x,hall.y+35,66);
+   api.text('길드 회관',hall.x,hall.y-b.height-10,11,'#ffe8bc');
+  }}];
+ }
+ return {setWorld:v=>world=v,data:g,officer,member:()=>!!member(),persist,resetDay,award,open,openReception,close,tick,stats,nearest,actors,roleChange,role:()=>member()?.role,life:()=>member()&&g()?.skills.life?1.1:1,busy:()=>shown,collision:(x,y)=>api.outdoor()&&RYU_BUILDINGS.blocked(hall,x,y),event:type=>{if(type==='kill'&&member()){resetDay();g().daily.kills++;}},serialize:()=>({...structuredClone(state),worldScene:world?.scene()||null}),debug:()=>({state:structuredClone(state),shown,tab,access,arena:arena?{...arena}:null,draft:!!draft}),key:k=>{if(!shown)return false;if(k==='escape'){close();return true;}if(arena&&['1','2','3',' '].includes(k)){act(k===' '?'hit':'lane',String(Number(k)-1));return true;}return false;},hall};
+};

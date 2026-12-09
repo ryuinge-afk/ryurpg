@@ -1,0 +1,27 @@
+/* Native desktop cursors. Hotspots stay at the arrow tip / index fingertip. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.moonlight-preview,.moonlight-game) {
+    cursor: url("assets/ui-moonlight/cursor-default.png") 4 3, default;
+  }
+
+  :is(.moonlight-preview,.moonlight-game) :is(button, a[href], [role="button"], summary, select, label[for], input[type="checkbox"], input[type="radio"], input[type="range"], .cursor-interactive):not(:disabled):not([aria-disabled="true"]),
+  :is(.moonlight-preview,.moonlight-game) :is(button, a[href], [role="button"], summary, select, label[for], .cursor-interactive):not(:disabled):not([aria-disabled="true"]) * {
+    cursor: url("assets/ui-moonlight/cursor-pointer.png") 13 3, pointer;
+  }
+
+  :is(.moonlight-preview,.moonlight-game) :is(button, a[href], [role="button"], summary, select, label[for], input[type="checkbox"], input[type="radio"], input[type="range"], .cursor-interactive):not(:disabled):not([aria-disabled="true"]):active,
+  :is(.moonlight-preview,.moonlight-game) :is(button, a[href], [role="button"], summary, select, label[for], .cursor-interactive):not(:disabled):not([aria-disabled="true"]):active * {
+    cursor: url("assets/ui-moonlight/cursor-pressed.png") 13 3, pointer;
+  }
+
+  :is(.moonlight-preview,.moonlight-game) :is(button, input, select):disabled,
+  :is(.moonlight-preview,.moonlight-game) [aria-disabled="true"],
+  :is(.moonlight-preview,.moonlight-game) :is(button, input, select):disabled *,
+  :is(.moonlight-preview,.moonlight-game) [aria-disabled="true"] * {
+    cursor: not-allowed;
+  }
+
+  :is(.moonlight-preview,.moonlight-game) :is(input:not([type]), input[type="text"], input[type="search"], input[type="number"], textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+}

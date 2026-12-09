@@ -1,0 +1,160 @@
+#adventurePanel .player-item-grid{border:1px solid #ccc4a9;background:linear-gradient(#fffef7,#faf9ee);gap:0;padding:4px;grid-template-rows:repeat(4,44px);box-shadow:inset 0 1px #fff}
+#adventurePanel .player-item-grid>.inventory-item{isolation:isolate;position:relative;margin:0;background:none!important;border:0!important;border-radius:0;box-shadow:none!important;display:grid;place-items:center;align-content:center;gap:0;padding:0;min-height:0;overflow:visible}
+#adventurePanel .player-item-grid>.inventory-item::after{content:"";pointer-events:none;position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(72%,44px);height:19%;max-height:10px;border-radius:50%;background:radial-gradient(ellipse at 50% 56%,#afa588 0%,#cbc2a6 28%,#e4ddc3 52%,#f6f1db 68%,transparent 76%);z-index:-1}
+#adventurePanel .player-item-grid>.inventory-slot-empty::after{opacity:.68}
+#adventurePanel .player-item-grid>.inventory-item:not(.inventory-slot-empty):is(:hover,:focus-visible){outline:1px solid #979bc4;outline-offset:-2px;background:#cfd0ed45!important}
+#adventurePanel .player-item-grid>.inventory-item i{margin:0 0 3px;background-color:transparent;border:0;box-shadow:none;width:min(33px,82%);height:33px;position:relative}
+#adventurePanel .player-item-grid>.inventory-item i b{background:none;min-width:0;right:-3px;bottom:0;padding:0;color:#fff;font:bold 10px/11px Arial,sans-serif;text-shadow:-1px -1px #31283a,1px -1px #31283a,-1px 1px #31283a,1px 1px #31283a}
+#adventurePanel .player-item-grid>.inventory-item strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Four accessories form one centered group; torso and feet keep the same centerline. */
+#itemPanel .equipment-layout{--equipment-row:48px;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(6,var(--equipment-row))!important;gap:5px!important}
+@media(max-width:650px){#itemPanel .equipment-layout{--equipment-row:46px}}
+#itemPanel [data-slot=helmet]{grid-column:3/5!important;grid-row:1!important;width:calc((100% - 5px)/2)!important;justify-self:center}
+#itemPanel [data-slot=earring1]{grid-column:2!important;grid-row:2!important}
+#itemPanel [data-slot=necklace]{grid-column:3!important;grid-row:2!important}
+#itemPanel [data-slot=wings]{grid-column:4!important;grid-row:2!important}
+#itemPanel [data-slot=earring2]{grid-column:5!important;grid-row:2!important}
+#itemPanel .paper-doll{grid-column:2/6!important;grid-row:3/6!important;display:grid;grid-template:minmax(0,1fr) auto / minmax(0,1fr);place-items:center;row-gap:2px}
+#itemPanel .paper-doll-sprite{height:100%;max-height:130px;align-self:end}
+#itemPanel .paper-doll>strong,#itemPanel .paper-doll>span{margin:0;line-height:1.25}
+#itemPanel [data-slot=top],#itemPanel [data-slot=gloves],#itemPanel [data-slot=bottom]{grid-column:1!important}
+#itemPanel [data-slot=ring1],#itemPanel [data-slot=weapon],#itemPanel [data-slot=ring2]{grid-column:6!important}
+#itemPanel [data-slot=shoes]{grid-column:3/5!important;grid-row:6!important;width:calc((100% - 5px)/2)!important;justify-self:center}
+#itemPanel .equip-slot{position:relative;display:grid;grid-template:minmax(0,1fr) 11px / minmax(0,1fr);place-items:center;gap:0;padding:2px 0!important}
+#itemPanel .equip-slot>i{grid-area:1/1;place-self:center;display:grid;place-items:center;position:relative;margin:0;line-height:1;transform:none}
+#itemPanel .equip-slot>i>img{display:block;position:static;width:100%;height:100%;margin:0;object-fit:contain;object-position:center;transform:none}
+#itemPanel .equipment-emoji{display:grid;place-items:center;width:100%;height:100%;font:16px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#itemPanel .equip-slot>div{grid-area:2/1;position:static;place-self:center;width:100%;margin:0;line-height:10px;text-align:center;pointer-events:none}
+#itemPanel .equip-slot small{letter-spacing:0!important;font-size:8px!important;line-height:10px;margin:0}
+#itemPanel .equip-slot:focus-visible{outline:2px solid #75648d;outline-offset:-2px}
+body:has(#itemPanel:not(.hidden))>#toast{width:max-content;box-sizing:border-box;max-width:min(360px,calc(100% - 28px));white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+#purchaseReview[data-inspect] .purchase-heading>div:last-child{min-width:0}
+#purchaseReview[data-inspect] :is(h2,.purchase-description){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+#purchaseReview[data-inspect] .purchase-actions{grid-template-columns:1fr}
+#purchaseReview[data-inspect] .purchase-cancel{background:#365b50;border-color:#365b50;color:#fff5d8}
+#jobPanel .attribute-row>button{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+#jobPanel #statusTab.menu-attention::after{content:'';display:inline-block!important;position:static;width:5px;height:5px;margin-inline-start:5px;border-radius:50%;background:#d09433}
+#jobPanel #titlePane{min-width:0}
+#jobPanel #titlePane>p{margin:6px 0 10px;font-size:12px;line-height:1.45;word-break:keep-all}
+#jobPanel .title-kind-tabs{display:flex;gap:4px;margin:0 0 7px}
+#jobPanel .title-kind-tabs>button{flex:1;min-width:0;padding:6px 8px;border:1px solid #bca77f;border-radius:4px;background:#e8dcc0;color:#5b4f37;font-size:12px;line-height:1.3}
+#jobPanel .title-kind-tabs>button[aria-selected=true]{background:#385c50;border-color:#385c50;color:#fff2ce}
+#jobPanel #titleKindPanel{min-width:0}
+#jobPanel .title-list{--title-row-height:clamp(38px,calc((100dvh - 220px)/5),66px);box-sizing:border-box;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(var(--title-row-height),max-content);gap:4px;height:calc(var(--title-row-height)*5 + 19px);max-height:none;padding:1px 2px 2px 1px;overflow-y:auto;overscroll-behavior:contain}
+#jobPanel .title-list button{display:grid;align-content:center;gap:2px;width:100%;height:auto;min-height:0;padding:5px 9px;text-align:left;white-space:normal;font-size:12px;line-height:1.4}
+#jobPanel .title-list button :is(strong,small){display:block;min-width:0;margin:0;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere}
+#jobPanel .title-list button small{font-size:11px;line-height:1.45}
+#jobPanel .title-list .title-locked{opacity:1;background:#e8e1d1;color:#786e5b}
+#jobPanel .title-list .title-condition{color:#6a5940}
+#jobPanel .title-actions{margin-top:7px}
+#adventurePanel .shop-stock-list{display:flex;flex-direction:column;gap:4px;margin:30px 0 0;padding:0;overflow:visible}
+#adventurePanel .shop-product-row{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:6px;min-height:43px;padding:5px 6px;box-sizing:border-box;background:#f8efda;border:1px solid #c6b28b;border-radius:4px;cursor:pointer;touch-action:none;user-select:none;overflow:hidden}
+#adventurePanel .shop-product-row>.item-art{display:block;width:28px;height:28px;object-fit:contain;pointer-events:none}
+#adventurePanel .product-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
+#adventurePanel .product-copy>small{font-size:11px;line-height:1.35;color:#54462f;overflow-wrap:anywhere}
+#adventurePanel .product-copy>.product-price{font-size:9px;color:#88714c}
+#adventurePanel .player-item-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));box-sizing:border-box;min-width:0;width:100%;grid-template-rows:repeat(4,44px)!important}
+#adventurePanel .player-item-grid .inventory-item>.item-art{display:block!important;box-sizing:border-box;max-width:none;max-height:none}
+#adventurePanel .player-item-grid .inventory-item .item-art img{width:100%;height:100%;object-fit:contain}
+#adventurePanel .player-item-grid>.inventory-item::after{display:block!important}
+#adventurePanel .player-item-grid>.trade-holding::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:conic-gradient(#10251bb0 var(--trade-angle),transparent 0);animation:trade-sweep 1.2s linear forwards}
+#adventurePanel .merchant-inventory-tabs{background:#d7c9a9;border-radius:4px 4px 0 0;overflow:hidden;gap:0!important}
+#adventurePanel .merchant-inventory-tabs button{border-radius:0;line-height:1.2}
+@media(max-width:650px){#adventurePanel .player-item-grid{grid-template-rows:repeat(4,38px)!important}#adventurePanel .player-item-grid>.inventory-item i{width:min(29px,82%);height:29px}#adventurePanel .shop-product-row{grid-template-columns:23px minmax(0,1fr);gap:4px;min-height:39px;padding:4px}#adventurePanel .shop-product-row>.item-art{width:23px;height:23px}#adventurePanel .product-copy>small{font-size:10px}#adventurePanel .product-copy>.product-price{font-size:8px}}
+body.moonlight-game{--map-header:34px}
+#regionalMap .location{height:33px!important;grid-template-columns:24px minmax(0,1fr)!important;grid-template-rows:12px 10px!important;row-gap:0!important;column-gap:4px!important;padding:5px 6px!important;align-content:center}
+#regionalMap .location .region-emblem{width:24px!important;height:24px!important}
+#regionalMap .location #region{font-size:10px!important;line-height:12px!important;margin:0!important;padding:0!important;align-self:end}
+#regionalMap .location .region-time{font-size:8px!important;line-height:10px!important;gap:3px!important;margin:0!important;padding:0!important;align-self:start}
+#regionalMap .region-time i{width:5px;height:5px;flex:none}
+.active-skill-buff.is-pressed span{display:block!important}
+@media(max-width:600px){#regionalMap .location{grid-template-columns:22px minmax(0,1fr)!important;padding-inline:4px!important;column-gap:3px!important}#regionalMap .location .region-emblem{width:22px!important;height:22px!important}#regionalMap .location #region{font-size:9px!important;line-height:11px!important}#regionalMap .location .region-time{font-size:7.5px!important;line-height:9px!important}}
+/* Visibility changes only: preserve the existing tracking-button dimensions. */
+#questPanel .quest-track-entry,#questPanel .story-right .quest-track-entry,#questPanel [data-quest-track=true]{background:#236858!important;color:#fff8d9!important;border-color:#e0b95b!important;box-shadow:inset 0 0 0 1px #ffffff20,0 1px 2px #17372a40!important}
+#questPanel .quest-track-entry:hover,#questPanel .quest-track-entry:focus-visible,#questPanel [data-quest-track=true]:hover,#questPanel [data-quest-track=true]:focus-visible{background:#174b40!important;color:#fff!important;border-color:#fff0ab!important}
+#questTracker article{position:relative;padding-right:26px!important}
+#questTracker article>.quest-untrack{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:21px;height:21px;box-sizing:border-box;margin:0;padding:0;border:1px solid #d0bc8355;border-radius:3px;background:#17382e;color:#f8e8c6;font:16px/1 sans-serif;cursor:pointer}
+#questTracker[data-compact=true] article>.quest-untrack{display:grid!important;top:50%;transform:translateY(-50%);width:18px;height:18px;font-size:14px}
+/* Compact secondary HUD: four tools fit the map height; buffs and tracking share one edge. */
+#hud .tools{gap:4px!important}
+#hud .tools>button,#hud .tools #attendanceButton{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;font-size:16px!important}
+#hud .tools #guideButton{font-size:15px!important}
+#hud .tools .calendar-page{width:15px!important;height:15px!important}
+#statusDock{width:min(166px,42vw)!important;gap:4px!important}
+#statusEffects{gap:4px!important;min-height:26px!important}
+#statusEffects :is(.active-skill-buff,.meal-buff-item,.practice-buff-item){width:26px!important;height:26px!important;box-sizing:border-box;font-size:16px!important;box-shadow:0 1px 4px #0004!important}
+#statusEffects .active-skill-buff b{font-size:16px!important}
+#statusEffects .fortune-buff img{width:18px!important;height:18px!important}
+#statusEffects :is(.meal-buff-detail,.practice-buff-detail){right:31px!important;font-size:9px!important;padding:5px 7px!important;max-width:min(235px,70vw);min-width:0;white-space:pre-line}
+#statusEffects .active-skill-buff span{top:30px;font-size:9px;line-height:1.5;padding:5px 7px;max-width:min(235px,70vw)}
+#questTracker{gap:3px!important;max-height:32dvh!important}
+#questTracker>header{padding:2px 4px!important;gap:3px!important;min-height:22px!important;box-sizing:border-box}
+#questTracker>header>strong{font-size:10px!important;line-height:1.2!important}
+#questTracker>header>button{width:20px!important;height:20px!important;flex:0 0 20px!important;padding:0!important;font-size:16px!important;line-height:1!important;display:grid;place-items:center}
+#questTracker article{padding:5px 23px 5px 6px!important;gap:1px!important;margin:0!important}
+#questTracker article>small{font-size:8px!important;line-height:1.2!important;margin:0!important}
+#questTracker article>strong{font-size:10px!important;line-height:1.3!important;margin:0!important}
+#questTracker article>span{font-size:9px!important;line-height:1.3!important;margin:0!important}
+#questTracker article>progress{height:3px!important;margin:2px 0 0!important}
+#questTracker article>.quest-untrack{width:17px;height:17px;font-size:14px}
+#questTracker[data-compact=true] article{padding-top:3px!important;padding-bottom:3px!important}
+@media(max-width:600px){#statusDock{width:min(150px,40vw)!important}}
+#itemPanel .combined-inventory>.inventory-wallet{position:static!important;width:max-content;max-width:100%;margin:0 auto 6px 0!important;padding:4px 8px!important;box-sizing:border-box}
+
+/* The character book keeps the same paper size while either tab is open. */
+#jobPanel>.job-card{
+  box-sizing:border-box;display:flex;flex-direction:column;
+  height:min(580px,calc(100dvh / var(--game-ui-zoom,1) - 20px));
+  overflow:hidden!important;
+}
+#jobPanel .ml-window-head,#jobPanel .status-tabs{flex:none}
+#jobPanel :is(#statusPane,#titlePane):not(.hidden){
+  min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+#jobPanel #titlePane:not(.hidden){display:flex;flex:1;flex-direction:column}
+#jobPanel #titleKindPanel{display:flex;flex:1;flex-direction:column;min-height:0}
+#jobPanel .title-list{
+  --title-row-height:55px;
+  flex:0 1 auto;min-height:0;grid-auto-rows:var(--title-row-height);
+  max-height:calc(5 * var(--title-row-height) + 19px);
+}
+#jobPanel .title-actions{flex:none}
+#purchaseReview .item-mechanics{display:block;margin-top:.4em;color:#375649}
+.modal>.tab-frame-locked{
+  box-sizing:border-box;width:var(--tab-frame-width)!important;height:var(--tab-frame-height)!important;
+}
+@media (orientation:portrait) and (max-width:700px){
+  #jobPanel>.job-card{height:min(690px,calc(100dvh - 18px))}
+  #jobPanel .status-tabs{margin-block:0 6px}
+  #jobPanel .attribute-row{padding-block:4px;min-height:0}
+  #jobPanel .stat-points{padding-block:6px;margin-block:2px 6px}
+  #jobPanel .derived-panel{padding-block:6px}
+  #jobPanel .title-list{--title-row-height:56px}
+}
+
+#jobPanel .title-list button{padding:3px 7px;gap:1px;align-content:center}
+#jobPanel .title-list button small{line-height:1.3}
+
+/* Only the merchandise scrolls; the merchant, balance and inventory remain in place. */
+#game #adventurePanel:has(.unified-shop) .dialog-card,
+body.moonlight-game #adventurePanel:has(.unified-shop) .dialog-card{
+ display:flex;flex-direction:column;min-height:0;box-sizing:border-box;
+ max-height:calc(100dvh / var(--game-ui-zoom,1) - 24px)!important;
+ overflow:hidden!important;
+}
+#adventurePanel:has(.unified-shop) .dialog-card>:not(#adventureBody){flex:none}
+#adventurePanel #adventureBody.unified-shop{
+ flex:0 1 auto;min-height:0;grid-template-rows:auto minmax(0,1fr);
+ overflow:hidden!important;
+}
+#adventurePanel #adventureBody.unified-shop>.merchant-stock,
+#adventurePanel #adventureBody.unified-shop>.merchant-bag{
+ display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important;
+}
+#adventurePanel .unified-shop :is(h3,.merchant-inventory-tabs){flex-shrink:0}
+#adventurePanel .unified-shop .shop-stock-list{
+ min-height:0;max-height:100%;margin:0;overflow-x:hidden;overflow-y:auto;
+ overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;
+}
+#adventurePanel .unified-shop .shop-product-row{flex:none;touch-action:pan-y}
+#adventurePanel .unified-shop .player-item-grid{align-self:stretch;min-height:0;overflow:auto;overscroll-behavior:contain}

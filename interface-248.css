@@ -1,0 +1,87 @@
+/* Consistent folder tabs, compact skill rows, and a body-oriented equipment layout. */
+#hud .hero-info :is(.health,.mana,.experience){margin-top:5px}
+#hud .hero-info .experience{width:calc(var(--read-width) * var(--xp-length,.8))}
+#questTracker{left:auto!important;right:var(--map-edge)!important;top:calc(var(--map-top) + var(--map-height) + 50px)!important;width:min(210px,48vw);max-width:48vw;max-height:45dvh;overflow:auto;scrollbar-width:thin}
+body:has(#firstSteps:not([hidden])) #questTracker{display:grid}
+#firstSteps{display:none!important}
+#questTracker article{background:#16362cd6;border-radius:4px;padding:7px}
+#questTracker>header{position:sticky;top:0;z-index:1}
+#questTracker small{color:#c4d8b1}
+#questTracker strong{font-size:11px}
+#questTracker span{font-size:10px;line-height:1.5}
+#questPanel{--book-tint:#f3e2b6}
+#questPanel[data-kind=chapter]{--book-tint:#dbe9e2}
+#questPanel[data-kind=main]{--book-tint:#f4e5c6}
+#questPanel[data-kind=side]{--book-tint:#e5dff0}
+#questPanel .travel-journal{position:relative;border:0!important;background:transparent!important;box-shadow:none!important;width:min(940px,calc(100vw - 20px));height:min(810px,92dvh);padding:32px 0 0;overflow:visible!important}
+#questPanel .quest-spread,#questPanel .quest-spread:has(#chapterPage:not([hidden])){display:block!important;height:100%;position:relative}
+#questPanel .contents,#questPanel .quest-spread:has(#chapterPage:not([hidden]))>.contents{position:absolute;left:25px;right:36px;top:-32px;padding:0!important;z-index:4;background:none!important;border:0!important;overflow:visible}
+#questPanel .contents h2{display:none}
+#questPanel .ledger,#questPanel .ledger:has(#chapterPage:not([hidden])){position:relative;height:100%;box-sizing:border-box;padding:52px 8% 10%!important;overflow:hidden;background:url('assets/story/chapter-book-transparent.webp') left center/200% 100% no-repeat!important;isolation:isolate}
+#questPanel .ledger::before{content:'';position:absolute;inset:8% 6% 9%;background:var(--book-tint);opacity:.28;z-index:-1;border-radius:15px;pointer-events:none}
+#questPanel .ledger:has(#chapterPage:not([hidden])){padding:0!important}
+#questPanel .ledger>.quest-tracking-option{position:absolute;top:18px;right:24px;z-index:6;padding:0}
+#questPanel .quest-tracking-option{display:none}
+#buffShortcut{position:relative;z-index:5;border-radius:50%;border:1px solid #b6a36e;background:linear-gradient(145deg,#365a4d,#152f29);color:#f3e6b9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;user-select:none;padding:3px;box-sizing:border-box;overflow:hidden;cursor:pointer}
+#buffShortcut[hidden],body.duck-riding #buffShortcut,body.title-visible #buffShortcut,body:has(.modal:not(.hidden)) #buffShortcut{display:none}
+#hud .actions .skill-stack #buffShortcut b{font-size:20px;line-height:1}#buffShortcut small{font-size:8px;max-width:100%;white-space:nowrap;overflow:hidden}
+#buffShortcut.holding::after{content:'';position:absolute;inset:0;background:#061c18aa;transform-origin:left;animation:buff-slot-hold 1.2s linear}
+@keyframes buff-slot-hold{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.buff-picker-note{padding:9px;font-size:12px;color:#355849;background:#e5eddb;margin:0}
+#skillsPanel[data-selecting=true] .skill-upgrade-card>button:not(.buff-select){display:none}
+#skillsPanel .skill-upgrade-card>.buff-select{grid-column:3;grid-row:1/4;background:#365f50}
+#questPanel #questLogTabs{display:flex;gap:4px;flex:none;margin:0 0 9px;padding:0;border-bottom:1px solid #b8a581}
+#questPanel #questLogTabs[hidden]{display:none}
+#questPanel #questLogTabs button{background:#e6d8bd;color:#4c432e;border:1px solid #b5a17d;border-bottom:0;border-radius:5px 5px 0 0;padding:6px 10px}
+#questPanel #questLogTabs .active{background:#36594f;color:#fff2cb}
+#questPanel #questLog{overflow:auto;min-height:0;flex:1;padding-right:4px}
+#questPanel #questLog .entry{background:transparent;border-bottom:1px solid #a88d5c40;box-shadow:none}
+#questPanel #questLog .entry-title strong{font-size:14px}
+.quest-track-entry,#questPanel .story-right .quest-track-entry{padding:5px 9px;margin:6px 0 0;background:#3c6054;color:#fff0cf;border:1px solid #8b956f;border-radius:4px;font-size:12px;cursor:pointer}
+#questPanel .ledger>#chapterPage{height:100%!important;flex:none!important}
+#questPanel #storyBook .story-volume{background:none!important;filter:none}
+#questPanel #storyBook .story-paper{inset:70px 8% 10%;display:flex!important;flex-direction:column;gap:8px}
+#questPanel #storyBook .story-left{overflow:visible;flex:none;padding:0;border:0}
+#questPanel #storyBook .story-left>small,#questPanel #storyBook .story-left>h2,#questPanel #storyBook .story-summary{display:none}
+#questPanel #storyBook .story-tabs{position:absolute;top:-55px;left:0;right:65px;display:flex!important;flex-direction:row!important;gap:3px;margin:0;padding:0;overflow:visible}
+#questPanel #storyBook .story-tabs button{display:block;flex:0 1 48px;min-width:34px;width:auto;padding:8px 6px 13px!important;min-height:42px;background:#b8c8ad;color:#32453a;border:1px solid #798c70;border-top:0;border-radius:0 0 3px 3px;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)!important;position:relative}
+#questPanel #storyBook .story-tabs button small{font-size:11px;color:inherit;white-space:nowrap}
+#questPanel #storyBook .story-tabs button span{display:none}
+#questPanel #storyBook .story-tabs button[aria-current=page]{background:#385b4c;color:#fff0c3;min-height:49px}
+#questPanel #storyBook .story-tabs button[data-locked=true]{opacity:1;background:repeating-linear-gradient(135deg,#d4cec3,#d4cec3 4px,#c9c2b6 4px,#c9c2b6 7px);color:#847a6a;border-color:#9d9486;cursor:not-allowed}
+#questPanel #storyBook .story-prologue{align-self:flex-start;font-size:11px;padding:3px 8px;min-height:27px}
+#questPanel #storyBook .story-right{overflow:auto;min-height:0;flex:1;width:100%;box-sizing:border-box}
+#questPanel #storyBook .story-paper footer{flex:none;width:100%}
+#questPanel .story-main-quest{padding:9px 0}
+#questPanel .story-main-quest p{margin:4px 0}
+#questPanel #questX{z-index:8;top:-4px;right:8px}
+#skillsPanel .skill-points{justify-content:flex-end;font-size:13px;padding:4px 0 8px}
+#skillsPanel .skill-points small{display:none}
+#skillsPanel .skill-upgrade-card{display:grid;grid-template-columns:36px minmax(0,1fr) 66px;gap:3px 9px;align-items:center;padding:10px;margin:0;border-radius:0;border:0;border-bottom:1px solid #bca47a;background:#fff8e8}
+#skillsPanel .skill-upgrade-card:nth-child(even){background:#f1e7d3}
+#skillsPanel .skill-row-icon{grid-column:1;grid-row:1/4;display:grid;place-items:center;align-self:start;width:32px;height:32px;background:#3b6159;color:#f4e3b5;border:2px double #b39e6c;border-radius:4px;font-size:24px}
+#skillsPanel .skill-upgrade-card strong{grid-column:2;grid-row:1;font-size:13px}
+#skillsPanel .skill-upgrade-card p{grid-column:2;grid-row:2;font-size:11px;line-height:1.5;margin:2px 0}
+#skillsPanel .skill-upgrade-card small{grid-column:2;grid-row:3;font-size:10px;line-height:1.4}
+#skillsPanel .skill-upgrade-card>button{grid-column:3;grid-row:1/3;position:static;margin:0;padding:9px 3px;align-self:center;font-size:12px;min-width:0}
+#skillsPanel .skill-upgrade-card>.skill-use{grid-row:3;padding:5px}
+#skillsPanel #skillPane{border:1px solid #bca47a;border-radius:5px;overflow:hidden}
+#skillsPanel #skillPane>.skill-points{padding:8px 10px;background:#ddcfad;margin:0}
+:is(#inventoryTabs,#skillStages,#jobPanel .status-tabs){display:flex!important;gap:3px!important;border:0!important;border-bottom:1px solid #9c8966!important;padding:0!important;margin-bottom:10px}
+:is(#inventoryTabs,#skillStages,#jobPanel .status-tabs)>button{flex:1;min-height:31px;padding:6px 8px!important;border:1px solid #a48a64!important;border-bottom:0!important;border-radius:5px 5px 0 0!important;clip-path:none;background:#d7c9a9;color:#4d432f;font-size:12px!important}
+:is(#inventoryTabs,#skillStages,#jobPanel .status-tabs)>button.active{background:#385c50!important;color:#fff2ce!important;box-shadow:inset 0 3px #bca774}
+#itemPanel .equipment-layout{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:38px 46px repeat(3,54px) 42px;gap:5px;width:100%;align-items:stretch;min-width:0}
+#itemPanel .equipment-column{display:contents!important}
+#itemPanel .paper-doll{grid-column:2/5;grid-row:3/6;min-height:0!important;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#itemPanel .paper-doll-sprite{width:100%;max-width:145px;height:130px;min-height:0;flex:none;background-position:center!important}
+#itemPanel .paper-doll-sprite canvas{width:auto!important;height:100%!important;max-width:100%;object-fit:contain;display:block;margin:auto}
+#itemPanel .paper-doll strong{font-size:11px}#itemPanel .paper-doll>span{font-size:9px}
+#itemPanel .equip-slot{box-sizing:border-box;width:100%;min-width:0;min-height:0!important;margin:0;padding:3px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;border:1px solid #a9997160;border-radius:4px;background:#e6ddc1}
+#itemPanel .equip-slot>i{width:23px!important;height:23px!important;flex:0 0 23px!important;font-size:17px}
+#itemPanel .equip-slot>div{min-width:0;width:100%}#itemPanel .equip-slot small{font-size:9px;white-space:nowrap;display:block}#itemPanel .equip-slot strong{display:none}
+#itemPanel [data-slot=helmet]{grid-column:3;grid-row:1}#itemPanel [data-slot=earring1]{grid-column:2;grid-row:2}#itemPanel [data-slot=necklace]{grid-column:3;grid-row:2}#itemPanel [data-slot=earring2]{grid-column:4;grid-row:2}
+#itemPanel [data-slot=top]{grid-column:1;grid-row:3}#itemPanel [data-slot=gloves]{grid-column:1;grid-row:4}#itemPanel [data-slot=bottom]{grid-column:1;grid-row:5}
+#itemPanel [data-slot=ring1]{grid-column:5;grid-row:3}#itemPanel [data-slot=weapon]{grid-column:5;grid-row:4}#itemPanel [data-slot=ring2]{grid-column:5;grid-row:5}
+#itemPanel [data-slot=shoes]{grid-column:3;grid-row:6}#itemPanel [data-slot=wings]{grid-column:5;grid-row:6}
+@media(min-width:651px){#questPanel .ledger{background-size:100% 100%!important}#questPanel .ledger::before{inset:9% 7% 12%;opacity:.35}#questPanel #storyBook .story-paper{inset:70px 10% 12%}}
+@media(max-width:650px){#questPanel .travel-journal{height:89dvh!important;width:calc(100vw - 12px)!important;padding-top:32px!important}#questPanel .contents{left:17px!important}#questPanel .ledger{padding:52px 10% 12%!important}#questPanel .ledger:has(#chapterPage:not([hidden])){padding:0!important}#questPanel #storyBook .story-paper{inset:76px 10% 12%}#questPanel #storyBook .story-tabs button{flex-basis:41px;padding-left:3px!important;padding-right:3px!important}#questPanel .ledger>.quest-tracking-option{top:15px;right:22px}#questPanel #questTrackingToggle{font-size:10px;padding:5px}#questPanel #storyBook .story-tabs{right:50px}#questTracker{width:min(195px,48vw)}#itemPanel .equipment-layout{grid-template-rows:38px 42px repeat(3,51px) 40px}}

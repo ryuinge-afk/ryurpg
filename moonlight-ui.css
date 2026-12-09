@@ -1,0 +1,153 @@
+/* The approved Moonlight design, applied to existing controls and window layouts. */
+body.moonlight-game{--ml-ink:#403a30;--ml-muted:#81725a;--ml-paper:#f0e6cd;--ml-gold:#d9b775;--ml-teal:#294c4b;--ml-line:#b69a6466}
+body.moonlight-game .modal{background:#0b1c2180;backdrop-filter:blur(4px)}
+body.moonlight-game .modal>:is(.dialog-card,.town-panel){--ml-px:24px;--ml-py:22px;position:relative;padding:var(--ml-py) var(--ml-px);border:4px solid #493526;border-radius:10px;color:var(--ml-ink);background:repeating-linear-gradient(7deg,#60442c06 0 2px,transparent 3px 8px),linear-gradient(125deg,#f2e9d3,#eadcba);box-shadow:0 0 0 1px #bf995e,0 0 0 3px #17222180,0 18px 65px #030f1070,inset 0 0 0 1px #d7ba7c;scrollbar-color:#a68a57 #e4d6b8;color-scheme:light}
+body.moonlight-game .modal:not(.hidden)>:is(.dialog-card,.town-panel){animation:mlWindowIn .28s cubic-bezier(.2,.75,.2,1)}
+body.moonlight-game .modal:not(.hidden)>:is(.dialog-card,.town-panel)::after{content:none}
+body.moonlight-game .ml-window-head{display:flex;flex-shrink:0;align-items:center;gap:15px;position:relative;min-height:80px;box-sizing:border-box;margin:calc(-1 * var(--ml-py)) calc(-1 * var(--ml-px)) 22px;padding:12px 60px 12px 18px;border-bottom:3px double #d8b571;background:radial-gradient(ellipse at 40% -70%,#63817a88,transparent 75%),repeating-linear-gradient(90deg,#d7cfa003 0 1px,transparent 1px 4px),linear-gradient(115deg,#203c39,#2b4640,#1f3632);color:#f5e8c9;box-shadow:inset 0 1px #dfbd7b55}
+body.moonlight-game .ml-window-crest{display:block;flex:none;width:76px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 2px #0006);pointer-events:none}
+body.moonlight-game .ml-window-copy{min-width:0}
+body.moonlight-game .ml-window-kicker{display:block;color:#b8c8bc;font-size:9px;line-height:1.5;letter-spacing:1.4px}
+body.moonlight-game .ml-window-title{font:700 22px/1.45 'Noto Serif KR','Malgun Gothic',serif;letter-spacing:-.04em;color:#f5e8c9;word-break:keep-all}
+body.moonlight-game :is(.ml-source-title,.ml-source-kicker){display:none!important}
+body.moonlight-game .modal .panel-close{display:grid;place-items:center;box-sizing:border-box;position:absolute;right:13px;top:22px;left:auto;width:32px;height:32px;min-width:0;min-height:0;padding:0;border:1px solid #b99c61;border-radius:50%;background:linear-gradient(#3b4e43,#21362f);color:#ead6a9;font:24px/1 Georgia,serif;box-shadow:inset 0 0 0 3px #21392f,0 2px 5px #0003;z-index:8}
+body.moonlight-game .modal .panel-close:hover{background:#705637;color:#fff1cc;box-shadow:0 0 12px #d7b57b55}
+body.moonlight-game .modal :is(p,h3,h4,label){color:var(--ml-ink)}
+body.moonlight-game .modal :is(.panel-note,.friend-empty,.bag-summary){color:var(--ml-muted)!important}
+body.moonlight-game .modal :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select){background:#faf2df;border:1px solid #bca578;border-radius:4px;color:#514735;box-shadow:inset 0 1px 3px #705a3012}
+body.moonlight-game .modal input::placeholder{color:#99886b}
+body.moonlight-game .modal input[type=range]{accent-color:#41675b}
+body.moonlight-game .modal button{transition:background-color .15s,box-shadow .15s;color:var(--ml-ink)}
+body.moonlight-game .modal button:disabled{opacity:.4}
+body.moonlight-game .modal :is(button,input,select,textarea):focus-visible{outline:3px solid #4b9198;outline-offset:2px}
+body.moonlight-game .modal :is(.primary,.secondary){border-radius:4px;font-weight:700;min-height:38px;letter-spacing:0}
+body.moonlight-game .modal .primary{color:#4c361c;border:1px solid #8f642e;background:linear-gradient(#f1d69a,#d6b16b);box-shadow:inset 0 0 0 2px #ffe8b866,inset 0 1px #fff2c5,0 2px 0 #8d683c}
+body.moonlight-game .modal .primary:hover:not(:disabled){background:linear-gradient(#ffe8b1,#e0b878)}
+body.moonlight-game .modal .secondary{color:#65573e;border:1px solid #bca174;background:#f5ecd4;box-shadow:inset 0 0 0 2px #f8f0dd}
+body.moonlight-game .modal .secondary:hover:not(:disabled){background:#fff5d9}
+body.moonlight-game :is(.inventory-tabs,.status-tabs,.quest-log-tabs,.title-actions,.shop-mobile-tabs,.merchant-bag nav,.atlas-body nav) button{background:#e4d7b7;border:1px solid #b8a074;border-radius:4px;color:#776344}
+body.moonlight-game :is(.inventory-tabs,.status-tabs,.quest-log-tabs,.shop-mobile-tabs,.merchant-bag nav,.atlas-body nav) button.active{background:linear-gradient(#4d7469,#2d534d);border-color:#2d5045;box-shadow:inset 0 0 0 1px #acc5a722;color:#fff1d1}
+body.moonlight-game .modal :is(.inventory-tabs,.status-tabs,.quest-log-tabs){gap:5px;margin-bottom:16px}
+body.moonlight-game .modal :is(.inventory-sort,.inventory-sort label,.inventory-sort span){color:var(--ml-muted)}
+body.moonlight-game .inventory-sort button{background:#f0e3c5;border-color:#baa06c;color:#786342;border-radius:3px}
+body.moonlight-game .inventory-sort button.active{background:#d4b778;color:#4a381e;border-color:#a48240}
+body.moonlight-game .modal .inventory-wallet{position:static;display:flex;width:max-content;max-width:100%;margin:-8px 0 16px auto;padding:5px 13px;border:1px solid #bfa66c;border-radius:20px;background:#dfcd9e55;color:#69502c;box-shadow:inset 0 1px #fff6d5}
+body.moonlight-game .inventory-wallet :is(small,b){color:inherit}
+body.moonlight-game .inventory-loadout{border-color:var(--ml-line)}
+body.moonlight-game .inventory-loadout .equipment-layout{gap:7px}
+body.moonlight-game .modal :is(.equip-slot,.gear-slot,.item-slot,.item-category-slot,.category-slot){border:1px solid #b79d7080;border-radius:5px;color:#514535;background:#d8c8a240;box-shadow:inset 0 0 0 2px #f8efda55}
+body.moonlight-game .modal :is(.equip-slot,.gear-slot) :is(strong,small,span){color:#6c5b42}
+body.moonlight-game .modal :is(.equip-slot,.gear-slot):hover{border-color:#8d754e;background-color:#e4d2ad}
+body.moonlight-game .modal :is(.equip-slot,.gear-slot).empty{border-style:dashed;background:#d8c8a21c;box-shadow:none}
+body.moonlight-game .modal :is(.paper-doll,.equipment-portrait){background:radial-gradient(ellipse,#fff5db70,transparent 72%);border-color:transparent}
+body.moonlight-game .paper-doll :is(strong,b,span){color:#3f5145}
+body.moonlight-game .paper-doll small{color:#7e755b}
+body.moonlight-game .item-category-grid>button{border:1px solid #b79d7066;border-radius:5px;background:#d8c8a238;color:#514535;box-shadow:inset 0 0 0 2px #f8efda55}
+body.moonlight-game .item-category-grid>button:hover{background-color:#e4d2ad;border-color:#a08350}
+body.moonlight-game .item-category-grid>button :is(.item-count,.stack-count){color:#fff9e7;text-shadow:0 1px 2px #241b13,1px 0 #241b13,-1px 0 #241b13}
+body.moonlight-game .item-category-grid>button.empty{background:#d8c8a21c;border-color:#b79d7040;box-shadow:none}
+body.moonlight-game .inventory-bag .item-category-grid>*{border:1px solid #b79d7066;border-radius:5px;background:#d8c8a238;color:#514535;box-shadow:inset 0 0 0 2px #f8efda55}
+body.moonlight-game .inventory-bag .item-category-grid>.inventory-item:hover{background:#e4d2ad;border-color:#a08350}
+body.moonlight-game .inventory-bag .item-category-grid>.inventory-item strong{color:#65573e}
+body.moonlight-game .inventory-bag .item-category-grid>:not(.inventory-item){background:#d8c8a21c;border-color:#b79d7040;box-shadow:none}
+body.moonlight-game :is(.stat-points,.attribute-row,.derived-panel,.title-summary,.title-columns>section){background:#e3d4b13d;border-color:var(--ml-line);color:var(--ml-ink);border-radius:4px}
+body.moonlight-game .stat-points :is(strong,span,small){color:#796241}
+body.moonlight-game .stat-points strong{color:#a46e2d}
+body.moonlight-game :is(.stat-commit,.title-actions) button{background:#f5ecd4;border:1px solid #bca174;color:#65573e;border-radius:3px}
+body.moonlight-game #statConfirm:not(:disabled){background:linear-gradient(#4d7469,#2d534d);color:#fff1d1;border-color:#2d5045}
+body.moonlight-game .attribute-row :is(strong,b){color:#514735}
+body.moonlight-game .attribute-row small{color:#81725a}
+body.moonlight-game .attribute-row i{background:#294c4b;color:#ead6a9;border-radius:4px}
+body.moonlight-game .attribute-row button{color:#4c361c;background:linear-gradient(#f1d69a,#d6b16b);border:1px solid #a28045;border-radius:3px}
+body.moonlight-game .derived-stat-row{border-color:#b7a37855;color:#78684b}
+body.moonlight-game .derived-stat-row strong{color:#443e32}
+body.moonlight-game .derived-stat-row>span{color:#78684b}
+body.moonlight-game .modal :is(.stat-positive,.title-bonus){color:#286bb2}
+body.moonlight-game .modal :is(.stat-negative,.title-penalty){color:#b13d3b}
+body.moonlight-game .title-list{scrollbar-color:#a68a57 #e4d6b8}
+body.moonlight-game .title-list button{background:#ecdfc3;border:1px solid #bda87e66;color:#5c4e36;border-radius:3px}
+body.moonlight-game .title-list button.active{background:#d1e1d7;border-color:#648c79;color:#254d41}
+body.moonlight-game .title-list button small{color:#78664a}
+body.moonlight-game .title-columns h3{color:#6e5939}
+body.moonlight-game .title-note{color:#81725a}
+body.moonlight-game :is(.job-choice,.job-option,.place-card,.mount-card,.friend-row,.quest-log-item){background:#eee2c6;border:1px solid #b59b6d66;border-radius:4px;color:#403a30;box-shadow:inset 0 1px #fff3d6}
+body.moonlight-game :is(.job-choice,.job-option,.place-card,.mount-card,.friend-row,.quest-log-item) :is(strong,span,b){color:#594b35}
+body.moonlight-game :is(.job-choice,.job-option,.place-card,.mount-card,.friend-row,.quest-log-item) :is(small,p){color:#81725a}
+body.moonlight-game .quest-log-item{border-left:3px solid #b99a58}
+body.moonlight-game .quest-log-item>div>span{background:#ded4b5;border-color:#baa471;color:#7b6238}
+body.moonlight-game .quest-log-progress{background:#d1c5a7;border-radius:4px}
+body.moonlight-game .quest-log-progress i{background:linear-gradient(90deg,#607b59,#a1b778)}
+body.moonlight-game .quest-log-empty{background:transparent;border-color:#b59b6d88;color:#81725a}
+body.moonlight-game .quest-log-item .quest-complete-stamp{color:#c54b43}
+body.moonlight-game #friendMessage{color:#8c682b}
+body.moonlight-game .friend-row button{color:#78664a}
+body.moonlight-game .setting-row{border-color:#b69a6444;background:#e3d4b130;color:#65573e}
+body.moonlight-game .setting-row :is(span,strong,output){color:#65573e}
+body.moonlight-game :is(.reset-position-box,.practice-panel){background:#e3d4b138;border-color:#b69a6466;color:#65573e}
+body.moonlight-game .reset-position-box small{color:#81725a}
+body.moonlight-game :is(.merchant-stock-row,.cart-row,.merchant-cart){border-color:#b69a6466}
+body.moonlight-game .merchant-split :is(h3,strong){color:#4c4435}
+body.moonlight-game .merchant-stock-row small{color:#81725a}
+body.moonlight-game .merchant-split button{background:#f2e5c7;border:1px solid #b69a64;color:#67512d;border-radius:4px}
+body.moonlight-game .merchant-split button:hover:not(:disabled){background:#e5cf9c}
+body.moonlight-game .merchant-cart>button{background:linear-gradient(#f1d69a,#d6b16b);border-color:#a28045}
+body.moonlight-game .merchant-slot{background:#d8c8a23d;border:1px solid #b79d7080;border-radius:4px;box-shadow:inset 0 0 0 2px #f8efda55}
+body.moonlight-game .merchant-slot>b{color:#fff9e7;text-shadow:0 1px 2px #241b13,1px 0 #241b13,-1px 0 #241b13}
+body.moonlight-game .cart-summary{color:#776344}
+body.moonlight-game .shop-gold{background:#dfcd9e55;border:1px solid #bfa66c77;border-radius:18px;padding:4px 8px;color:#85612c;box-shadow:inset 0 1px #fff6d5}
+body.moonlight-game .shop-gold small{color:#8b7751}
+body.moonlight-game .modal .ml-dialog-portrait{float:left;width:140px;height:218px;max-width:35%;object-fit:contain;object-position:center bottom;margin:0 22px 12px 0;padding:12px 8px 0;border:1px solid #a08b5c;border-radius:80px 80px 5px 5px;background:radial-gradient(ellipse at 50% 30%,#5c8479,#2d5148);box-shadow:inset 0 0 0 4px #e0cc9b55;box-sizing:border-box}
+body.moonlight-game #dialogText{line-height:1.95;min-height:120px;color:#514735}
+body.moonlight-game #dialog .dialog-card{width:min(740px,94vw);display:grid;grid-template-columns:140px minmax(0,1fr) minmax(0,1fr);column-gap:20px}
+body.moonlight-game #dialog .ml-window-head{grid-column:1/-1}
+body.moonlight-game #dialog .ml-dialog-portrait{grid-column:1;grid-row:2/5;float:none;max-width:100%;margin:0}
+body.moonlight-game #dialogText{grid-column:2/-1;grid-row:2;margin-top:0}
+body.moonlight-game #dialog :is(#mountShopButton,#dialogNext,.sell-launch){min-width:0;width:100%;box-sizing:border-box;white-space:normal;font-size:12px;line-height:1.6;margin:8px 0 0;padding:9px}
+body.moonlight-game #mountShopButton{grid-column:2;grid-row:3}
+body.moonlight-game #dialogNext{grid-column:3;grid-row:3}
+body.moonlight-game #dialog .sell-launch{grid-column:2/-1;grid-row:4}
+body.moonlight-game .modal .sell-launch{border:1px solid #bca174;border-radius:4px;background:#f5ecd4;color:#65573e}
+body.moonlight-game .modal .mount-item{background:#eee2c6;border:1px solid #b59b6d66;color:#403a30}
+body.moonlight-game .modal .mount-item :is(strong,small,p){color:#756244}
+body.moonlight-game #dialog .dialog-card::after{content:'';display:table;clear:both;position:static}
+body.moonlight-game .modal :is(.cooking-row,.recipe-row){background:#e4d6b330;border-color:#b69a6466;color:#514735}
+body.moonlight-game .modal :is(.cook-quantity,.cook-actions) button{background:#ecdfc3;border-color:#b69a64;color:#67512d}
+body.moonlight-game .modal .cooking-row :is(strong,b,small){color:#756244}
+body.moonlight-game .modal :is(.ingredient-missing,.material-missing){color:#a0957c}
+body.moonlight-game .modal .cooking-row .primary{color:#4c361c}
+body.moonlight-game .modal .nickname-hint{color:#81725a}
+body.moonlight-game .modal .nickname-card label{color:#65573e}
+body.moonlight-game .nickname-check button{background:#e2ca91;border-color:#a78b50;color:#5a4525}
+body.moonlight-game .nickname-card #nicknameMessage{color:#87682c}
+body.moonlight-game .nickname-card #nicknameMessage.error{color:#ac3f37}
+body.moonlight-game .nickname-card #nicknameMessage.ok{color:#36704c}
+body.moonlight-game .modal :is(.pet-empty,.sell-row){background:#eee2c6;border-color:#b59b6d66;color:#514735}
+body.moonlight-game .modal .pet-empty strong{color:#514735}
+body.moonlight-game .modal :is(.pet-empty p,.sell-row small,.moon-offer small){color:#81725a}
+body.moonlight-game .modal :is(.sell-row button,.moon-offer button){background:#f1ddb0;border-color:#b49a61;color:#65502e}
+body.moonlight-game .modal .atlas-body button{color:#f5e8c9}
+body.moonlight-game .modal .atlas-body nav button:not(.active){color:#776344}
+body.moonlight-game .fishing-panel{border:3px solid #493526;border-radius:8px;background:linear-gradient(125deg,#f2e9d3,#eadcba);color:#403a30;box-shadow:0 0 0 1px #bf995e,0 12px 35px #0005}
+body.moonlight-game .fishing-panel :is(p,.eyebrow){color:#81725a}
+body.moonlight-game .fishing-panel h3{color:#345248}
+body.moonlight-game #fishCancel{color:#81725a}
+body.moonlight-game .welcome-card{border:4px solid #493526;border-radius:10px;background:linear-gradient(125deg,#f2e9d3,#eadcba);color:#403a30;box-shadow:0 0 0 1px #bf995e,0 18px 65px #030f1070}
+body.moonlight-game .welcome-card :is(p,small){color:#81725a}
+@keyframes mlWindowIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:760px) and (orientation:portrait){
+ body.moonlight-game .modal>:is(.dialog-card,.town-panel){--ml-px:12px;--ml-py:16px;border-width:3px}
+ body.moonlight-game .ml-window-head{gap:10px;min-height:72px;padding:10px 45px 10px 10px;margin-bottom:16px}
+ body.moonlight-game .ml-window-crest{width:53px;height:43px}
+ body.moonlight-game .ml-window-title{font-size:18px}
+ body.moonlight-game .ml-window-kicker{font-size:8px;letter-spacing:.8px}
+ body.moonlight-game .modal .panel-close{right:9px;top:19px;width:29px;height:29px}
+ body.moonlight-game .modal .inventory-wallet{margin:-3px 0 12px auto}
+ body.moonlight-game .modal .ml-dialog-portrait{width:94px;height:156px;max-width:32%;margin:0 12px 8px 0;padding:9px 4px 0;border-radius:55px 55px 4px 4px}
+ body.moonlight-game #dialogText{min-height:120px;font-size:13px;line-height:1.85}
+ body.moonlight-game #dialog .dialog-card{grid-template-columns:88px minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+ body.moonlight-game #dialog .ml-dialog-portrait{width:88px;height:153px;max-width:100%;margin:0}
+ body.moonlight-game #dialog :is(#mountShopButton,#dialogNext,.sell-launch){font-size:11px;padding:7px}
+ body.moonlight-game .inventory-loadout .equipment-layout{gap:5px}
+}
+@media(max-height:500px){body.moonlight-game .ml-window-head{min-height:62px;margin-bottom:12px;padding-block:7px}body.moonlight-game .ml-window-crest{height:43px;width:60px}body.moonlight-game .ml-window-title{font-size:18px}body.moonlight-game .modal .panel-close{top:14px}}
+@media(prefers-reduced-motion:reduce){body.moonlight-game .modal:not(.hidden)>:is(.dialog-card,.town-panel){animation:none}}
