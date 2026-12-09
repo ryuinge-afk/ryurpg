@@ -262,8 +262,9 @@ function locationSpeech(person) {
     card.classList.add('npc-measure');
     const h = get('.npc-main').offsetHeight;
     card.classList.remove('npc-measure');
-    // A floor keeps quest pages readable for NPCs whose first page is short (phones 360px, PC 330px).
-    const floor = matchMedia('(max-width:560px)').matches ? 360 : 330;
+    // A floor keeps a quest window's goal and reward in view without scrolling
+    // (PC 420px; phones about half the screen, 420–440px).
+    const floor = matchMedia('(max-width:560px)').matches ? Math.round(Math.min(440, Math.max(420, innerHeight * .48))) : 420;
     if (h > 0) document.documentElement.style.setProperty('--npc-fit', Math.max(floor, Math.ceil(h)) + 'px');
   }
   function showResult(title, lines) {

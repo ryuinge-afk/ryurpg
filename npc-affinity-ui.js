@@ -22,7 +22,7 @@ window.createNpcAffinityUI = function(api) {
     if (!opened) return;
     const npc = data.byId[selected], v = model.view(selected), near = api.nearby(selected);
     const old = document.activeElement, key = old?.dataset.action;
-    const scroll = body.scrollTop;
+    const scroll = detail.scrollTop;
     detail.innerHTML = '<div class="affinity-meter"><div><strong>' + esc(v.stageName) + '</strong><span>친밀도 ' + v.points + ' / ' + v.cap + '</span></div>' +
       '<progress max="' + v.cap + '" value="' + v.points + '" aria-label="친밀도"></progress></div>';
     if(v.questDone||!v.questUnlocked&&!v.questAccepted){close();return;}
@@ -40,18 +40,21 @@ window.createNpcAffinityUI = function(api) {
         (hints.length && !speech ? '<ul class="quest-hints">' + hints.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : '') + '</div>' +
         (gain||xp?'<div class="quest-part" data-part="보상"><h4>보상</h4><p>'+[gain?'친밀도 +'+gain:'',xp?'경험치 '+xp:''].filter(Boolean).join(' · ')+'</p></div>':'')+'<div class="affinity-quest-actions">'+(v.questAccepted&&api.cancelQuest?'<button data-action="cancelQuest" class="quest-cancel-entry">퀘스트 취소</button>':'')+'<button data-action="quest" '+(disabled?'disabled':'')+'>' + (v.questAccepted?'재료 건네기':'퀘스트 수락') + '</button></div></section>';
     detail.insertAdjacentHTML('beforeend',contents);
+    // 퀘스트 취소 / 재료 건네기 stay under the scrolling text, right above 돌아가기, so they never cover it.
+    body.querySelectorAll(':scope>.affinity-quest-actions').forEach(n => n.remove());
+    const actions = detail.querySelector('.affinity-quest-actions'); if (actions) body.append(actions);
     // 퀘스트 취소: after confirming, the request goes back to this NPC and the window shows it again.
-    const cancelBtn = detail.querySelector('[data-action=cancelQuest]');
+    const cancelBtn = body.querySelector('[data-action=cancelQuest]');
     if (cancelBtn) cancelBtn.onclick = () => { const id = selected; api.cancelQuest('bond:' + id, npc.quest.name, () => { if (acceptedNow === id) acceptedNow = ''; if (opened && selected === id) render(); }); };
-    const quest = detail.querySelector('[data-action=quest]');
+    const quest = body.querySelector('[data-action=quest]');
     if (quest) quest.onclick = () => act(() => { if (v.questAccepted) { const id = selected, r = model.completeQuest(id); const line = r?.ok && window.RYU_QUEST_GUIDE?.doneLine?.(id); if (r?.ok && api.questFinished?.(id, npc.quest.name, [npc.name + ': ' + (line || '고마워요! 덕분에 살았어요.')])) return r; if (line) api.toast?.(npc.name + ': ' + line); return r; } const r = model.acceptQuest(selected); if (r?.ok) { acceptedNow = selected; r.message = ''; } return r; });
     const selector = key?'[data-action="'+key+'"]':null;
     if (selector) {
-      const next=detail.querySelector(selector);
+      const next=body.querySelector(selector);
       if (next && !next.disabled) next.focus({preventScroll:true});
       else panel.querySelector('.panel-close').focus({preventScroll:true});
     }
-    body.scrollTop=scroll;
+    detail.scrollTop=scroll;
   }
   function schedule() {
     clearTimeout(timer);
@@ -67,7 +70,7 @@ window.createNpcAffinityUI = function(api) {
     api.openModal();opened=true;model.meet(id);
     panel.querySelector('.npc-place').textContent='';panel.querySelector('.npc-place').hidden=true;
     panel.querySelector('h2').textContent=(identity?.name || npc.name)+'의 부탁';
-    panel.classList.remove('hidden');status.textContent='';render();body.scrollTop=0;schedule();
+    panel.classList.remove('hidden');status.textContent='';render();detail.scrollTop=0;schedule();
     panel.querySelector('.panel-close').focus({preventScroll:true});return true;
   }
   function close() {

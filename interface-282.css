@@ -261,7 +261,12 @@ body.moonlight-game #npcDialogue:is([data-page="journey"],[data-page="result"]) 
 body.moonlight-game #npcDialogue[data-page="quests"] .npc-vn .npc-dialogue-options{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;margin-top:0!important}
 body.moonlight-game #npcDialogue[data-page="quests"] .npc-vn .npc-dialogue-options>button[data-npc-choice="back"]{flex:none;margin-top:auto!important}
 /* Bond quest window: 퀘스트 취소 and the quest button stay just above 돌아가기 while the request text scrolls. */
-body.moonlight-game #affinityPanel .affinity-quest-actions{position:sticky;bottom:52px;z-index:2;display:flex;gap:8px;margin-top:10px;padding:8px 0 2px;background:#efe5cc;box-shadow:0 -6px 8px -4px #efe5cc}
+/* Quest window: the text scrolls on its own; the action buttons sit under it, right above 돌아가기. */
+body.moonlight-game #affinityPanel .affinity-body{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+body.moonlight-game #affinityPanel .affinity-detail{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+body.moonlight-game #affinityPanel .affinity-message{flex:none}
+body.moonlight-game #affinityPanel .affinity-quest-actions{position:static;flex:none;display:flex;gap:8px;margin:10px 0 0;padding:0;background:none;box-shadow:none}
+#affinityPanel .quest-part .affinity-cost{margin:0}
 body.moonlight-game #affinityPanel .affinity-quest-actions>button{flex:1 1 0;margin:0!important}
 body.moonlight-game .modal.npc-vn-host{--vn-w:min(820px,calc(100vw / var(--game-ui-zoom,1) - 20px));--npc-h:min(475px,calc(100vh / var(--game-ui-zoom,1) - 40px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:min(380px,var(--npc-h))}
 body.moonlight-game .modal.npc-vn-host:not(.hidden){display:grid;grid-template-columns:calc(var(--vn-w)*var(--npc-l)) calc(var(--vn-w)*(1 - var(--npc-l)));align-content:center;justify-content:center;align-items:end}
@@ -275,8 +280,8 @@ body.moonlight-game #npcDialogue .npc-vn .npc-dialogue-options{margin-top:auto!i
 body.moonlight-game .modal .npc-return{position:sticky;bottom:0;z-index:2;margin-top:12px!important;box-shadow:0 0 0 10px #efe5cc!important}
 body.moonlight-game #affinityPanel .npc-return{width:calc(100% - 30px)!important;margin:12px 15px 12px!important}
 @media (max-width:560px){
- body.moonlight-game #npcDialogue>.dialog-card.npc-vn{--npc-h:min(554px,calc(100vh - 150px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:250px;grid-template-columns:minmax(0,35%) minmax(0,1fr)}
- body.moonlight-game .modal.npc-vn-host{--npc-h:min(554px,calc(100vh - 150px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:250px;--npc-l:.35}
+ body.moonlight-game #npcDialogue>.dialog-card.npc-vn{--npc-h:min(554px,calc(100vh - 150px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:min(330px,40vh);grid-template-columns:minmax(0,35%) minmax(0,1fr)}
+ body.moonlight-game .modal.npc-vn-host{--npc-h:min(554px,calc(100vh - 150px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:min(330px,40vh);--npc-l:.35}
  /* The narrow left column: the upper body is allowed 15px past each side (the window covers the right edge). */
  #npcDialogue .npc-vn .npc-figure{z-index:0}
  #npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){position:absolute;left:-10px;right:auto;bottom:0;top:auto;width:calc(100% + 25px);height:100%;max-width:none}
@@ -301,3 +306,38 @@ body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="e
 #npcDialogue .npc-vn .npc-avatar,body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{overflow:visible}
 #npcDialogue .npc-vn .npc-main{z-index:1}
 body.moonlight-game .modal.npc-vn-host:not(.hidden)>:is(.dialog-card,.town-panel){position:relative;z-index:1}
+/* Phones: the conversation and its quest windows sit at the bottom of the screen, the upper body in the bottom-left corner. */
+@media (max-width:560px){
+ body.moonlight-game #npcDialogue:not(.hidden){align-items:end;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ body.moonlight-game .modal.npc-vn-host:not(.hidden){align-content:end;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+/* Quest window: 목표 and 보상 are one line each, the label in front of the text. */
+body.moonlight-game #affinityPanel .quest-part:is([data-part="목표"],[data-part="보상"]){display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:7px 0;padding:8px 11px}
+body.moonlight-game #affinityPanel .quest-part:is([data-part="목표"],[data-part="보상"])>h4{flex:none;margin:0!important}
+body.moonlight-game #affinityPanel .quest-part:is([data-part="목표"],[data-part="보상"])>:is(p,.affinity-cost){flex:1 1 0;min-width:0;margin:0;font-size:13.5px;line-height:1.5}
+body.moonlight-game #affinityPanel .quest-part[data-part="목표"]>.quest-hints{flex:1 1 100%}
+body.moonlight-game #affinityPanel .affinity-speech{margin:0 0 10px}
+body.moonlight-game #affinityPanel .affinity-meter progress{margin:6px 0 11px}
+body.moonlight-game #affinityPanel .affinity-section h3{margin:0 0 2px}
+/* Narrow phones: the window title stays on one line and the two quest buttons keep their words together. */
+@media (max-width:400px){
+ body.moonlight-game :is(#npcDialogue,#affinityPanel) .npc-speaker h2{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.moonlight-game #affinityPanel .affinity-quest-actions>button{white-space:nowrap;padding-left:6px;padding-right:6px;font-size:13px}
+}
+/* Phones: the greeting reads like a dialogue box (larger text, room for three lines) and the choices are easier to tap,
+   so the first page fills the window instead of leaving a gap above the choices. */
+@media (max-width:560px){
+ body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-greeting:not([hidden]){min-height:86px;box-sizing:border-box;padding:12px 14px;font-size:15px;line-height:1.65}
+ body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-options>button{min-height:47px}
+}
+/* Wider phones (Galaxy Fold cover screen and up): a larger upper body, the window keeps 60% of the width. */
+@media (min-width:480px) and (max-width:560px){
+ body.moonlight-game #npcDialogue>.dialog-card.npc-vn{grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+ body.moonlight-game .modal.npc-vn-host{--npc-l:.4}
+ body.moonlight-game #npcDialogue>.dialog-card.npc-vn,body.moonlight-game .modal.npc-vn-host{--bust-h:min(380px,40vh)}
+}
+/* Phones: the quest window's title is the same size as the conversation's name. */
+@media (max-width:560px){body.moonlight-game #affinityPanel .npc-speaker h2{font-size:18px}}
+/* First page: the greeting box takes the room left above the choices (no empty gap in the window). */
+body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-conversation{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+body.moonlight-game #npcDialogue[data-page="home"] .npc-vn .npc-dialogue-greeting:not([hidden]){flex:1 1 auto;margin-bottom:12px}
