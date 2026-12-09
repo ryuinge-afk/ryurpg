@@ -230,7 +230,7 @@ window.RYU_FISHING = (() => {
   e.stopImmediatePropagation();if([' ','enter','escape','a','d','arrowleft','arrowright'].includes(key))e.preventDefault();
   if(key==='escape'&&down){if(ui.guide&&!ui.guide.hidden){hideGuide();return;}close();return;}
   if(ui.guide&&!ui.guide.hidden){if(down&&[' ','enter'].includes(key)&&!e.target.closest?.('.fp-guide-skip'))root.querySelector('.fp-guide-ok').click();return;}
-  if([' ','enter'].includes(key)){if(down&&!e.repeat){if(session.phase==='result'){newRound();return;}if(document.activeElement===root.querySelector('.fp-close')&&key==='enter'){close();return;}press();}else if(!down)release();}
+  if([' ','enter'].includes(key)){if(down&&!e.repeat){if(session.phase==='result'){if(key==='enter')newRound();return;}if(document.activeElement===root.querySelector('.fp-close')&&key==='enter'){close();return;}press();}else if(!down)release();}
  }
  window.addEventListener('keydown',e=>keyEvent(e,true),true);window.addEventListener('keyup',e=>keyEvent(e,false),true);window.addEventListener('blur',()=>{release(true);});
  return{open,close,active:()=>!!session,mode:()=>session?.mode,debug:()=>session?{mode:session.mode,phase:session.phase,target:session.target?.id,rarity:session.target?.rarity,age:session.age,tension:session.tension,progress:session.progress,direction:session.direction,surge:session.surge,held,charge,closing,result:session.result,water:scenePoint(),rodReady:!!art.grip?.naturalWidth,backgroundReady:!!art[session.mode]?.naturalWidth}:null};
