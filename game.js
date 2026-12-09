@@ -1616,11 +1616,11 @@ function closeUtility(id){if(id==='#skillsPanel'&&skillProgress.hasPending()){to
 let inventoryCategory='other',inventorySort='value',shortcutAssignSlot=null;const ITEM_HOLD_MS=1200,SHORTCUT_HOLD_MS=2000,SHORTCUT_COOLDOWN_MS=500;
 const consumableFlavor={
  apple:'누군가에게 사과할때 선물해보자.',potion:'붉은색 회복약.',manaPotion:'짙은 파란색 마나 회복약.',bakkas:'작은 갈색 병에 담긴 자양 음료.',
- waterBottle:'우물물을 담은 요리용 병.',baked:'요리 · 불에 천천히 구운 사과. 껍질이 터지면 꿀 같은 즙이 흐른다.',tea:'요리 · 사과를 우려낸 따뜻한 차. 한 모금이면 손끝까지 따뜻해진다.',grilled:'요리 · 노릇하게 구운 생선. 가시를 바르는 동안 마을 고양이가 쳐다본다.',
+ waterBottle:'우물물을 담은 요리용 병.',baked:'요리 · 불에 천천히 구운 사과. 껍질이 터지면 꿀 같은 즙이 흐른다.',tea:'음료 · 사과를 우려낸 따뜻한 차. 한 모금이면 손끝까지 따뜻해진다.',grilled:'요리 · 노릇하게 구운 생선. 가시를 바르는 동안 마을 고양이가 쳐다본다.',
  boiledEgg:'요리 · 껍질째 삶은 계란. 급하게 먹으면 목이 막힌다.',eggRoll:'요리 · 얇은 계란을 겹겹이 말아 부친 계란말이. 자르면 단면이 노을처럼 곱다.',omelette:'요리 · 채소를 넣어 부드럽게 익힌 오믈렛. 포크가 닿기만 해도 사르르 갈라진다.',
- herbTonic:'요리 · 약초를 진하게 달인 회복액. 쓴맛 뒤에 풀 향이 길게 남는다.',moonTonic:'요리 · 달빛꽃을 우린 회복액. 병 속에서 은은한 빛이 일렁인다.',carrotStew:'요리 · 당근과 곡물을 뭉근하게 끓인 스튜. 숟가락을 세워도 쓰러지지 않을 만큼 걸쭉하다.',berryTea:'요리 · 새콤한 열매를 우린 붉은 차. 향만 맡아도 기분이 좋아진다.',
+ herbTonic:'회복약 · 약초를 진하게 달인 회복액. 쓴맛 뒤에 풀 향이 길게 남는다.',moonTonic:'회복약 · 달빛꽃을 우린 회복액. 병 속에서 은은한 빛이 일렁인다.',carrotStew:'요리 · 당근과 곡물을 뭉근하게 끓인 스튜. 숟가락을 세워도 쓰러지지 않을 만큼 걸쭉하다.',berryTea:'음료 · 새콤한 열매를 우린 붉은 차. 향만 맡아도 기분이 좋아진다.',
  starTea:'별가루를 띄운 꿀차.',wishBottle:'별빛이 담긴 작은 유리병.',dreamBox:'꿈 포자로 만든 작은 상자.',
- twilightElixir:'노을빛이 감도는 영약.',eelGrill:'요리 · 달콤한 양념을 발라 구운 장어. 한 입 먹으면 기운이 불끈 솟는다.',pineTea:'요리 · 솔잎을 우린 맑은 차. 숲속 바람 냄새가 난다.',cactusJuice:'요리 · 선인장 열매를 짜낸 음료. 사막의 갈증이 한 번에 가신다.',starEssence:'요리 · 별빛 꽃잎을 우려 담은 정수. 마시면 눈앞이 반짝인다.',winterTea:'요리 · 서리 박하를 우린 차. 시원한데 이상하게 속이 따뜻해진다.',wakeCandy:'잠을 깨우는 사탕.',returnCrystal:'원하는 마을로 순간이동할수있는 마법 주문서.',moonBandage:'달빛을 머금은 붕대.'
+ twilightElixir:'노을빛이 감도는 영약.',eelGrill:'요리 · 달콤한 양념을 발라 구운 장어. 한 입 먹으면 기운이 불끈 솟는다.',pineTea:'음료 · 솔잎을 우린 맑은 차. 숲속 바람 냄새가 난다.',cactusJuice:'음료 · 선인장 열매를 짜낸 음료. 사막의 갈증이 한 번에 가신다.',starEssence:'회복약 · 별빛 꽃잎을 우려 담은 정수. 마시면 눈앞이 반짝인다.',winterTea:'음료 · 서리 박하를 우린 차. 시원한데 이상하게 속이 따뜻해진다.',wakeCandy:'잠을 깨우는 사탕.',returnCrystal:'원하는 마을로 순간이동할수있는 마법 주문서.',moonBandage:'달빛을 머금은 붕대.'
 };
 function consumableDetails(id){
  if(!id||(!Object.hasOwn(SHORTCUT_ITEMS,id)&&ITEM_META[id]?.category!=='consume'))return null;
@@ -1654,8 +1654,9 @@ window.RYU_QUEST_PARTS=(parent,parts)=>{
 window.RYU_ITEM_KIND=(id,name)=>{
  if(!id&&name)id=Object.keys(ITEMS).find(k=>ITEMS[k].name===name)||Object.keys(ITEM_META).find(k=>ITEM_META[k]?.name===name)||'';
  const gear=ITEMS[id];if(gear)return [gear.slot,gear.grade,gear.job&&RYU_JOB_WEAPONS.requirement(gear)].filter(Boolean).join(' · ');
- if(RYU_COOKING_RECIPES.some(r=>r.id===id)||RYU_ERA_FOOD[id]||RYU_SEOLLAL_ITEMS[id]?.category==='consume'||String(consumableFlavor[id]||'').startsWith('요리 · '))return '요리';
- if(['potion','manaPotion','bakkas'].includes(id))return '회복약';
+ if(['potion','manaPotion','bakkas','herbTonic','moonTonic','starEssence'].includes(id))return '회복약';
+ const cooked=[...RYU_COOKING_RECIPES,...(window.RYU_COOKING_DRINKS||[])].find(r=>(r.out||r.id)===id);if(cooked)return RYU_COOKING_KIND(cooked)==='음료'?'음료':'요리';
+ if(RYU_ERA_FOOD[id]||RYU_SEOLLAL_ITEMS[id]?.category==='consume'||String(consumableFlavor[id]||'').startsWith('요리 · '))return '요리';
  if(Object.hasOwn(SHORTCUT_ITEMS,id)||ITEM_META[id]?.category==='consume')return '소비 아이템';
  const fish=RYU_FISH.find(f=>f.id===id)||window.RYU_AQUATIC?.byId?.[id];if(fish)return '물고기'+(fish.rarity?' · '+fish.rarity:'');
  if(MOUNTS[id])return '탈것';if(id==='moonRabbit')return '펫';if(id==='guitar')return '악기';

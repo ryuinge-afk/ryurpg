@@ -2,7 +2,9 @@
 
 window.createCookingWorkshop = function createCookingWorkshop(host) {
   const meals = RYU_COOKING_RECIPES, drinks = window.RYU_COOKING_DRINKS || [];
-  const recipes = [...meals, ...drinks];
+  // Potions only stay for lookup, so a batch already on the fire can finish; they are not on the menu.
+  const recipes = [...meals, ...drinks, ...(window.RYU_HERBAL_RECIPES || [])];
+  const menuRows = kind => [...meals, ...drinks].filter(r => RYU_COOKING_KIND(r) === kind);
   const groups = window.RYU_COOKING_GROUPS || {}, methods = window.RYU_COOKING_METHODS || {};
   const lifeItems = window.RYU_LIFE_ITEMS || {};
   const quantities = new Map();
@@ -38,6 +40,9 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
   function available(key) {
     return groupItems(key).reduce((sum, id) => sum + host.count(id), 0);
   }
+  function makeable(recipe) {
+    return Math.min(...Object.entries(recipe.ingredients).map(([key, n]) => Math.floor(available(key) / n)));
+  }
   function assembled(recipe, quantity) {
     return Object.entries(recipe.ingredients).every(([key, n]) => total(groupEntries(recipe, key)) === n * quantity)
       && Object.entries(inputs).every(([id, n]) => groupOf(recipe, id) && n > 0 && host.count(id) >= n);
@@ -68,7 +73,9 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
     const previousList = body.querySelector('.recipe-list')?.scrollTop ?? listScroll;
     const batch = host.batch();
     const recipe = recipes.find(row => row.id === (batch?.id || selected));
-    const quantity = batch?.qty || quantities.get(recipe.id) || 1;
+    // The amount can only go up to what the bag's ingredients can make.
+    const cap = Math.min(99, makeable(recipe));
+    const quantity = batch?.qty || Math.max(1, Math.min(quantities.get(recipe.id) || 1, cap));
     const locked = !!(batch || challenge);
     const nav = element('nav', 'recipe-picker');
     nav.setAttribute('aria-label', '요리 목록');
@@ -85,7 +92,7 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
     navHead.append(kinds);
     nav.append(navHead);
     const list = element('div', 'recipe-list');
-    for (const row of (menu === '음식' ? meals : drinks)) {
+    for (const row of menuRows(menu)) {
       const select = button('', () => {
         if (locked || selected === row.id) return;
         selected = row.id;
@@ -200,7 +207,7 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
           draw('[data-cook-delta="' + delta + '"]');
         });
         change.dataset.cookDelta = delta;
-        change.disabled = !!batch || quantity + delta < 1 || quantity + delta > 99;
+        change.disabled = !!batch || quantity + delta < 1 || quantity + delta > Math.max(1, cap);
         change.setAttribute('aria-label', delta < 0 ? '요리 수량 줄이기' : '요리 수량 늘리기');
         controls.append(change);
       }
