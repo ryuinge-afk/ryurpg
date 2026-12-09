@@ -63,12 +63,12 @@ window.createGameSamples=({context,volume})=>{
 
 window.RYU_SAMPLE_CUES=(()=>{
  const cast={vocalist:'voice-wave',rnb:'rnb-cast',rock:'rock-cast',ballad:'ballad-cast',songwriter:'songwriter-cast',idol:'idol-cast'};
- const simple={ui:'menu',start:'start',travel:'portal',door:'door',hit:'hit',critical:'critical-break',pick:'pickup-bell',gold:'pickup-bell',heal:'heal',level:'level',equip:'equip',quest:'quest',error:'error',craft:'craft',wood:'wood',stone:'stone',water:'water',firework:'firework',boat:'boat',arcadeShot:'arcade-shot',arcadeHit:'arcade-hit',arcadeWin:'quest',
+ const simple={ui:'menu',start:'start',travel:'portal',door:'door',hit:'hit',critical:'critical-mix',pick:'pickup-bell',gold:'pickup-bell',heal:'heal',level:'level-up-v2','npc-open':'npc-open',trade:'trade','item-click':'item-click','quest-accept':'quest-accept','quest-clear':'quest-clear',dig:'shovel-dig',equip:'equip',quest:'quest',error:'error',craft:'craft',wood:'wood',stone:'stone',water:'water',firework:'firework',boat:'boat',arcadeShot:'arcade-shot',arcadeHit:'arcade-hit',arcadeWin:'quest',
   'fish-cast':'swing-light','fish-splash':'splash','fish-reel':'reel','fish-bite':'bite','fish-hook':'hook','fish-win':'quest','fish-fail':'error',
   'janggu-left':'drum-low','janggu-right':'drum-high','festival-tick':'tick'};
  return (kind,job='vocalist',variant=-1)=>{
   if(kind==='hurt')return job==='female'?'hurt-female':'hurt-male';
-  if(kind==='defeat')return 'defeat-'+job;
+  if(kind==='defeat')return ({mossSlime:'defeat-mossSlime-v2',scorpion:'defeat-scorpion-v2'})[job]||'defeat-'+job;
   if(kind==='attack')return job==='rock'?'swing-heavy':job==='rnb'?'swing-light':'swing';
   if(kind==='skill'){
    if(variant===2)return cast[job]?'burst-'+job:'voice-wave';

@@ -45,9 +45,10 @@ window.createTreasureDig=(api,old={})=>{
  // Digging plays like boiling in the kitchen: holding the attack button pushes the shovel harder, letting go eases off.
  // Keep the marker inside the green band for 2.6 seconds to break the ground. Leaving the band after reaching it ends the dig.
  const DIG={zone:[.43,.69],rise:.36,fall:.24,need:2.6,giveUp:10};
- // The gauge moves many times faster than the first version, and the shovel decides how fast:
- // 강철 삽 is the cheap working shovel (x10); better shovels added later go above it. Each also shortens the dig.
- const SHOVEL_PACE={woodShovel:{speed:8,need:2.6},ironShovel:{speed:10,need:2.2}};
+ // The gauge moves many times faster than the first version, and the shovel decides how fast.
+ // A better shovel moves it more slowly, so it is easier to hold in the band: 나무 삽 x12, 강철 삽 (the cheap
+ // working shovel) x10, and any better shovel added later goes below x10. Better shovels also shorten the dig.
+ const SHOVEL_PACE={woodShovel:{speed:12,need:2.6},ironShovel:{speed:10,need:2.2}};
  const pace=()=>SHOVEL_PACE[state.shovel]||SHOVEL_PACE.woodShovel;
  const shovelArt={};for(const id of shovels){const im=new Image();im.src='assets/treasure-v1/'+id+'.svg';shovelArt[id]=im;}
  function startDig(holding=false){
@@ -66,7 +67,9 @@ window.createTreasureDig=(api,old={})=>{
  function tick(dt=1/60){
   if(!digging)return;const p=api.player(),d=digging;
   if(Math.hypot(p.x-d.x,p.y-d.y)>14){digging=null;api.toast('발굴을 멈췄습니다.');return;}
-  d.age+=dt;const sp=pace().speed;d.value=Math.max(0,Math.min(1,d.value+dt*sp*(d.heat?DIG.rise:-DIG.fall)));
+  d.age+=dt;d.soundIn=(d.soundIn??0)-dt;
+  if(d.soundIn<=0){window.RYU_TRANSIT?.sound('dig','vocalist',-1,{gain:.7+Math.random()*.45,rate:.84+Math.random()*.36,cooldown:0});d.soundIn=d.heat?.44+Math.random()*.12:.62+Math.random()*.16;}
+  const sp=pace().speed;d.value=Math.max(0,Math.min(1,d.value+dt*sp*(d.heat?DIG.rise:-DIG.fall)));
   const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
   // Outside the band the dig keeps going; only the progress underneath drains, and quickly.
   if(inZone){d.entered=true;d.dwell+=dt;}
@@ -83,13 +86,13 @@ window.createTreasureDig=(api,old={})=>{
  // The dig gauge floats above the character's head while digging.
  function drawGauge(){
   const d=digging;if(!d)return;const ctx=api.ctx(),p=api.player(),x=Math.round(p.x),y=Math.round(p.y-150);
-  // A little larger than before so the band and marker read clearly on a phone.
-  const W=142,H=48,left=x-W/2,top=y-H/2,bar={x:left+42,y:top+13,w:88,h:13};
+  // Wide enough that the band and marker read clearly on a phone.
+  const W=236,H=52,left=x-W/2,top=y-H/2,bar={x:left+48,y:top+14,w:174,h:14};
   const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='#1b2a28e6';ctx.fillRect(left,top,W,H);ctx.strokeStyle=inZone?'#9fe0a8':'#e8d49a';ctx.lineWidth=1.5;ctx.strokeRect(left+.5,top+.5,W-1,H-1);
   const art=shovelArt[state.shovel];
-  if(art?.naturalWidth){ctx.save();ctx.translate(left+21,top+H/2);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-16,-16,32,32);ctx.restore();}
+  if(art?.naturalWidth){ctx.save();ctx.translate(left+24,top+H/2);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-16,-16,32,32);ctx.restore();}
   ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y,bar.w,bar.h);
   ctx.fillStyle=inZone?'#6fd38a':'#4f9c66';ctx.fillRect(bar.x+bar.w*DIG.zone[0],bar.y,bar.w*(DIG.zone[1]-DIG.zone[0]),bar.h);
   ctx.fillStyle='#fff6d8';ctx.fillRect(Math.round(bar.x+bar.w*d.value)-2,bar.y-4,4,bar.h+8);

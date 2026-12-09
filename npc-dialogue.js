@@ -391,7 +391,7 @@ function locationSpeech(person) {
   }
   function begin(next, returning = false) {
     if (!next?.nearby() || !api.ready()) return false;
-    if (!returning && !opened) returnFocus = document.activeElement;
+    if (!returning && !opened) { returnFocus = document.activeElement; window.RYU_TRANSIT?.sound('npc-open'); }
     person = next; page = 'home'; opened = true; replied = false; failed = false; message = ''; day = today();
     api.stop(); clearLinks(); panel.classList.remove('hidden'); body.scrollTop = 0;
     if (window[books[person.storyKind || person.kind].key]) { failed = !dailyStory(person, day); render(); } else load();

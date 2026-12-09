@@ -185,7 +185,7 @@
     }
     function acceptQuest(id) { return run(id,s => {
       if(!questState(id).questUnlocked||s.questAccepted)return fail('지금 수락할 수 없어요.');
-      s.questAccepted=true;return commit(id,'퀘스트를 수락했어요.');
+      s.questAccepted=true;api.questAccepted?.(id);return commit(id,'퀘스트를 수락했어요.');
     }); }
     function completeQuest(id) { return run(id,(s,npc) => {
       if (s.questDone) return fail('이미 이 부탁을 들어주었어요.');

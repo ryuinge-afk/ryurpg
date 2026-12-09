@@ -237,7 +237,10 @@ function dist(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*1.5);}
 function face(dx,dy){const a=Math.atan2(dy,dx);return ['E','SE','S','SW','W','NW','N','NE'][(Math.round(a/(Math.PI/4))+8)%8];}
 function vector(d){return {S:[0,1],SE:[.707,.707],E:[1,0],NE:[.707,-.707],N:[0,-1],NW:[-.707,-.707],W:[-1,0],SW:[-.707,.707]}[d];}
 document.body.append($('#toast'));
-function toast(t,duration=3.4){if(window.RYU_TALK_NOTICE?.(t))return;$('#toast').textContent=t;$('#toast').classList.add('show');toastEnd=clock+duration;}
+// Sounds tied to result messages: a trade (buy/sell) and a completed quest.
+const TRADE_TEXT=/(구매|판매)했습니다|거래를 완료|구매 완료|판매 완료|교환 완료|판매했|구매했/;
+window.RYU_MESSAGE_SOUND=t=>{if(TRADE_TEXT.test(String(t||'')))RYU_TRANSIT.sound('trade');};
+function toast(t,duration=3.4){RYU_MESSAGE_SOUND(t);if(window.RYU_TALK_NOTICE?.(t))return;$('#toast').textContent=t;$('#toast').classList.add('show');toastEnd=clock+duration;}
 // One looping music element: scene changes replace the source, same-scene movement never restarts it.
 let homeMusicMuted=false;
 function inPersonalMusicRoom(){return started&&!M?.active()&&!GW?.active()&&X?.sceneId()==='myHome';}
@@ -1738,6 +1741,7 @@ function bindItemInteraction(row,entry,onHold,holdLabel){
  row.onclick=e=>{
   e.preventDefault();
   if(suppressClick){suppressClick=false;return;}
+  RYU_TRANSIT.sound('item-click');
   RYU_PURCHASE.open({name:entry.name,itemId:entry.id,desc:itemDescription(entry.id),inspect:true});
  };
  row.oncontextmenu=e=>e.preventDefault();
@@ -3121,7 +3125,20 @@ function partyAtlasMembers(view,iceScene){
 
 A=createAdventureUI({currentJob:()=>job,currentMap:currentAtlasMap,mapArtRevision:()=>imageRevision,inventoryCard,emptyInventorySlot,bagDisplaySlots,itemDescription,catalog:merchantCatalog,purchase:merchantPurchase,parentScene:()=>townBase.onlineScene?.()||'',wearables:wearableTrade,mapParty:partyAtlasMembers,loadMap:view=>RYU_SEOUL.has(view)?Promise.allSettled(RYU_SEOUL.sceneFiles(view,true).map(loadImage)):RYU_RETRO_SCHOOL.has(view)?Promise.allSettled([...RYU_RETRO_SCHOOL.files,...['grass','earth','cement'].map(k=>'era-villages-v1/'+k+'.webp')].map(loadImage)):RYU_ERA_VILLAGES.has(view)?Promise.allSettled(RYU_ERA_VILLAGES.mapFiles(view).map(loadImage)):null,openBuy:who=>{if(who==='night')T.open();else if(who==='mount')A.sellOpen('mount');else if(who==='market')townBase.interact();},stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;},ready:()=>started&&!paused&&!dialogOpen&&!X.busy(),scene:()=>GW?.active()?'guild':M.frontiers.region()|| (M.rift.active()?'rift':M.active()?'moon':townBase.sceneId()),trade:(cart,commit=false)=>tradeBasket(cart,commit),shopItems:()=>SHOP_ITEMS,buy:buyShopItem,lunaItems:()=>MOON_RECIPES.map(r=>({...r,name:r.name||MOON_ITEMS[r.id].name,missing:M.requirements(r),owned:r.id==='moonMic'&&M.ownsMic()||r.id==='moonRabbit'&&M.debug().pet,costText:Object.entries(r.cost).map(([id,n])=>MOON_ITEMS[id].name+' '+n).join(' · ')+(r.gold?' · '+r.gold+' 골드':'')})),exchange:id=>canTrade('luna')&&M.exchange(id,true),canTrade,coins:()=>coins,saleItems,sell:sellOwned,dismiss:dismissMerchant,toast,questLog:()=>$('#questButton').click(),iceScene:()=>M.frontiers.ice.scene(),mapBounds:(view,iceScene)=>view==='seoul'?{w:3200,h:1980,cy:-90}:RYU_SEOUL.has(view)?(()=>{const b=RYU_SEOUL.limits(view);return {w:b.right-b.left,h:b.bottom-b.top,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2};})():RYU_RETRO_SCHOOL.has(view)?(()=>{const b=RYU_RETRO_SCHOOL.limits(view);return {w:b.right-b.left,h:b.bottom-b.top,cy:(b.top+b.bottom)/2};})():view==='seollal'?(()=>{const b=M.frontiers.seollal.bounds();return{w:b.right-b.left+40,h:b.bottom-b.top+160,cx:(b.left+b.right)/2,cy:(b.top+b.bottom-120)/2};})():view==='ice'?(()=>{const b=M.frontiers.ice.bounds(iceScene);return{w:b.right-b.left+40,h:b.bottom-b.top+160,cx:(b.left+b.right)/2,cy:(b.top+b.bottom-120)/2};})():view==='village'?{w:3200,h:2050,cy:-125}:view==='room'&&GW?.active()?{w:Math.max(960,GW.bounds().right-GW.bounds().left+120),h:720}:null,drawMap:mapArt,mapPoints:fullMapPoints,mapPlayer:atlasPlayer,walk:v=>{if(M.frontiers.region()==='christmas'&&M.frontiers.christmas.inside()){toast('여관을 나간 뒤 길찾기를 이용해야 합니다.');return;}startAutoWalk({x:v.x,y:v.y},v.name);}});
 const lunaInteract=M.interact;M.interact=()=>{if(M.nearest()?.kind==='luna'){A.sellOpen('luna');return true;}return lunaInteract();};
-const adventureBase={...X};X.busy=()=>A.busy()||adventureBase.busy();X.key=k=>A.key(k)||adventureBase.key(k);X.hud=()=>{adventureBase.hud();A.quests(questRecords().pinned);};X.map=()=>A.mapOpen();
+const adventureBase={...X};X.busy=()=>A.busy()||adventureBase.busy();X.key=k=>A.key(k)||adventureBase.key(k);X.hud=()=>{adventureBase.hud();const records=questRecords();A.quests(records.pinned);watchQuestClears(records);};
+document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&b.textContent.trim()==='퀘스트 수락')RYU_TRANSIT.sound('quest-accept');},true);
+// Quest clear: whenever any quest (town journey, first job, bond, town, regional or repeatable) newly counts as
+// complete, play the clear sound once. The first reading after loading only sets the baseline.
+let questClearScore=null,questClearSeen=null;
+function watchQuestClears(records){
+ if(records===questClearSeen)return;questClearSeen=records;
+ const repeat=row=>Number(String(row.note||'').match(/누적 완료 (\d+)회/)?.[1]||0);
+ const side=records.side.reduce((n,row)=>n+(row.state==='complete'?Math.max(1,repeat(row)):0),0);
+ const main=(journey?.mainRows()||[]).filter(r=>r?.state==='complete').length+(job!=='vocalist'?1:0);
+ const score=side+main;
+ if(questClearScore!==null&&score>questClearScore)RYU_TRANSIT.sound('quest-clear');
+ questClearScore=score;
+}X.map=()=>A.mapOpen();
 for(const [control,regional] of [[$('#regionalMap .location'),false],[$('#minimap'),true]]){
  const open=()=>A.mapOpen(regional);control.onclick=open;
  control.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)open();}};
@@ -3199,8 +3216,8 @@ function lifeExchange(cost,out,furniture=null,qty=1,apply=false){
 }
 FG=createFishingContent({inventory:()=>saleItems().filter(e=>!e.locked&&['소비','기타'].includes(e.category)),card:inventoryCard,count:lifeCount,exchange:(cost,out,apply)=>lifeExchange(cost,out,null,1,apply),coins:()=>coins,spend:n=>{coins-=n;},save,nearHank:()=>started&&!paused&&nearbyAffinityId()==='hangyeol',isFishing:()=>!!window.RYU_FISHING?.active(),stop:stopNpcMotion,itemName:id=>ITEM_META[id]?.name||RYU_ITEM_NAMES[id]||({branch:'나뭇가지',stone:'작은 돌'}[id])||id},saved?.fishing,(Number(saved?.expansion?.caught)||0)+(Number(saved?.moon?.frontiers?.christmas?.fishCaught)||0));
 window.RYU_ANGLING=FG;
-// Everyone carries one 낚시 도감 (a 기타 item that cannot be sold); a lost one comes back on the next load.
-if(!(lootBag.fishingJournal>0))lootBag.fishingJournal=1;
+// 한결 hands over the 낚시 도감 (a 기타 item that cannot be sold) when his request is first taken.
+function giveFishingJournal(late=false){if(lootBag.fishingJournal>0)return false;lootBag.fishingJournal=1;save();toast((late?'낚시꾼 한결: 깜빡했네, 이것도 챙겨 가. 잡은 물고기를 적어 두는 낚시 도감이야. · ':'')+'낚시 도감을 받았습니다. 가방에서 꾹 누르면 펼쳐 볼 수 있습니다.',4.5);return true;}
 L=createLifeContent({inventory:()=>saleItems().filter(e=>!e.locked&&['소비','기타'].includes(e.category)),card:inventoryCard,records:()=>LP,ctx,text,toast,sharedLife:()=>online.sharedLife('crops'),go:(x,y)=>startAutoWalk({x,y},'생활 공방'),started:()=>started,outdoor:()=>!GW?.active()&&!M.active()&&!townBase.inside(),scene:()=>townBase.sceneId(),gatherScene:()=>{const s=currentGatherScene();return s==='outdoor'?'village':s;},canReach:n=>directPath(n.approach?.x??n.x,n.approach?.y??n.y),player:()=>p,canOpen:()=>!dialogOpen&&!lifeBase.busy(),stop:()=>{setQuickMenu(false);cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;autoGatherTarget=null;},save,count:lifeCount,canExchange:(cost,out,f,q)=>lifeExchange(cost,out,f,q,false),exchange:(cost,out,f,q)=>lifeExchange(cost,out,f,q,true),recover:(hp,mp)=>showRecovery(hp,mp,2),drop:dropGatherItem,sound:()=>beep(660,.12)},saved?.life);
 X.busy=()=>FG.busy()||L.busy()||lifeBase.busy();X.nearest=()=>L.nearest()||lifeBase.nearest();X.interact=()=>L.nearest()?L.interact():lifeBase.interact();X.collision=(x,y)=>L.collision(x,y)||lifeBase.collision(x,y);X.previewActors=()=>[...lifeBase.previewActors(),...L.actors(worldVisible)];X.outdoorActors=()=>[...lifeBase.outdoorActors(),...L.actors(worldVisible)];
 X.hud=()=>{lifeBase.hud();const n=L.nearest();if(n){$('#attack b').textContent=n.label;$('#attack small').textContent='SPACE';$('#attack').disabled=false;}};
@@ -3278,7 +3295,7 @@ function questGoals(id){
 }
 goalHunt=Math.max(0,Math.min(3,Math.floor(Number(saved?.goalHunt)||0)));
 function trackGoalHunt(){const v=npcAffinity?.questState('yujin');if(v?.questAccepted&&!v.questDone&&goalHunt<3){goalHunt++;questCache=null;}}
-npcAffinity=RYU_NPC_AFFINITY.create(saved?.affinity,{goalsDone:id=>questGoals(id).every(g=>g.done),questAllowed:id=>!!journey?.accessible(journey?.bondTown(id)?.id)&&journey.bondTurn(id)!==false,questReward:id=>{const xp=journey?.bondXP(id);if(xp)gainXP(xp);},nearby:id=>nearbyAffinityId()===id,count:lifeCount,exchange:affinityExchange,now:Date.now,save,changed:()=>{renderConsumeShortcuts();}});
+npcAffinity=RYU_NPC_AFFINITY.create(saved?.affinity,{questAccepted:id=>{RYU_TRANSIT.sound('quest-accept');if(id==='hangyeol')giveFishingJournal();},goalsDone:id=>questGoals(id).every(g=>g.done),questAllowed:id=>!!journey?.accessible(journey?.bondTown(id)?.id)&&journey.bondTurn(id)!==false,questReward:id=>{const xp=journey?.bondXP(id);if(xp)gainXP(xp);},nearby:id=>nearbyAffinityId()===id,count:lifeCount,exchange:affinityExchange,now:Date.now,save,changed:()=>{renderConsumeShortcuts();}});
 let npcDialogue=null,bypassNpcDialogue=false;
 function stopNpcMotion(){setQuickMenu(false);cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;autoGatherTarget=null;p.action='idle';}
 const affinityUI=createNpcAffinityUI({goals:questGoals,toast:m=>toast(m,6),questXP:id=>journey?.bondXP(id)||0,model:npcAffinity,nearby:id=>nearbyAffinityId()===id,count:lifeCount,itemName:id=>bankCatalog[id]?.name||id,
@@ -3347,7 +3364,7 @@ X.interact=()=>{if(!bypassNpcDialogue&&!dialogOpen&&!X.busy()){const n=X.nearest
  return npcDialogue.openResident({name:mentor.name,location:'달빛 마을 · 연습실',
   portrait:{src:'assets/job-advancement/mentors.webp',columns:5,index:mentor.index},
   nearby:()=>X.nearest()?.point===mentor,services:[{id:'promotion',name:'전직 상담',run:openNativeNpc}]});
- }if(id&&(!n||npcInteractionKinds.has(n.kind))&&npcDialogue.open(id))return true;}return npcDialogueBase.interact();};
+ }if(id&&(!n||npcInteractionKinds.has(n.kind))&&npcDialogue.open(id)){if(id==='hangyeol'){const q=npcAffinity.questState('hangyeol');if(q?.questAccepted||q?.questDone)giveFishingJournal(true);}return true;}}return npcDialogueBase.interact();};
 X.busy=()=>npcDialogue.busy()||affinityUI.busy()||npcDialogueBase.busy();
 window.getAffinityState=()=>npcAffinity.serialize();
 if(SANTA_HAT_TEST_MODE){

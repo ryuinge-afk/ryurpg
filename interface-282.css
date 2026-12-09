@@ -215,3 +215,4 @@ body.moonlight-game .modal.npc-vn-host :is(.christmas-heading,.ice-heading,.seol
 .npc-talk-notice b{justify-self:start;padding:0 8px;border-radius:9px;background:#3f8f5a;color:#fff;font-size:11px;line-height:1.7}
 .npc-talk-notice[data-kind=info] b{background:#b98a2e}
 @keyframes npc-notice-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#fishingJournal .fj-best{font-size:13px;color:#2f5546}

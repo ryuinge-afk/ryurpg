@@ -19,11 +19,14 @@ window.RYU_ANGLING_DATA=(()=>{
  const maxXP=Array.from({length:49},(_,i)=>required(i+1)).reduce((a,b)=>a+b,0);
  function progress(xp){let total=Math.min(maxXP,integer(xp)),rest=total,level=1;while(level<50&&rest>=required(level)){rest-=required(level);level++;}return{level,xp:total,current:level===50?0:rest,needed:level===50?0:required(level)};}
  function normalize(old,legacy=0){const xp=progress(old?.xp??integer(legacy)*10).xp,lv=progress(xp).level,owned=rods.filter(r=>r.id==='bamboo'||Array.isArray(old?.owned)&&old.owned.includes(r.id)).map(r=>r.id);return{version:1,xp,owned,rod:rods.find(r=>r.id===old?.rod&&owned.includes(r.id)&&r.level<=lv)?.id||'bamboo',bait:baits.find(b=>b.id===old?.bait&&b.level<=lv)?.id||'baitDough',starter:old?.starter===true,seen:[...new Set((Array.isArray(old?.seen)?old.seen:[]).filter(id=>RYU_AQUATIC.byId[id]))],catches:integer(old?.catches??legacy),...journal(old)};}
- // 낚시 도감: every catch with its date, size, kind and place (latest 300), plus each kind's best size and count.
- function journal(old){const ok=id=>!!RYU_AQUATIC.byId[id],num=v=>Number.isFinite(Number(v))?Number(v):0;
-  const log=(Array.isArray(old?.log)?old.log:[]).filter(e=>e&&ok(e.id)&&num(e.size)>0).map(e=>({id:e.id,size:Math.round(num(e.size)*10)/10,at:num(e.at),place:String(e.place||'').slice(0,40)})).slice(-300);
-  const best={},counts={};for(const [id,v] of Object.entries(old?.best||{}))if(ok(id)&&num(v)>0)best[id]=Math.round(num(v)*10)/10;for(const [id,v] of Object.entries(old?.counts||{}))if(ok(id))counts[id]=integer(v);
-  return{log,best,counts};}
+ // 낚시 도감 keeps only each kind's best catch (size, date and place) and how many were caught.
+ function journal(old){const ok=id=>!!RYU_AQUATIC.byId[id],num=v=>Number.isFinite(Number(v))?Number(v):0,best={},counts={};
+  const oldLog=Array.isArray(old?.log)?old.log:[];
+  for(const [id,v] of Object.entries(old?.best||{})){if(!ok(id))continue;const size=num(typeof v==='object'?v?.size:v);if(size<=0)continue;
+   const at=typeof v==='object'?num(v.at):num(oldLog.find(e=>e?.id===id&&num(e.size)===size)?.at),place=String((typeof v==='object'?v.place:oldLog.find(e=>e?.id===id&&num(e.size)===size)?.place)||'').slice(0,40);
+   best[id]={size:Math.round(size*10)/10,at,place};}
+  for(const [id,v] of Object.entries(old?.counts||{}))if(ok(id))counts[id]=integer(v);
+  return{best,counts};}
  // Size is rolled at the bite: small ones are common, big ones are rare (and fight harder).
  function sized(f){if(!f?.size)return f;const [a,b]=f.size,ratio=Math.pow(Math.random(),2.3);return{...f,sizeRatio:ratio,size:Math.round((a+(b-a)*ratio)*10)/10,range:f.size};}
  function table(mode,level,rod,bait){const pool=RYU_AQUATIC.pools[mode]||RYU_FISH,bonus=(Math.max(1,Math.min(50,level))-1)*.015+rod.boost+bait.boost;const rows=pool.map(f=>({...f,adjusted:f.weight*(1+bonus*[0,.35,1,2,3.5][rarities.indexOf(f.rarity)])})),sum=rows.reduce((n,f)=>n+f.adjusted,0);return rows.map(f=>({...f,probability:f.adjusted/sum}));}
