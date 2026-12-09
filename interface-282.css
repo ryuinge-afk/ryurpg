@@ -245,7 +245,7 @@ body .ryu-confirm-yes{color:#fff4e6;background:#9b4a35;border:1px solid #7d3a29}
    bottom-left with its lower edge on the window's bottom line. Choices and buttons sit at the bottom of
    the window, and 돌아가기 is always the last button. Quest windows opened from a conversation match it.
    Sizes are divided by the PC interface zoom so nothing runs off the screen. */
-body.moonlight-game #npcDialogue>.dialog-card.npc-vn{--npc-h:min(475px,calc(100vh / var(--game-ui-zoom,1) - 40px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:min(380px,var(--npc-h));height:var(--npc-use);max-height:none;align-items:end;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+body.moonlight-game #npcDialogue>.dialog-card.npc-vn{--npc-h:min(475px,calc(100vh / var(--game-ui-zoom,1) - 40px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:min(380px,var(--npc-h));height:auto;max-height:none;align-items:end;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
 #npcDialogue .npc-vn .npc-figure{align-self:end;height:var(--bust-h);pointer-events:none}
 #npcDialogue .npc-vn .npc-avatar{width:100%;height:100%}
 #npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){object-fit:contain;object-position:center bottom;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
@@ -288,3 +288,12 @@ body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options{flex
 body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>button:not([data-npc-choice="back"]){white-space:nowrap;flex:0 1 auto}
 @media (max-width:560px){body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>button:not([data-npc-choice="back"]){flex:1 1 auto}}
 body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="endTalk"]{grid-column:1/-1}
+/* PC: the upper body is larger and stands further to the bottom-left; the conversation and quest windows sit
+   at the bottom of the screen with the character's lower edge on the window's bottom line. */
+@media (min-width:561px){
+ body.moonlight-game #npcDialogue:not(.hidden){align-items:end;padding-bottom:14px}
+ body.moonlight-game .modal.npc-vn-host:not(.hidden){align-content:end;padding-bottom:14px}
+ body.moonlight-game #npcDialogue>.dialog-card.npc-vn,body.moonlight-game .modal.npc-vn-host{--bust-h:min(560px,calc(100vh / var(--game-ui-zoom,1) - 24px))}
+ #npcDialogue .npc-vn .npc-figure,body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{position:relative;z-index:0}
+ #npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){position:absolute;left:-110px;right:auto;top:auto;bottom:0;width:calc(100% + 110px);height:100%;max-width:none}
+}
