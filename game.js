@@ -470,19 +470,31 @@ function questMarkFor(name){
  let mark=null;try{mark=computeQuestMark(name);}catch{mark=null;}
  questMarkMemo.set(name,mark);return mark;
 }
+// The bubble and its ?/! are painted once into one small picture, so the bob moves them as a single piece.
+const questMarkArt={};
+function questMarkSprite(mark){
+ const ready=!document.fonts||document.fonts.check('900 15px "Noto Sans KR"');
+ if(questMarkArt[mark]&&(questMarkArt[mark].ready||!ready))return questMarkArt[mark];
+ const s=3,w=22,h=22,pad=2,W=w+pad*2,H=h+pad*2+7,c=document.createElement('canvas');c.width=W*s;c.height=H*s;
+ const g=c.getContext('2d');g.scale(s,s);g.translate(W/2,pad+h/2);g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle=mark==='!'?'#fff3c4':'#fffdf4';g.strokeStyle=mark==='!'?'#b8862a':'#6b775a';g.lineWidth=1.4;
+ g.beginPath();g.roundRect(-w/2,-h/2,w,h,7);g.fill();g.stroke();
+ g.beginPath();g.moveTo(-4,h/2-.5);g.lineTo(0,h/2+6);g.lineTo(4,h/2-.5);g.fill();g.stroke();
+ g.fillStyle=mark==='!'?'#fff3c4':'#fffdf4';g.fillRect(-3.3,h/2-2.2,6.6,2);
+ g.font='900 15px "Noto Sans KR",sans-serif';g.fillStyle=mark==='!'?'#c0610f':'#2f6c58';g.fillText(mark,0,1);
+ return questMarkArt[mark]={c,W,H,ox:W/2,oy:pad+h/2,ready};
+}
 function drawQuestMarks(){
  if(!questMarks.size)return;
- ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  for(const {x,y,mark} of questMarks.values()){
-  const bob=Math.sin(clock*3+x*.01)*2,cy=y-29+bob,w=22,h=22;
-  ctx.fillStyle=mark==='!'?'#fff3c4':'#fffdf4';ctx.strokeStyle=mark==='!'?'#b8862a':'#6b775a';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.roundRect(x-w/2,cy-h/2,w,h,7);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(x-4,cy+h/2-.5);ctx.lineTo(x,cy+h/2+6);ctx.lineTo(x+4,cy+h/2-.5);ctx.fill();ctx.stroke();
-  ctx.font='900 15px "Noto Sans KR",sans-serif';ctx.fillStyle=mark==='!'?'#c0610f':'#2f6c58';ctx.fillText(mark,x,cy+1);
+  const bob=Math.sin(clock*3+x*.01)*2,sp=questMarkSprite(mark);
+  ctx.drawImage(sp.c,x-sp.ox,y-29+bob-sp.oy,sp.W,sp.H);
  }
- ctx.restore();
 }
-function text(t,x,y,size=12,color='#f1e6bd',align='center'){if(size<=14){labelSpots.set(t,{x,y});const mark=started&&questMarkFor(t);if(mark)questMarks.set(t,{x,y,mark});else RYU_AMBIENT.note(ctx,t,x,y);}ctx.font=`${size}px "Noto Sans KR",sans-serif`;ctx.textAlign=align;ctx.fillStyle='#172820aa';ctx.fillText(t,x+1,y+1);ctx.fillStyle=color;ctx.fillText(t,x,y);}
+// NPC name tags share one style everywhere: bold cream letters with a dark outline.
+const npcLabelCache=new Map();
+function isNpcLabel(t,color){if(color==='npc')return true;if(typeof t!=='string')return false;if(npcLabelCache.has(t))return npcLabelCache.get(t);const reg=window.RYU_NPC_AFFINITY;if(!reg?.findByName)return /^트레저헌터 /.test(t);const v=/^트레저헌터 /.test(t)||reg.findByName(t)?.name===t;npcLabelCache.set(t,v);return v;}
+function text(t,x,y,size=12,color='#f1e6bd',align='center'){if(size<=14){labelSpots.set(t,{x,y});const mark=started&&questMarkFor(t);if(mark)questMarks.set(t,{x,y,mark});else RYU_AMBIENT.note(ctx,t,x,y);}if(size<=14&&isNpcLabel(t,color)){ctx.save();ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.textAlign=align;ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='#0f1d19e8';ctx.strokeText(t,x,y);ctx.fillStyle='#fff3cf';ctx.fillText(t,x,y);ctx.restore();return;}ctx.font=`${size}px "Noto Sans KR",sans-serif`;ctx.textAlign=align;ctx.fillStyle='#172820aa';ctx.fillText(t,x+1,y+1);ctx.fillStyle=color;ctx.fillText(t,x,y);}
 function prop(o){const{x,y}=o;
 if(o.type==='tree')return tree(o);if(o.type==='house')return house(o);
 if(o.type==='rock'){const remaining=Math.max(0,(o.shakeUntil||0)-Date.now()),offset=remaining?Math.sin((320-remaining)*.11)*Math.min(6,remaining/22):0;if(worldSprite('rock',x+offset,y+3,72*o.size,55*o.size))return;}
@@ -1342,7 +1354,7 @@ function rnbHomingTarget(){return autoTarget&&!autoTarget.dead&&autoTarget.hp>0?
 function shoot(damage,delay=0,style='note',target=null){const [dx,dy]=vector(p.dir);const homing=target||(style==='rnb'||job==='rnb'?rnbHomingTarget():null);
  if(homing){const vx=homing.x-p.x,vy=homing.y-p.y;if(Math.abs(vx)>Math.abs(vy)*1.2)p.dir=vx<0?'W':'E';else p.dir=vy<0?'N':'S';}
  const [fx,fy]=vector(p.dir);projectiles.push({x:p.x+fx*16,y:p.y-20+fy*6,dx:homing?fx:dx,dy:homing?fy:dy,damage,delay,life:homing?1.6:.8,maxLife:homing?1.6:.8,style,trail:[],target:homing,lift:job==='rnb'||style==='rnb'?30:0});}
-function skill(id='vocalist'){if(sleepRemaining()||duckRiding())return;if(id!=='vocalist'&&id!==job)return;const cooldown=id==='vocalist'?'skill':'classSkill';if(!started||paused||dialogOpen||(X.inside()&&!combatHere())||X.busy()||skillMotion>0||p[cooldown]>0)return;if(!equipment.weapon){toast('무기를 장착해야 공격할 수 있습니다.');return;}if(riding()){const name=MOUNTS[activeMount].name;activeMount=null;autoRoute=null;save();toast(`전투를 위해 ${name}에서 내렸습니다.`);return;}if(M?.frontiers?.dismount()){toast('전투를 위해 낙타에서 내렸습니다.');return;}const j=skillProgress.scale(id+':active',RYU_JOBS[id]);if(p.mp<j.mp){toast('MP가 부족합니다.');return;}idleRecovery=0;p.mp-=j.mp;p[cooldown]=skillCooldown(id);
+function skill(id='vocalist'){if(sleepRemaining()||duckRiding())return;if(id!=='vocalist'&&id!==job)return;const cooldown=id==='vocalist'?'skill':'classSkill';if(!started||paused||dialogOpen||(X.inside()&&!combatHere()&&(townBase.inside()||(typeof CH!=='undefined'&&CH?.active?.())))||X.busy()||skillMotion>0||p[cooldown]>0)return;if(!equipment.weapon){toast('무기를 장착해야 공격할 수 있습니다.');return;}if(riding()){const name=MOUNTS[activeMount].name;activeMount=null;autoRoute=null;save();toast(`전투를 위해 ${name}에서 내렸습니다.`);return;}if(M?.frontiers?.dismount()){toast('전투를 위해 낙타에서 내렸습니다.');return;}const j=skillProgress.scale(id+':active',RYU_JOBS[id]);if(p.mp<j.mp){toast('MP가 부족합니다.');return;}idleRecovery=0;p.mp-=j.mp;p[cooldown]=skillCooldown(id);
  skillVariant=null;skillMotionJob=id;skillMotionTotal=id==='rock'?.9:id==='rnb'?.78:.72;skillMotion=skillMotionTotal;p.attack=0;p.action='attack';p.anim=0;p.hit=true;pendingSkill={job:id,power:skillPower(id),info:{...j}};
  effects.push({x:p.x,y:p.y,t:skillMotionTotal,total:skillMotionTotal,type:'skill',job:id,dir:p.dir});online.action('skill',id,skillMotionTotal);RYU_TRANSIT.sound('skill',id);if(id==='vocalist')villageFieldGuide.event('voice');save();}
 function castBreeze(){
@@ -1625,10 +1637,10 @@ window.RYU_CONSUMABLE_INFO=(id,name)=>{
  return consumableDetails(id);
 };
 // The item window shows three lines: what kind of item it is (회복약, 요리, 하의, 재료…), its description, then its effect.
-// Quest windows share one layout: the speech first, then 원하는 것, 진행 and 보상, each under its own tag.
+// Quest windows share one layout: the speech first, then 목표, 진행 and 보상, each under its own tag.
 window.RYU_QUEST_PARTS=(parent,parts)=>{
  const wrap=document.createElement('div');wrap.className='quest-parts';
- for(const [title,lines] of [['원하는 것',parts.want],['진행',parts.progress],['보상',parts.reward]]){
+ for(const [title,lines] of [['목표',parts.want],['진행',parts.progress],['보상',parts.reward]]){
   const list=(Array.isArray(lines)?lines:[lines]).filter(Boolean);if(!list.length)continue;
   const sec=document.createElement('section'),h=document.createElement('h4');sec.className='quest-part-block';sec.dataset.part=title;h.className='quest-part-title';h.textContent=title;sec.append(h);
   for(const line of list){if(line instanceof Node){sec.append(line);continue;}const p=document.createElement('p');p.textContent=line;sec.append(p);}
@@ -2088,7 +2100,7 @@ function questRecords(){
  add({name:'첫 번째 전직',owner:'보컬 코치 유진',waiting:level<20,detail:'연습실의 전직관 중 한 명을 골라 전직하기 · 보상 최대 HP·MP +10%'},'job:first','village','연습실',job!=='vocalist');
  side.push(...journey.localRows(),...RYU_NPC_AFFINITY.npcs.map(npc=>journey.bondInfo(npc.id)));
  const pinned=side.filter(q=>q.state==='available'||q.state==='active').map(questTrackingRow);
- const main=journey.currentMain();if(main)pinned.unshift(questTrackingRow(main));
+ const main=journey.currentMain();if(main){const row=questTrackingRow(main);for(let i=pinned.length-1;i>=0;i--)if(pinned[i].name===row.name)pinned.splice(i,1);pinned.unshift(row);}
  questCache={day,side,native,pinned,at:performance.now()};return questCache;
 }
 for(const b of document.querySelectorAll('#questPanel [data-kind]'))b.onclick=()=>{if(questLogKind===b.dataset.kind)return;questLogKind=b.dataset.kind;questLogTab='available';renderQuestLog();$('#questLog').scrollTop=0};
@@ -3288,7 +3300,7 @@ function journeyNear(id){
  return !!M.frontiers.active()&&M.frontiers.nearest()?.point?.name===id;
 }
 journey=RYU_JOURNEY.create(saved?.journey,{
- level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
+ firstJob:()=>job!=='vocalist',level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
  exchange:(cost,out)=>{if(lifeExchange(cost,out,null,1,true))return true;toast('재료와 인벤토리 공간을 확인해야 합니다.');return false;},
  treasure:()=>TD?{done:TD.debug().quest===2,row:TD.questRow()}:{done:false,row:null},goals:id=>questGoals(id),
  nativeDone:key=>key==='forest'?quest===2:key==='echo'?M.rift.quest().status===2:M.frontiers.nativeDone(key),

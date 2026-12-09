@@ -300,7 +300,7 @@ window.RYU_RETRO_SCHOOL=(()=>{
      }
     }
     for(const n of residents(night()))actors.push({y:n.y,draw:()=>{
-     api.shadow(n.x,n.y,16,6);sprite(c,api.image,n.id,n.x,n.y,88,true);api.text(n.name,n.x,n.y-98,10,'#f3dba9');
+     api.shadow(n.x,n.y,16,6);sprite(c,api.image,n.id,n.x,n.y,88,true);api.text(n.name,n.x,n.y-98,10,'npc');
     }});
    }else for(const m of enemies())actors.push({y:m.y,draw:()=>drawMob(m)});
    actors.push(...(api.onlineActors?.()||[]),{y:p.y,draw:hero});

@@ -131,7 +131,7 @@ body.moonlight-game #npcDialogue .npc-vn .panel-close{z-index:2}
 #purchaseReview .purchase-description .item-mechanics{display:block;margin-top:10px;padding-top:9px;border-top:1px dashed #c7b98b;color:#2f5546;font-weight:600}
 #purchaseReview .purchase-description .item-mechanics b{display:inline-block;margin-right:7px;padding:0 6px;border-radius:3px;background:#2f5546;color:#fff4d8;font-size:11px;font-weight:700}
 
-/* v291 quest windows: speech first, then 원하는 것 / 진행 / 보상 blocks under tag headings. */
+/* v291 quest windows: speech first, then 목표 / 진행 / 보상 blocks under tag headings. */
 .quest-parts{display:grid;gap:9px;margin:12px 0 6px;text-align:left}
 .quest-part-block{padding:9px 11px 8px;border:1px solid #cdbb8f;border-radius:8px;background:#fffaf0b8;text-align:left}
 .quest-part-block p{margin:2px 0!important;font-size:13px;line-height:1.55;color:#3d3426;text-align:left}
@@ -142,3 +142,28 @@ body.moonlight-game #npcDialogue .npc-vn .panel-close{z-index:2}
 #npcDialogue .npc-quest-facts{display:grid;gap:9px}
 #npcDialogue .npc-quest-facts section{display:block;padding:9px 11px 8px;border:1px solid #cdbb8f;border-radius:8px;background:#fffaf0b8}
 #npcDialogue .npc-quest-objectives li{grid-template-columns:1.4em 1fr}
+
+/* v293 NPC windows: no place line above the name, and quest windows opened from a conversation
+   take the conversation's exact size with the same character standing on the left. */
+body.moonlight-game .npc-place{display:none!important}
+body.moonlight-game .modal.npc-vn-host{--npc-h:min(440px,calc(100dvh - 40px));--npc-l:.38}
+body.moonlight-game .modal.npc-vn-host:not(.hidden){display:flex;flex-direction:row;align-items:center;justify-content:center}
+body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{flex:none;box-sizing:border-box;width:calc(min(820px,100%)*var(--npc-l));height:var(--npc-h);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 16px #0008)}
+body.moonlight-game .modal.npc-vn-host>:is(.dialog-card,.town-panel){flex:none;box-sizing:border-box;width:calc(min(820px,100%)*(1 - var(--npc-l)))!important;max-width:none!important;min-width:0!important;height:var(--npc-h)!important;max-height:none!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;border-width:2px!important;border-radius:12px!important}
+body.moonlight-game .modal.npc-vn-host :is(.ml-window-kicker,.eyebrow,.christmas-heading small,.ml-dialog-portrait,#christmasPortrait,#icePortrait,#seollalPortrait,.affinity-portrait){display:none!important}
+body.moonlight-game .modal.npc-vn-host :is(.christmas-heading,.ice-heading,.seollal-heading){display:block;min-height:0}
+@media (max-width:520px){
+ body.moonlight-game .modal.npc-vn-host{--npc-h:min(540px,calc(100dvh - 150px));--npc-l:.35}
+}
+
+/* v293 quest tracker: a flag just left of each ✕, on the same line. The guided quest's flag stands up
+   (red arrow at the feet); the other tracked quests keep their flags lying on the ground until one is tapped. */
+#statusDock #questTracker article{padding-right:46px!important}
+#statusDock #questTracker article>.quest-guide-flag{position:absolute!important;top:2px!important;right:23px!important;transform:none!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;padding:0!important;margin:0!important;line-height:0!important;border:1px solid #d0bc8355!important;border-radius:3px!important;background:#17382e!important;color:#8fa596!important;cursor:pointer;overflow:hidden!important}
+#statusDock #questTracker article>.quest-guide-flag svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg) translateX(-2px);transition:transform .18s}
+#statusDock #questTracker article>.quest-guide-flag .flag-cloth{fill:currentColor;fill-opacity:.45}
+#statusDock #questTracker article>.quest-guide-flag[data-on=true]{background:#7b1d1d!important;border-color:#e8a29a!important;color:#ffe3dc!important}
+#statusDock #questTracker article>.quest-guide-flag[data-on=true] svg{transform:none}
+#statusDock #questTracker article>.quest-guide-flag[data-on=true] .flag-cloth{fill:#f0534a;fill-opacity:1}
+#statusDock #questTracker article[data-guided=true]{box-shadow:inset 3px 0 0 #d94a3e}

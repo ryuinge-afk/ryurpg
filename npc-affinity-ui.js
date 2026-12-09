@@ -35,7 +35,7 @@ window.createNpcAffinityUI = function(api) {
       const speech = asking ? '<blockquote class="affinity-speech">' + esc(asking) + '</blockquote>' : v.questAccepted && guide ? '<blockquote class="affinity-speech">' + esc(acceptedNow===selected ? guide.acceptLine(selected,npc.quest) : (entries.every(([id,n])=>have(id)>=n) && goals.every(g=>g.done) ? '다 모았군요! 건네주시면 바로 받을게요.' : guide.acceptLine(selected,npc.quest))) + '</blockquote>' : '';
       const contents = speech + '<section class="affinity-section"><h3>' + esc(npc.quest.name) + '</h3>' +
         '<div class="quest-part"><h4>설명</h4><p>' + esc(npc.quest.desc) + '</p></div>' +
-        '<div class="quest-part" data-part="원하는 것"><h4>원하는 것</h4><div class="affinity-cost">' + goals.map(g => '<span class="'+(g.done?'':'missing')+'">'+(g.done?'✓ ':'')+esc(g.label)+(g.need?' '+Math.min(g.have,g.need)+' / '+g.need:'')+'</span>').join('') + entries.map(([id,n]) => '<span data-item="'+esc(id)+'" class="'+(have(id)<n?'missing':'')+'">'+item(id)+' '+Math.min(have(id),n)+' / '+n+'</span>').join('') + '</div>' +
+        '<div class="quest-part" data-part="목표"><h4>목표</h4><div class="affinity-cost">' + goals.map(g => '<span class="'+(g.done?'':'missing')+'">'+(g.done?'✓ ':'')+esc(g.label)+(g.need?' '+Math.min(g.have,g.need)+' / '+g.need:'')+'</span>').join('') + entries.map(([id,n]) => '<span data-item="'+esc(id)+'" class="'+(have(id)<n?'missing':'')+'">'+item(id)+' '+Math.min(have(id),n)+' / '+n+'</span>').join('') + '</div>' +
         (hints.length ? '<ul class="quest-hints">' + hints.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : '') + '</div>' +
         (gain||xp?'<div class="quest-part" data-part="보상"><h4>보상</h4><p>'+[gain?'친밀도 +'+gain:'',xp?'경험치 '+xp:''].filter(Boolean).join(' · ')+'</p></div>':'')+'<button data-action="quest" '+(disabled?'disabled':'')+'>' + (v.questAccepted?'재료 건네기':'퀘스트 수락') + '</button></section>';
     detail.insertAdjacentHTML('beforeend',contents);
@@ -61,7 +61,7 @@ window.createNpcAffinityUI = function(api) {
     if(!opened)previousFocus=document.activeElement;
     selected=id;acceptedNow='';
     api.openModal();opened=true;model.meet(id);
-    panel.querySelector('.npc-place').textContent=identity?.location || npc.location;
+    panel.querySelector('.npc-place').textContent='';panel.querySelector('.npc-place').hidden=true;
     panel.querySelector('h2').textContent=(identity?.name || npc.name)+'의 부탁';
     panel.classList.remove('hidden');status.textContent='';render();body.scrollTop=0;schedule();
     panel.querySelector('.panel-close').focus({preventScroll:true});return true;

@@ -154,7 +154,7 @@ window.createFrontiers=function(api,old={},travel){
   const game=id==='retroArcade'&&nearest();if(game?.kind==='retroGame')api.text(game.point.label,game.point.x,game.point.y-20,12,'#fff0c6');
   const actors=seoul.objects[id].filter(o=>!o.overhead&&api.worldVisible(o.x,o.y,o.width,o.height)).map(o=>({y:o.y,draw:()=>seoul.sprite(c,api.image,o)}));
   for(const npc of seoul.residents[id])if(api.worldVisible(npc.x,npc.y+12,180,126))actors.push({y:npc.y,draw:()=>{
-   api.shadow(npc.x,npc.y,16,6);seoul.actor(c,api.image,npc);api.text(npc.name,npc.x,npc.y-98,11,'#fff0c6');
+   api.shadow(npc.x,npc.y,16,6);seoul.actor(c,api.image,npc);api.text(npc.name,npc.x,npc.y-98,11,'npc');
   }});
   actors.push(...(['seoul','chinaTown','japanTown'].includes(id)?(api.travelActors?.()||[]):[]),...(api.onlineActors?.()||[]),{y:p.y,draw:hero});
   actors.sort((a,b)=>a.y-b.y).forEach(actor=>actor.draw());
@@ -175,7 +175,7 @@ window.createFrontiers=function(api,old={},travel){
   const actors=era.objects[id].map(o=>({y:o.y,draw:()=>{if(o.foot)api.shadow(o.x,o.y-2,Math.min(o.w*.35,o.foot),Math.min(12,o.depth*.22));era.scenery(c,api.image,o);}}));
   for(const npc of era.residents[id])actors.push({y:npc.y,draw:()=>{
    api.shadow(npc.x,npc.y,16,6);era.resident(c,api.image,id,npc);
-   api.text(npc.name,npc.x,npc.y-96,11,'#f8dfab');
+   api.text(npc.name,npc.x,npc.y-96,11,'npc');
   }});
   if(id==='retro'){const g=school.retroGate;RYU_TRANSIT.portal(c,g.x,g.y,94);api.text(g.name,g.x,g.y-27,11,'#fff0bc');}
   if(id==='retro')actors.push({y:era.kids.y,draw:()=>era.drawKids(c,api.image,time)});
@@ -184,7 +184,7 @@ window.createFrontiers=function(api,old={},travel){
   if(id==='retro')era.steam(c,time);
  }
 
- function hud(){if(state.region==='seollal')return Y.hud();if(!state.region)return;if(state.region==='ice')return I.hud();if(state.region==='christmas')return C.hud();const village=seoul.has(state.region)||era.has(state.region)||state.region==='school',n=nearest();$('#attack').disabled=false;$('#skill').disabled=village||!api.canCast('vocalist');$('#classSkill').disabled=village||!api.canCast(api.currentJob());$('#region').textContent=names[state.region];$('#worldClock').textContent=seoul.has(state.region)?(seoulNight()>.7?'밤':seoulNight()>.1?'황혼':'낮'):state.region==='star'?'별이 머무는 밤':state.region==='desert'?'모래바람':state.region==='joseon'?'조선의 장날':state.region==='retro'?'1988–1995':state.region==='school'?(schoolZone.night()?'저녁 · 교사 입장 가능':'낮 · 수업 중'):state.region==='schoolAnnex'?'권장 Lv.90':state.region==='schoolNight'?'권장 Lv.95':'서리 내린 길';$('.location small').textContent='';const b=$('#attack');b.querySelector('b').textContent=n?.label||'공격';b.querySelector('small').textContent='SPACE';b.classList.toggle('context-action',!!n);if(village)b.setAttribute('aria-label',n?.label||'공격');$('#contextHint').classList.remove('show');}
+ function hud(){if(state.region==='seollal')return Y.hud();if(!state.region)return;if(state.region==='ice')return I.hud();if(state.region==='christmas')return C.hud();const village=seoul.has(state.region)||era.has(state.region)||state.region==='school',n=nearest();$('#attack').disabled=false;$('#skill').disabled=!api.canCast('vocalist');$('#classSkill').disabled=!api.canCast(api.currentJob());$('#region').textContent=names[state.region];$('#worldClock').textContent=seoul.has(state.region)?(seoulNight()>.7?'밤':seoulNight()>.1?'황혼':'낮'):state.region==='star'?'별이 머무는 밤':state.region==='desert'?'모래바람':state.region==='joseon'?'조선의 장날':state.region==='retro'?'1988–1995':state.region==='school'?(schoolZone.night()?'저녁 · 교사 입장 가능':'낮 · 수업 중'):state.region==='schoolAnnex'?'권장 Lv.90':state.region==='schoolNight'?'권장 Lv.95':'서리 내린 길';$('.location small').textContent='';const b=$('#attack');b.querySelector('b').textContent=n?.label||'공격';b.querySelector('small').textContent='SPACE';b.classList.toggle('context-action',!!n);if(village)b.setAttribute('aria-label',n?.label||'공격');$('#contextHint').classList.remove('show');}
  function points(id=state.region){if(seoul.has(id))return [...seoul.landmarks[id],...seoul.residents[id]];if(id==='seollal')return Y.points();if(id==='ice')return I.points();if(id==='christmas')return C.points();if(school.has(id))return school.mapPoints(id,schoolZone.night());if(era.has(id))return id==='retro'?[school.retroGate,...era.points(id)]:era.points(id);return id==='desert'?[{x:-1500,y:45,name:'달빛 마을',portal:true},{...era.desertGate,name:era.names.joseon,portal:true,atlasView:'joseon',note:'동쪽 길을 따라 솔바람 고을로 이동'},{...merchant,name:'나디르의 상단',note:'잡화 구매·판매 · 반복 토벌 의뢰'},{...camelSpot,name:'낙타 타는 곳'},{x:950,y:-200,name:'오아시스'}]:id==='star'?[RYU_WATER_SPOTS.point('star'),{x:0,y:820,name:'초원갈림길',portal:true},{x:0,y:-100,name:'별빛 관측소'},{x:0,y:210,name:'별자리 광장'},{...astronomer,name:'별지기 세라'}]:[{x:1490,y:110,name:'초원갈림길',portal:true},{x:-680,y:-230,name:'눈꽃 산장'},{x:100,y:-610,name:'눈보라 갈림길',portal:true,atlasView:'ice',atlasScene:'blizzard',note:'북쪽으로 더 올라가면 얼음 마을 · 얼음성 · 대장간 · 얼음동굴'},{x:100,y:820,name:'남쪽 눈길',portal:true},{x:-1490,y:110,name:'크리스마스 마을',portal:true}];}
  function mini(mark){
   const id=state.region;

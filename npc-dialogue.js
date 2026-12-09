@@ -162,7 +162,27 @@ function locationSpeech(person) {
   function dayNumber() { return Math.floor((Date.now() + 9 * 3600000) / 86400000); }
   function today() { return bondView()?.day ?? dayNumber(); }
   function near() { return person?.nearby() === true; }
+  // Quest windows that open from a conversation keep the conversation's size and character.
+  const questPanes = new Set(['christmasDialog','seollalPanel','icePanel','riftDialog','frontierDialog','affinityPanel','townPanel','dialog']);
+  function figureFor(pane) {
+    let fig = pane.querySelector(':scope > .npc-vn-figure');
+    if (!fig) { fig = document.createElement('div'); fig.className = 'npc-vn-figure'; fig.setAttribute('aria-hidden','true'); pane.insertBefore(fig, pane.firstChild); }
+    const key = avatar.dataset.src || '';
+    if (fig.dataset.src === key && fig.childElementCount) return;
+    fig.dataset.src = key; fig.replaceChildren();
+    const source = avatar.hidden ? null : avatar.firstElementChild;
+    if (source?.tagName === 'CANVAS') {
+      const copy = document.createElement('canvas'); copy.width = source.width; copy.height = source.height;
+      copy.getContext('2d').drawImage(source, 0, 0); fig.append(copy);
+    } else if (source?.tagName === 'IMG') fig.append(source.cloneNode());
+  }
+  function hostQuest(pane) {
+    const quest = questPanes.has(pane.id) && (pane.id !== 'townPanel' && pane.id !== 'dialog' || pane.querySelector('.quest-parts'));
+    pane.classList.toggle('npc-vn-host', !!quest);
+    if (quest) figureFor(pane);
+  }
   function clearLinks() {
+    document.querySelectorAll('.npc-vn-host').forEach(el => el.classList.remove('npc-vn-host'));
     document.querySelectorAll('[data-npc-return]').forEach(el => el.remove());
     document.querySelectorAll('.npc-quest-only').forEach(el => el.classList.remove('npc-quest-only'));
   }
@@ -249,17 +269,18 @@ function locationSpeech(person) {
   function showPortrait(art) {
     avatar.hidden = !art;
     if (!art) return;
-    const key = typeof art === 'string' ? art : art.src + '#' + art.index;
+    const key = typeof art === 'string' ? art : art.src + '#' + (art.rect ? art.rect.join(',') : art.index);
     if (avatar.dataset.src === key) return;
     avatar.dataset.src = key; avatar.replaceChildren();
     const img = new Image(); img.alt = ''; img.draggable = false;
     if (typeof art === 'string') { img.src = art; avatar.append(img); return; }
     img.onload = () => {
       if (avatar.dataset.src !== key) return;
-      const width = art.columns ? img.naturalWidth / art.columns : art.cellWidth, height = art.columns ? img.naturalHeight : art.cellHeight;
-      const cell = document.createElement('canvas'); cell.width = Math.round(width); cell.height = height;
+      const r = art.rect || [art.index * (art.columns ? img.naturalWidth / art.columns : art.cellWidth), 0,
+        art.columns ? img.naturalWidth / art.columns : art.cellWidth, art.columns ? img.naturalHeight : art.cellHeight];
+      const cell = document.createElement('canvas'); cell.width = Math.round(r[2]); cell.height = Math.round(r[3]);
       cell.setAttribute('aria-hidden','true');
-      cell.getContext('2d').drawImage(img,art.index * width,0,width,height,0,0,cell.width,cell.height);
+      cell.getContext('2d').drawImage(img,r[0],r[1],r[2],r[3],0,0,cell.width,cell.height);
       avatar.replaceChildren(cell);
     };
     img.src = art.src;
@@ -269,7 +290,7 @@ function locationSpeech(person) {
     const view = bondView(), story = dailyStory(person, day), quests = page === 'quests'||page==='journey';
     const talking = page === 'talk', answer = page === 'answer';
     get('#npcDialogueName').textContent = person.name;
-    get('.npc-place').textContent = person.location || '';
+    get('.npc-place').textContent = ''; get('.npc-place').hidden = true;
     const badge = get('.npc-bond');
     badge.hidden = !view;
     badge.textContent = view ? view.stageName + ' · 친밀도 ' + view.points + ' / ' + view.cap : '';
@@ -298,7 +319,7 @@ function locationSpeech(person) {
       const item=local.find(v=>v.id===selectedQuest&&!v.locked);
       if(!item){showPage('quests');return;}
       topic.textContent=item.title;greeting.hidden=!item.detail;greeting.textContent=item.detail||'';
-      questFacts(facts,'원하는 것',item.objectives,'npc-quest-objectives');
+      questFacts(facts,'목표',item.objectives,'npc-quest-objectives');
       questFacts(facts,'보상',item.rewards,'npc-quest-rewards');
       if(item.action){
         const b=choice(options,'journeyAction',item.action,()=>{
@@ -377,7 +398,8 @@ function locationSpeech(person) {
       if (!watching.has(pane)) {
         watching.add(pane); observer.observe(pane, {attributes:true, attributeFilter:['class'], childList:true, subtree:true});
       }
-      const inner = pane.firstElementChild;
+      hostQuest(pane);
+      const inner = pane.querySelector(':scope > :not(.npc-vn-figure)');
       if (!inner || inner.querySelector('[data-npc-return]')) continue;
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.npcReturn = ''; b.className = 'npc-return'; b.textContent = '대화로 돌아가기'; b.onclick = back;
