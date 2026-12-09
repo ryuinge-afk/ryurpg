@@ -99,6 +99,6 @@
  rule('감성적인,낭만적인','storyMinutes',30,'스토리 플레이 30분');rule('찌질한,서투른','kills',10,'몬스터 10마리 처치');rule('분노한,담대한,용감한','kills',100,'몬스터 100마리 처치');rule('지루한,여유로운','fishingXP',150,'낚시 경험치 150 획득');rule('감각적인,섬세한','chapters',2,'챕터 2 완료');rule('소심한,신중한','level',15,'레벨 15 달성');
  rule('차분한,고요한','fishingXP',90,'낚시 경험치 90 획득');rule('따뜻한,포근한','craftXP',60,'생산 경험치 60 획득');rule('다정한,친구,동행자','friends',3,'친구 3명 추가');rule('빛나는,반짝이는','level',25,'레벨 25 달성');rule('씩씩한,끈질긴','kills',250,'몬스터 250마리 처치');rule('날렵한,자유로운,바람지기,방랑자','storyMinutes',60,'스토리 플레이 1시간');rule('성실한,부지런한','attendance',7,'출석 보상 7회 수령');rule('몽환적인,꿈꾸는,꿈지기','chapters',3,'챕터 3 완료');rule('열정적인,노래하는,보컬','chapters',1,'챕터 1 완료');rule('노련한,장인','level',50,'레벨 50 달성');rule('호기심많은,탐험가,개척자','chapters',3,'챕터 3 완료');rule('장난스러운,씩웃는','attendance',5,'출석 보상 5회 수령');rule('단단한,수호자','kills',400,'몬스터 400마리 처치');
  rule('연주자,댄서','chapters',2,'챕터 2 완료');rule('작곡가,작사가,음유시인','chapters',3,'챕터 3 완료');rule('지휘자,무대지기,관객','chapters',5,'챕터 5 완료');rule('낚시꾼','fishingXP',300,'낚시 경험치 300 획득');rule('요리사,목수','craftXP',150,'생산 경험치 150 획득');rule('정원사','farmXP',150,'텃밭 경험치 150 획득');rule('광부,수집가','gatherXP',150,'채집 경험치 150 획득');rule('상인','level',20,'레벨 20 달성');rule('별지기,달지기','chapters',3,'챕터 3 완료');rule('눈꽃지기','christmasQuests',1,'크리스마스 마을 퀘스트 1개 완료');rule('견습생','level',5,'레벨 5 달성');
- rule('기부왕,병아리','eggDonation',1,'「백 개의 계란 기부」 완료');
+ rule('기부왕,병아리','eggDonation',1,'「계란의 왕」 완료');
  window.RYU_TITLE_REQUIREMENTS=Object.fromEntries(Object.entries(RYU_TITLES).map(([id,t])=>[id,rules[t.name]||{key:'level',target:20,label:'레벨 20 달성'}]));
 })();

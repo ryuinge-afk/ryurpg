@@ -79,7 +79,7 @@ window.RYU_JOURNEY = (() => {
  }
  // Side quests that run through several NPCs. Steps: 0 not started, 1 accepted (go to the giver),
  // 2 heard the request (collect the items), 3 done.
- const SIDE=[{id:'eggDonation',title:'백 개의 계란 기부',level:35,caller:'seoyeon',giver:'eunwoo',item:'egg',need:100,
+ const SIDE=[{id:'eggDonation',title:'계란의 왕',level:35,caller:'seoyeon',giver:'eunwoo',item:'egg',need:100,
   place:'달빛 마을 · 달빛 은행',
   call:'아, 마침 잘 왔어요! 요즘 은행원 은우 씨가 당신을 찾더라고요. 무슨 부탁이 있는 것 같던데… 달빛 은행에 한번 들러 보실래요?',
   ask:'와 주셨군요! 이번에 마을 아이들 아침 급식에 계란을 기부하려고 하는데, 은행 일이 밀려서 도저히 모을 시간이 없어요. 계란 100개만 모아다 주실 수 있을까요? 가져오시면 제가 잘 전달할게요.',

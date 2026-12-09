@@ -52,7 +52,7 @@ window.createAdventureUI=function(api){
 
  let stockJob='vocalist',shopTab='buy',shopCategory='소비',cart={buy:{},sell:{}};
  function renderShop(){return (window.RYU_KEEP_SCROLL||((r,f)=>f()))(panel,renderShopNow);}
- function renderShopNow(){body.className='merchant-split unified-shop';body.replaceChildren();$('#adventureTitle').textContent=({bran:'브란',luna:'루나',nadir:'나디르',market:'종수',seoulMarket:'태윤',night:'수상한 상인',mount:'서연'})[merchant]||'서연';const left=document.createElement('section'),right=document.createElement('section');left.className='merchant-stock';right.className='merchant-bag';left.innerHTML='<h3>상점</h3>';right.innerHTML='<h3>내 인벤토리</h3>';const wallet=RYU_SHOP_UI.gold(api.coins());wallet.classList.add('shop-wallet');body.append(wallet,left,right);
+ function renderShopNow(){body.className='merchant-split unified-shop';body.replaceChildren();$('#adventureTitle').textContent=({bran:'브란',luna:'루나',nadir:'나디르',market:'종수',seoulMarket:'태윤',night:'수상한 상인',mount:'서연',hunter:window.RYU_HUNTER_NAME?.()||'트레저헌터'})[merchant]||'서연';const left=document.createElement('section'),right=document.createElement('section');left.className='merchant-stock';right.className='merchant-bag';left.innerHTML='<h3>상점</h3>';right.innerHTML='<h3>내 인벤토리</h3>';const wallet=RYU_SHOP_UI.gold(api.coins());wallet.classList.add('shop-wallet');body.append(wallet,left,right);
  const products=api.catalog(merchant),owned=api.saleItems().filter(e=>!e.locked);const stock=document.createElement('div');stock.className='shop-stock-list';left.append(stock);
  if(products.some(v=>v.grade)){
   const filter=document.createElement('label'),select=document.createElement('select');
