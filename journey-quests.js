@@ -89,14 +89,16 @@ window.RYU_JOURNEY = (() => {
   {id:'eggDelivery',kind:'deliver',after:'eggDonation',title:'눈길 위의 계란 상자',level:35,giver:'eunwoo',receiver:'noel',item:'eggCrate',
   place:'크리스마스 마을 · 눈꽃 여관',area:'christmas',xpShare:.25,
   ask:'모아 주신 계란은 상자에 차곡차곡 담아 두었어요. 크리스마스 마을 눈꽃 여관의 노엘 씨가 아이들에게 나눠 주기로 했는데… 혹시 배달까지 부탁드려도 될까요? 눈길이 미끄러우니 조심히 가세요!',
-  thanks:'이렇게 많은 계란이라니! 내일 아침엔 아이들에게 따끈한 계란찜을 해 줄 수 있겠어요. 달빛 마을 분들께도 고맙다고 꼭 전해 주세요.'}];
+  thanks:'이렇게 많은 계란이라니! 이 정도면 얼음 마을 아이들까지 불러서 여러 가지 계란 요리를 해 줄 수 있겠어요. 먼 길 배달해 줘서 정말 고마워요. 잠시만 기다려 주면 당신 몫으로도 계란 요리를 해 줄게요. 그동안 바깥 바람 좀 쐬고 와요!',
+  cooked:'기다려 줘서 고마워요! 갓 만든 오믈렛이랑 계란말이예요. 따뜻할 때 먹어요. 아이들도 벌써 줄을 서 있답니다.',
+  gift:{omelette:5,eggRoll:5},giftText:['오믈렛 5개','계란말이 5개']}];
  // Quest-only items (not sold anywhere, worth nothing).
  window.RYU_QUEST_ITEMS={eggCrate:{name:'계란 상자',category:'other',price:0,desc:'크리스마스 마을 아이들에게 보낼 계란 100개가 담긴 상자. 크리스마스 마을 눈꽃 여관의 노엘에게 전해야 한다.'}};
  if(window.RYU_ITEM_ART){RYU_ITEM_ART.names.eggCrate='계란 상자';RYU_ITEM_ART.files.eggCrate='items/eggCrate.svg';RYU_ITEM_ART.byName['계란 상자']='eggCrate';}
  function create(old,api){
   const which=migrateTown(old);
   const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true,called:{},side:{}};
-  for(const q of SIDE){const v=old?.side?.[q.id];if(Number.isInteger(v)&&v>=0&&v<=3)state.side[q.id]=v;}
+  for(const q of SIDE){const v=old?.side?.[q.id];if(Number.isInteger(v)&&v>=0&&v<=(q.kind==='deliver'?4:3))state.side[q.id]=v;}
   for(const t of towns)if(old?.called?.[t.id]===true)state.called[t.id]=true;
   for(const t of towns){
    if(old?.goodwill?.[t.id]===true)state.goodwill[t.id]=true;
@@ -233,8 +235,10 @@ window.RYU_JOURNEY = (() => {
   function currentMain(){const t=towns[state.town];return t?mainInfo(t,state.town):null;}
   const sideStep=id=>state.side[id]||0;
   const sideXP=q=>Math.round((xpAt(q.level+1)-xpAt(q.level))*(q.xpShare||.4));
-  const sideRewards=q=>['경험치 '+sideXP(q),...(q.titles?['칭호 '+q.titles+'개']:[])];
-  const sideOpen=q=>!q.after||sideStep(q.after)>=3;
+  const sideRewards=q=>['경험치 '+sideXP(q),...(q.titles?['칭호 '+q.titles+'개']:[]),...(q.giftText||[])];
+  // A collect quest is done at step 3, a delivery at step 4.
+  const doneAt=q=>q.kind==='deliver'?4:3,sideDoneQ=q=>sideStep(q.id)>=doneAt(q);
+  const sideOpen=q=>!q.after||sideDoneQ(SIDE.find(v=>v.id===q.after));
   function sideInfo(q){
    if(q.kind==='deliver')return deliverInfo(q);
    const step=sideStep(q.id),have=Math.min(q.need,api.count(q.item)||0),base={key:'side:'+q.id,title:q.title,area:'village',rewards:sideRewards(q)};
@@ -244,21 +248,26 @@ window.RYU_JOURNEY = (() => {
    if(step===1)return {...base,state:'active',where:q.place+' · '+personName(q.giver),note:'달빛 은행의 '+personName(q.giver)+' 만나기',progress:[0,1]};
    return {...base,state:'active',where:q.place+' · '+personName(q.giver),note:'계란 '+have+'/'+q.need+' 모아 '+personName(q.giver)+'에게 전하기',progress:[have,q.need]};
   }
-  // A delivery: 0 take the crate from the giver, 1 carry it to the receiver, 3 done.
+  // A delivery: 0 take the crate from the giver, 1 carry it to the receiver, 2 step outside while the food
+  // is cooked, 3 come back to the receiver for the reward, 4 done.
   function deliverInfo(q){
    const step=sideStep(q.id),base={key:'side:'+q.id,title:q.title,area:'village',rewards:sideRewards(q)};
-   if(step>=3)return {...base,state:'complete',area:q.area,where:q.place+' · '+personName(q.receiver)};
+   if(step===2)return {...base,state:'active',area:q.area,where:q.place,note:q.place.split(' · ')[1]+' 밖에 잠시 나갔다 오기',progress:[0,1]};
+   if(step===3)return {...base,state:'active',area:q.area,where:q.place+' · '+personName(q.receiver),note:personName(q.receiver)+'에게 계란 요리 받기',progress:[0,1]};
+   if(step>=4)return {...base,state:'complete',area:q.area,where:q.place+' · '+personName(q.receiver)};
    if(!sideOpen(q)||api.level()<q.level)return {...base,state:'locked',where:'달빛 마을 · 달빛 은행 · '+personName(q.giver)};
    if(step===0)return {...base,state:'available',where:'달빛 마을 · 달빛 은행 · '+personName(q.giver),note:personName(q.giver)+'에게 이야기 듣기'};
    return {...base,state:'active',area:q.area,where:q.place+' · '+personName(q.receiver),note:q.place.split(' · ')[0]+' '+q.place.split(' · ')[1]+'의 '+personName(q.receiver)+'에게 '+RYU_QUEST_ITEMS[q.item].name+' 전하기',progress:[0,1]};
   }
   function deliverChoices(q,npc){
    const step=sideStep(q.id),rewards=sideRewards(q),title=q.title,crate=RYU_QUEST_ITEMS[q.item].name;
-   if(step>=3||!sideOpen(q)||api.level()<q.level)return [];
+   if(step>=4||!sideOpen(q)||api.level()<q.level)return [];
    if(step===0&&npc===q.giver)return [{id:'side-'+q.id+'-take',title,summary:'서브 퀘스트 · '+q.place.split(' · ')[0],detail:q.ask,objectives:[q.place+'의 '+personName(q.receiver)+'에게 '+crate+' 전하기'],rewards,action:'퀘스트 수락',
     run:()=>{if(!api.near(npc)||!api.exchange({},{[q.item]:1}))return false;state.side[q.id]=1;api.save();api.say?.(crate+'를 받았습니다. '+q.place+'의 '+personName(q.receiver)+'에게 전해야 합니다.');return true;}}];
    if(step===1&&npc===q.receiver){const have=api.count(q.item)||0;return [{id:'side-'+q.id+'-give',title,summary:'서브 퀘스트 · '+crate+' 배달',detail:have?personName(q.giver)+' 씨가 보낸 계란이라고요? 어서 들어와요!':'달빛 마을에서 계란이 온다고 들었는데… '+crate+'는 어디 있나요?',objectives:[crate+' '+Math.min(have,1)+' / 1'],rewards,action:crate+' 전달하기',disabled:have<1,
-    run:()=>{if(!api.near(npc)||(api.count(q.item)||0)<1||!api.exchange({[q.item]:1},{}))return false;state.side[q.id]=3;api.reward(sideXP(q));api.save();api.say?.(personName(q.receiver)+': '+q.thanks);return true;}}];}
+    run:()=>{if(!api.near(npc)||(api.count(q.item)||0)<1||!api.exchange({[q.item]:1},{}))return false;state.side[q.id]=2;api.save();api.say?.(personName(q.receiver)+': '+q.thanks);return true;}}];}
+   if(step===3&&npc===q.receiver)return [{id:'side-'+q.id+'-meal',title,summary:'서브 퀘스트 · 계란 요리 받기',detail:q.cooked,objectives:[personName(q.receiver)+'에게 계란 요리 받기'],rewards,action:'계란 요리 받기',
+    run:()=>{if(!api.near(npc))return false;if(!api.grant?.(q.gift)){api.say?.('가방에 자리가 부족합니다. 소비 아이템 칸을 비운 뒤 다시 받아 주세요.');return false;}state.side[q.id]=4;api.reward(sideXP(q));api.save();api.say?.(personName(q.receiver)+': '+q.cooked);return true;}}];
    return [];
   }
   function sideChoices(npc){
@@ -360,7 +369,9 @@ window.RYU_JOURNEY = (() => {
    if(step?.area!==area)return;
    if(++progress.count>=step.count){progress.step++;progress.count=0;}
   }
-  return {sideRows:()=>SIDE.map(sideInfo),sideDone:id=>sideStep(id)>=3,sideStep,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
+  // Step 2 → 3 of a delivery: called once the player has stepped outside the receiver's building.
+  function sideOutside(id){const q=SIDE.find(v=>v.id===id);if(q?.kind==='deliver'&&sideStep(id)===2){state.side[id]=3;api.save();return true;}return false;}
+  return {sideRows:()=>SIDE.map(sideInfo),sideDone:id=>{const q=SIDE.find(v=>v.id===id);return !!q&&sideDoneQ(q);},sideStep,sideOutside,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
    mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(localInfo),
    invitedMerchant:()=>!!state.goodwill.village&&!api.bond('nightMerchant')?.questDone,
    bondXP:festivalStepXP};

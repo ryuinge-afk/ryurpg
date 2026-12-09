@@ -1679,6 +1679,7 @@ window.RYU_ITEM_INFO=(id,name)=>{
   const mount=MOUNTS[id]||Object.values(MOUNTS).find(v=>v.name===name);
   if(mount)return {desc:mount.desc,effect:'탈것 · 이동속도 +'+Math.round((mount.speed-1)*100)+'%'};
   if(id==='egg')return {desc:'닭이 낳은 신선한 계란.',effect:'전투 시 깨진 계란으로 변함'};
+  const shovel=window.RYU_TREASURE_ITEMS?.[id];if(shovel?.category==='shovel')return {desc:shovel.desc,effect:'',durability:{left:shovel.durability,max:shovel.durability}};
   if(id==='brokenEgg')return {desc:'껍데기가 깨져서 속이 흘러나온 계란.',effect:''};
   return window.RYU_CONSUMABLE_INFO(id,name);
  }
@@ -1742,7 +1743,7 @@ function bindItemInteraction(row,entry,onHold,holdLabel){
   e.preventDefault();
   if(suppressClick){suppressClick=false;return;}
   RYU_TRANSIT.sound('item-click');
-  RYU_PURCHASE.open({name:entry.name,itemId:entry.id,desc:itemDescription(entry.id),inspect:true});
+  RYU_PURCHASE.open({name:entry.name,itemId:entry.id,desc:itemDescription(entry.id),inspect:true,...(entry.durability?{durability:entry.durability}:{})});
  };
  row.oncontextmenu=e=>e.preventDefault();
  row.onpointerdown=e=>{
@@ -1856,6 +1857,12 @@ function bindConsumeShortcuts(){
 }
 const ITEM_SLOT_KEYS={...Object.fromEntries(Object.keys(RYU_JOB_WEAPONS.items).map(id=>[id,'weapon'])),...Object.fromEntries(Object.entries(RYU_WEARABLES.items).map(([id,v])=>[id,v.key])),frostMic:'weapon',frostRing:'ring1',santaHat:'helmet',moonMic:'weapon',mic:'weapon',glasses:'helmet',shirt:'top',slacks:'bottom',loafers:'shoes'};
 function equipInventoryItem(id){
+ const shovel=window.RYU_TREASURE_ITEMS?.[id];
+ if(shovel?.category==='shovel'&&TD){
+  if(TD.equipped()===id){toast(shovel.name+'\n이미 장착 중입니다.',2);return;}
+  if(TD.equip(id)){renderInventory('gear');toast(shovel.name+'\n장착',2);}
+  return;
+ }
  if(!ownsGear(id))return;
  const item=ITEMS[id],slot=ITEM_SLOT_KEYS[id];
  if(!item||!slot)return;
@@ -1875,6 +1882,7 @@ function removeEquippedItem(slot){
 function renderInventory(category=inventoryCategory){const picking=shortcutAssignSlot!==null,selectedSlot=shortcutAssignSlot;if(picking)category='consume';const sameTab=inventoryCategory===category;inventoryCategory=category;$('#itemPanel h2').textContent=picking?`단축 슬롯 ${selectedSlot+1} 아이템 선택`:'인벤토리';renderEquipment();$('#inventoryCoinCount').textContent=coins.toLocaleString('ko-KR');RYU_ITEM_ART.paint(document.querySelector('.inventory-wallet .coin-icon'),'coin');for(const tab of document.querySelectorAll('#inventoryTabs button')){const active=tab.dataset.category===category;tab.disabled=picking&&tab.dataset.category!=='consume';tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));}for(const button of document.querySelectorAll('#inventorySort button')){const active=button.dataset.sort===inventorySort;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
  const grid=$('#itemCategoryGrid'),previousScroll=sameTab?grid.scrollTop:0;
  const entries=saleItems().filter(entry=>entry.category===bagCategory(category)&&!(category==='gear'&&entry.locked));
+ if(category==='gear')entries.push(...shovelBagEntries());
  const stackSize=category==='gear'?1:STACK_LIMIT;
  grid.replaceChildren();
  for(const entry of sortInventoryItems(entries)){
@@ -1921,16 +1929,12 @@ function renderInventory(category=inventoryCategory){const picking=shortcutAssig
 bindConsumeShortcuts();
 const EQUIP_SLOTS={aura:'오라',gloves:'장갑',wings:'망또 / 날개',helmet:'머리',ring1:'반지 1',ring2:'반지 2',necklace:'목걸이',earring1:'귀걸이 1',earring2:'귀걸이 2',top:'상의',bottom:'하의',shoes:'신발',weapon:'무기',pick:'피크',rod:'낚싯대',shovel:'삽'};
 const EQUIP_PLACEHOLDER_PATHS={pick:'M12 21.5c-2.6-3.1-7.5-9.4-7.5-14C4.5 4.3 7.8 2.5 12 2.5s7.5 1.8 7.5 5c0 4.6-4.9 10.9-7.5 14zM9.5 7.5h5',rod:'M4 21L19 3M19 3v9c0 3-2 4-4 4M15 16a1.6 1.6 0 1 0 0 .1',shovel:'M14 3l7 7-3 1-2 2-8 8-2-2 8-8 2-2zM4 17l3 3',helmet:'M3 14c0-5 4-9 9-9s9 4 9 9v3h-3l-2 3v-6H8v6l-2-3H3z',top:'M8 3l-5 3-2 5 4 2 2-3v11h10V10l2 3 4-2-2-5-5-3c-1 4-7 4-8 0z',bottom:'M5 3h14l1 18h-6l-2-11-2 11H4z M5 6h14',shoes:'M3 8l4 2 3-3 3 5 5 2c2 0 3 1 3 3v2H3z M3 16h18',weapon:'M9 11a5 5 0 1 1 4 4l-8 6-2-2z M12 6l6 6',aura:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',necklace:'M4 4c0 9 3 12 8 14 5-2 8-5 8-14M9 18l3 4 3-4-3-3z',ring1:'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14M9 4l3-3 3 3-3 4z',ring2:'M12 7a7 7 0 1 0 0 14 7 7 0 0 0 0-14M9 4l3-3 3 3-3 4z',earring1:'M12 3c-5 0-5 6 0 6 7 0 7 12 0 12s-7-10-2-12',earring2:'M12 3c-5 0-5 6 0 6 7 0 7 12 0 12s-7-10-2-12',wings:'M12 18C4 20 1 11 3 4c4 1 7 4 9 9 2-5 5-8 9-9 2 7-1 16-9 14M12 13v8',gloves:'M8 20c-3-3-5-6-5-8 0-2 2-2 4 1V5c0-2 3-2 3 0v5-7c0-2 3-2 3 0v7-5c0-2 3-2 3 0v6-3c0-2 3-2 3 0v7l-3 5z'};
-// Tool slots (rod, shovel, pick) open the same info window as other gear on a tap; its 바꾸기 button opens the chooser.
+// Rod and pick slots open an info window on a tap. The shovel slot works like other gear: tap for info, hold to unequip.
 function toolArt(id,kind){const icon=document.createElement('i');icon.className='purchase-tool-art';if(!id||!RYU_ITEM_ART.paint(icon,id))icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EQUIP_PLACEHOLDER_PATHS[kind]+'"/></svg>';return icon;}
 function openToolInfo(kind,row){
  if(kind==='rod'){const rod=window.RYU_ANGLING?.view()?.rod;if(!rod)return;
   const effect=rod.boost?'희귀 어종 유인 +'+Number((rod.boost*100).toFixed(1))+'%':'';
   RYU_PURCHASE.open({name:rod.name,kind:'낚싯대 · Lv.'+rod.level+'부터 사용',desc:'낚시할 때 쓰는 낚싯대입니다.',effect,inspect:true,plain:true,art:toolArt(rod.id,'rod'),actions:[{label:'바꾸기',run:()=>openRodChooser(row)}]});return;}
- if(kind==='shovel'){const id=TD?.equipped(),item=id&&RYU_TREASURE_ITEMS[id],owned=TD?.owned()||[];
-  if(item){const w=TD.wear(id);RYU_PURCHASE.open({name:item.name,kind:'삽 · 내구도 '+w.left+' / '+w.max,desc:item.desc+' 수리할 수 없고, 내구도를 다 쓰면 부서집니다.',effect:TD.stats(id)+' · 공격 버튼을 2초간 꾹 눌러 땅파기',inspect:true,plain:true,art:toolArt(id,'shovel'),actions:[{label:'바꾸기',run:()=>openShovelChooser(row)}]});}
-  else RYU_PURCHASE.open({name:'삽',kind:'삽 · 비어 있음',desc:owned.length?'가지고 있는 삽을 골라 장착할 수 있습니다.':'삽은 달빛 광장의 트레저헌터 루비에게 받을 수 있습니다. (Lv.8)',inspect:true,plain:true,art:toolArt(null,'shovel'),actions:owned.length?[{label:'장착하기',run:()=>openShovelChooser(row)}]:[]});
-  return;}
  RYU_PURCHASE.open({name:'피크',kind:'피크 · 비어 있음',desc:'피크를 장착하는 칸입니다. 지금은 장착할 수 있는 피크가 없습니다.',inspect:true,plain:true,art:toolArt(null,'pick')});
 }
 function rodSlot(){
@@ -1946,23 +1950,20 @@ function rodSlot(){
 function shovelSlot(){
  const row=document.createElement('div'),icon=document.createElement('i'),copy=document.createElement('div'),label=document.createElement('small'),name=document.createElement('strong');
  const id=TD?.equipped(),item=id&&RYU_TREASURE_ITEMS[id];
- row.dataset.slot='shovel';row.className='equip-slot inspectable rod-slot';row.tabIndex=0;row.setAttribute('role','button');
- icon.setAttribute('aria-hidden','true');if(!id||!RYU_ITEM_ART.paint(icon,id))icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EQUIP_PLACEHOLDER_PATHS.shovel+'"/></svg>';
+ row.dataset.slot='shovel';row.className='equip-slot'+(item?' inspectable equipment-hold':' empty');
+ icon.setAttribute('aria-hidden','true');
+ if(item){const w=TD.wear(id);bindItemInteraction(row,{id,name:item.name,durability:{left:w.left,max:w.max}},()=>{TD.equip(null);renderInventory(inventoryCategory);toast(item.name+'\n장착 해제',2);},'장착 해제');}
+ if(!item||!RYU_ITEM_ART.paint(icon,id))icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+EQUIP_PLACEHOLDER_PATHS.shovel+'"/></svg>';
  label.textContent=EQUIP_SLOTS.shovel;name.textContent=item?.name||'비어 있음';copy.append(label,name);row.append(icon,copy);
- row.setAttribute('aria-label','삽 · '+(item?.name||'비어 있음')+' · 눌러서 상세 정보');
- const open=()=>openToolInfo('shovel',row);row.onclick=open;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
  return row;
 }
-function openShovelChooser(anchor){
- document.querySelector('.rod-chooser')?.remove();if(!TD)return;
- const box=document.createElement('div');box.className='rod-chooser';box.setAttribute('role','menu');
- const title=document.createElement('strong');title.textContent='장착할 삽';box.append(title);
- for(const id of TD.owned()){const v=RYU_TREASURE_ITEMS[id],b=document.createElement('button');b.type='button';const art=document.createElement('span');RYU_ITEM_ART.paint(art,id);b.append(art,document.createTextNode(v.name+' · 내구도 '+TD.wear(id).left+'/'+TD.wear(id).max+(id===TD.equipped()?' · 장착 중':'')));b.disabled=id===TD.equipped();b.onclick=()=>{TD.equip(id);toast(v.name+'\n장착',2);box.remove();renderInventory(inventoryCategory);};box.append(b);}
- if(TD.equipped()){const b=document.createElement('button');b.type='button';b.textContent='삽 해제';b.onclick=()=>{TD.equip(null);box.remove();renderInventory(inventoryCategory);};box.append(b);}
- const note=document.createElement('small');note.textContent=TD.owned().length?'공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.':'삽은 달빛 광장의 트레저헌터 루비에게 받을 수 있습니다. (Lv.8)';box.append(note);
- const r=anchor.getBoundingClientRect(),z=typeof desktopUiScale==='function'?desktopUiScale():1;document.body.append(box);
- const w=box.offsetWidth,h=box.offsetHeight;box.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right/z-w))+'px';box.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom/z+4))+'px';
- setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!box.contains(e.target)){box.remove();document.removeEventListener('pointerdown',off,true);}},true),0);
+// Shovels sit in the gear tab. The unit last used keeps its own durability; extra units are full.
+function shovelBagEntries(){
+ if(!TD)return[];const on=TD.equipped(),out=[];
+ for(const id of TD.owned()){const v=RYU_TREASURE_ITEMS[id],w=TD.wear(id);if(!v)continue;
+  const add=(count,left)=>{if(count>0)out.push({id,name:v.name,count,category:'장비',base:v.price,durability:{left,max:w.max}});};
+  if(id===on)add(w.spare,w.max);else if(w.left<w.max){add(1,w.left);add(w.spare,w.max);}else add(w.count,w.max);}
+ return out;
 }
 function openRodChooser(anchor){
  document.querySelector('.rod-chooser')?.remove();
@@ -3043,7 +3044,7 @@ function merchantStock(who){if(who==='mount')return Object.entries(MOUNTS).map((
  const other=who==='market'?[{id:'guitar',name:'어쿠스틱 기타',desc:'음악 실력 +2',price:80,max:99}]:Object.entries(seoulInstruments).map(([id,price])=>({id,...ITEMS[id],price,max:99}));
  return weapons.concat(other);
 }if(who==='night'){const d=T.debug();return d.offers.map(id=>({id,...RYU_RARE_ITEMS[id],stock:d.stock[id]||0,max:Math.max(1,d.stock[id]||0)}));}const products=who==='luna'?MOON_RECIPES.map(r=>({...r,name:r.name||MOON_ITEMS[r.id].name,price:r.gold||0,costText:Object.entries(r.cost).map(([id,n])=>MOON_ITEMS[id].name+' '+n+'개').join(' · ')+(r.gold?' · '+r.gold+' 골드':''),max:99})):Object.entries(SHOP_ITEMS).map(([id,v])=>({id,...v}));if(who==='luna')for(const id of RYU_WEARABLES.offerIds('luna'))products.push({id,...RYU_WEARABLES.items[id],max:99,wearable:true});return products;}
-function merchantPurchase(who,id,n){if(!canTrade(who)||!Number.isInteger(n)||n<1)return{ok:false,error:'상인 가까이에서 수량을 확인해야 합니다.'};if(who==='hunter')return TD.buy(id);if(who==='mount')return purchaseMount(id,n);if(who==='night')return{ok:T.buy(id,n),error:'남은 수량이나 골드, 가방 공간이 부족합니다.'};if(id===returnScrollProduct.id)return buyReturnScroll(n);if(who==='market'||who==='seoulMarket'){
+function merchantPurchase(who,id,n){if(!canTrade(who)||!Number.isInteger(n)||n<1)return{ok:false,error:'상인 가까이에서 수량을 확인해야 합니다.'};if(who==='hunter')return TD.buy(id,n);if(who==='mount')return purchaseMount(id,n);if(who==='night')return{ok:T.buy(id,n),error:'남은 수량이나 골드, 가방 공간이 부족합니다.'};if(id===returnScrollProduct.id)return buyReturnScroll(n);if(who==='market'||who==='seoulMarket'){
  if(Object.hasOwn(RYU_JOB_WEAPONS.items,id))return purchaseStageWeapon(id,n);
  if(who==='seoulMarket'&&Object.hasOwn(seoulInstruments,id))return wearableTrade.acquire(id,'seoul',n);
  return{ok:who==='market'&&id==='guitar'&&townBase.buyGuitar(n)};
@@ -3133,6 +3134,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&
 // complete, play the clear sound once. The first reading after loading only sets the baseline.
 let questClearScore=null,questClearSeen=null;
 function watchQuestClears(records){
+ // 눈길 위의 계란 상자: while 노엘 cooks, stepping out of the inn moves the quest on.
+ if(journey?.sideStep?.('eggDelivery')===2&&fieldNpcMap()!=='winterInn'&&journey.sideOutside('eggDelivery')){questCache=null;toast('여관 밖에서 잠시 바람을 쐬었습니다. 이제 노엘에게 돌아가 계란 요리를 받으면 됩니다.',4);}
  if(records===questClearSeen)return;questClearSeen=records;
  const repeat=row=>Number(String(row.note||'').match(/누적 완료 (\d+)회/)?.[1]||0);
  const side=records.side.reduce((n,row)=>n+(row.state==='complete'?Math.max(1,repeat(row)):0),0);
@@ -3205,6 +3208,14 @@ async function shareCampfireFood(id){
 function cookExchange(cost,id,n,apply,give=false){const empty=cost.waterBottle?{emptyBottle:cost.waterBottle}:{};if(!lifeExchange(cost,{...empty,[id]:n},null,1,false))return false;return !apply||lifeExchange(cost,give?{...empty,[id]:n}:empty,null,1,true);}
 function cookLose(lost){const empty=lost.waterBottle?{emptyBottle:lost.waterBottle}:{};return lifeExchange(lost,empty,null,1,true)||lifeExchange(lost,{},null,1,true);}
 function refundCooking(cost,given){for(const[id,n]of Object.entries(given||{}))lootBag[id]=Math.max(0,(lootBag[id]||0)-n);for(const[id,n]of Object.entries(cost)){if(Object.hasOwn(townBase.itemCounts().food,id)||Object.hasOwn(townBase.itemCounts().bag,id))townBase.adjustOwned(id,n);else lootBag[id]=(lootBag[id]||0)+n;}if(cost.waterBottle)lootBag.emptyBottle-=cost.waterBottle;}
+// Quest rewards: put each item where it belongs (cooked food and life items in their own bags, the rest in the
+// item bag), after checking there is room for all of them.
+function grantItems(out){
+ const d=townBase.debug(),counts=townBase.itemCounts();
+ for(const[id,n]of Object.entries(out)){const cat=ITEM_META[id]?.category||(RYU_COOKING_ITEMS[id]?'consume':'other');if(!canStoreItem(cat==='consume'?'consume':'other',id,n,d.food,d.bag))return false;}
+ for(const[id,n]of Object.entries(out)){if(Object.hasOwn(counts.food,id)||Object.hasOwn(counts.bag,id))townBase.adjustOwned(id,n);else lootBag[id]=(lootBag[id]||0)+n;}
+ renderConsumeShortcuts();save();return true;
+}
 function lifeExchange(cost,out,furniture=null,qty=1,apply=false){
  const pairs=[...Object.entries(cost),...Object.entries(out)];if(!pairs.every(([,n])=>Number.isSafeInteger(n)&&n>=0)||!Number.isSafeInteger(qty)||qty<1||qty>99)return false;
  if(!Object.entries(cost).every(([id,n])=>lifeCount(id)>=n))return false;
@@ -3336,7 +3347,7 @@ function journeyNear(id){
  return !!M.frontiers.active()&&M.frontiers.nearest()?.point?.name===id;
 }
 journey=RYU_JOURNEY.create(saved?.journey,{
- say:t=>toast(t,5),firstJob:()=>job!=='vocalist',level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
+ say:t=>toast(t,5),grant:out=>grantItems(out),firstJob:()=>job!=='vocalist',level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
  exchange:(cost,out)=>{if(lifeExchange(cost,out,null,1,true))return true;toast('재료와 인벤토리 공간을 확인해야 합니다.');return false;},
  treasure:()=>TD?{done:TD.debug().quest===2,row:TD.questRow()}:{done:false,row:null},goals:id=>questGoals(id),
  nativeDone:key=>key==='forest'?quest===2:key==='echo'?M.rift.quest().status===2:M.frontiers.nativeDone(key),
@@ -3827,7 +3838,7 @@ function trackedQuestTarget(){
  // 계란 기부: while eggs are still short, lead to the chickens instead of the bank.
  if(q.key==='side:eggDonation'&&journey.sideStep('eggDonation')===2&&lifeCount('egg')<100){const spot=questItemSpot('egg');if(spot)return spot;}
  // 계란 상자: in 크리스마스 마을 lead to the inn door; inside, to 노엘.
- if(q.key==='side:eggDelivery'&&journey.sideStep('eggDelivery')===1&&M?.frontiers?.region()==='christmas'&&!M.frontiers.christmas.inside?.()){const inn=window.RYU_CHRISTMAS_ART?.inn;if(inn)return {x:inn.x,y:inn.y+70};}
+ if(q.key==='side:eggDelivery'&&[1,3].includes(journey.sideStep('eggDelivery'))&&M?.frontiers?.region()==='christmas'&&!M.frontiers.christmas.inside?.()){const inn=window.RYU_CHRISTMAS_ART?.inn;if(inn)return {x:inn.x,y:inn.y+70};}
  const label=lastLabelSpots.get(who);if(label)return {x:label.x,y:label.y+92};
  if(!M?.active()&&!GW?.active()&&!townBase.inside()){const place=X.places.find(v=>v.person===who&&!v.open);if(place)return {x:place.x,y:place.y+64};}
  if(townBase.inside()||M?.active())return portal();

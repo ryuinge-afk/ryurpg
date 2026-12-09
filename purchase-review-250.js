@@ -1,4 +1,4 @@
-window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,verb='구매',inspect=false,run,actions=[],art=null,plain=false,kind=''}){
+window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,verb='구매',inspect=false,run,actions=[],art=null,plain=false,kind='',durability=null}){
  if(document.querySelector('#purchaseReview'))return;
  const previous=document.activeElement,panel=document.createElement('section');
  panel.id='purchaseReview';panel.className='modal';
@@ -28,7 +28,7 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
  panel.querySelector('header small').textContent=inspect?'':verb==='판매'?'아이템 판매':'상품 정보';
  const description=panel.querySelector('.purchase-description');
  const info=plain?null:window.RYU_ITEM_INFO?.(itemId,name);
- if(info){desc=info.desc;effect=info.effect;}
+ if(info){desc=info.desc||desc;effect=info.effect||effect;durability=durability||info.durability||null;}
  // Three clear lines: kind (회복약, 요리, 하의…), description, then 효과.
  const kindText=kind||(plain?'':window.RYU_ITEM_KIND?.(itemId,name))||'';
  let body=String(desc||'');for(const part of kindText.split(' · '))if(part&&body.startsWith(part+' · '))body=body.slice(part.length+3);
@@ -36,8 +36,11 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
  if(kindText){const k=document.createElement('span');k.className='item-kind';k.textContent=kindText;description.append(k);}
  if(body){const d=document.createElement('span');d.className='item-desc';d.textContent=body;description.append(d);}
  if(effect){const line=document.createElement('span');line.className='item-mechanics';const label=document.createElement('b');label.textContent='효과';line.append(label,document.createTextNode(effect));description.append(line);}
- description.hidden=!kindText&&!body&&!effect;
- const id=plain?null:window.RYU_ITEM_ART?.byName[name];
+ // Durability (shovels): a pale sky-blue gauge with the numbers on it.
+ if(durability?.max){const line=document.createElement('span');line.className='item-durability';const label=document.createElement('b');label.textContent='내구도';const bar=document.createElement('i');bar.className='durability-bar';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(100,durability.left/durability.max*100))+'%';const num=document.createElement('em');num.textContent=durability.left+' / '+durability.max;bar.append(fill,num);line.append(label,bar);description.append(line);}
+ description.hidden=!kindText&&!body&&!effect&&!durability;
+ // Prefer the item id (always registered); fall back to the name for callers that pass only a name.
+ const id=plain?null:(itemId&&window.RYU_ITEM_ART?.files?.[itemId]?itemId:window.RYU_ITEM_ART?.byName[name]);
  if(art)panel.querySelector('.purchase-art').append(art);
  else if(id)panel.querySelector('.purchase-art').append(RYU_ITEM_ART.element(id));
  else panel.querySelector('.purchase-art').textContent='✦';

@@ -8,10 +8,10 @@ window.RYU_TREASURE_ITEMS=Object.freeze({
  // Shovels wear out: each finished dig uses 1 durability, they cannot be repaired, and they break at 0.
  // speed: how fast the gauge moves (10 = 강철 삽, three times the first version); lower is easier to hold.
  // fill: how fast the progress bar fills inside the band, relative to 강철 삽.
- woodShovel:{name:'나무 삽',category:'shovel',power:1,price:1000,speed:11,fill:.8,durability:30,desc:'풀밭이나 모래처럼 무른 땅을 파기 좋은 가벼운 삽. 쓸수록 닳아서 다 쓰면 부서진다.'},
- ironShovel:{name:'강철 삽',category:'shovel',power:2,price:5000,speed:10,fill:1,durability:50,desc:'돌길처럼 단단한 땅도 거뜬히 파는 강철 삽. 묵직한 만큼 원석도 잘 찾는다. 다 쓰면 부서진다.'},
- armyShovel:{name:'군용 야전삽',category:'shovel',power:2,price:10000,speed:8,fill:.7,durability:100,desc:'튼튼하고 손에 잘 붙는 군용 야전삽. 게이지가 느려 다루기 쉽지만 흙이 천천히 파인다. 오래 쓸 수 있다.'},
- doubleShovel:{name:'삽삽',category:'shovel',power:2,price:10000,speed:20,fill:2.5,durability:20,desc:'삽머리가 두 개 달린 괴상한 삽. 게이지가 무척 빠르지만 한번 맞으면 순식간에 파낸다. 금방 닳는다.'},
+ woodShovel:{name:'나무 삽',category:'shovel',power:1,price:1000,speed:11,fill:.8,durability:30,desc:'가볍고 손에 잘 맞는 나무 삽. 풀밭이나 모래처럼 무른 땅만 팔 수 있다.'},
+ ironShovel:{name:'강철 삽',category:'shovel',power:2,price:5000,speed:10,fill:1,durability:50,desc:'묵직하고 튼튼한 강철 삽. 돌길처럼 단단한 땅도 거뜬히 판다.'},
+ armyShovel:{name:'군용 야전삽',category:'shovel',power:2,price:10000,speed:8,fill:.7,durability:100,desc:'휴대하기 좋은, 어느 나라의 군인들이 쓰는 삽. 행동이 느려지는 것 같다.'},
+ doubleShovel:{name:'삽삽',category:'shovel',power:2,price:10000,speed:20,fill:2.5,durability:20,desc:'머리가 두 개 달린 삽. 빨리 캐낼 수 있지만, 그만큼 쓰기 어렵다.'},
  // Earlier finds that are no longer dug up stay valid in bags.
  oldCoin:{name:'오래된 동전',category:'other',price:150,legacy:true,desc:'흙 속에서 잠들어 있던 동전. 누가 언제 묻었는지 아무도 모른다.'},
  roughGem:{name:'반짝이는 원석',category:'other',price:625,legacy:true,desc:'흙을 털어 내자 안쪽에서 빛이 새어 나오는 원석.'},
@@ -38,6 +38,9 @@ window.createTreasureDig=(api,old={})=>{
  if(state.shovel&&!state.owned.includes(state.shovel))state.shovel=null;
  // Durability left per owned shovel; shovels from before durability existed start full.
  state.wear={};for(const id of state.owned){const v=Math.floor(Number(old?.wear?.[id]));state.wear[id]=v>0?Math.min(v,ITEMS[id].durability):ITEMS[id].durability;}
+ // Spare shovels: unused, full ones of the same kind, stocked up and taken out when the one in use breaks.
+ state.spare={};for(const id of state.owned){const v=Math.floor(Number(old?.spare?.[id]));if(v>0)state.spare[id]=Math.min(98,v);}
+ const countOf=id=>state.owned.includes(id)?1+(state.spare[id]||0):0;
  let digging=null,readyAt=0;
  // Hunters outside 달빛 마을 stand a little to the side of each town's host the first time the town is drawn.
  function here(){const area=api.area();const h=hunters[area];if(!h||api.indoor?.(area))return null;if(area==='village')return api.villageOutdoor()?h:null;
@@ -79,7 +82,8 @@ window.createTreasureDig=(api,old={})=>{
   const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
   // Outside the band the dig keeps going; only the progress underneath drains, and quickly.
   if(inZone){d.entered=true;d.dwell+=dt;}
-  else{d.dwell=Math.max(0,d.dwell-dt*2.4);if(!d.entered&&d.age>DIG.giveUp){stopDig('힘을 주지 않아 발굴을 멈췄습니다.');return;}}
+  // Outside the band the progress bar drains; 15% gentler than before (2.4 → 2.04) for every shovel.
+  else{d.dwell=Math.max(0,d.dwell-dt*2.04);if(!d.entered&&d.age>DIG.giveUp){stopDig('힘을 주지 않아 발굴을 멈췄습니다.');return;}}
   if(d.dwell<pace().need)return;
   digging=null;readyAt=performance.now()+600;state.digs++;
   const used=state.shovel;if(used&&state.wear[used]>0)state.wear[used]--;
@@ -88,9 +92,11 @@ window.createTreasureDig=(api,old={})=>{
   else if(hit==='stone'){if(api.give('stone',1)){text='작은 돌을 캐냈습니다.';found=true;}else text='가방이 가득 차서 돌을 두고 왔습니다.';}
   else if(hit==='gem'){const id=pickGem();if(api.give(id,1)){text=ITEMS[id].name+'을(를) 발견했습니다.';found=true;}else text='가방이 가득 차서 '+ITEMS[id].name+'을(를) 두고 왔습니다.';}
   if(found&&state.quest===1)state.found=Math.min(QUEST.need,state.found+1);
-  if(used&&state.wear[used]<=0){state.owned=state.owned.filter(id=>id!==used);delete state.wear[used];state.shovel=state.owned.slice().sort((a,b)=>ITEMS[b].price-ITEMS[a].price)[0]||null;
+  if(used&&state.wear[used]<=0&&state.spare[used]>0){state.spare[used]--;if(!state.spare[used])delete state.spare[used];state.wear[used]=ITEMS[used].durability;
+   text+=' · '+josa(ITEMS[used].name,'이','가')+' 다 닳아 부서졌습니다. 예비 '+josa(ITEMS[used].name,'을','를')+' 꺼냈습니다.'+(state.spare[used]?' (남은 예비 '+state.spare[used]+'개)':' (예비 없음)');}
+  else if(used&&state.wear[used]<=0){state.owned=state.owned.filter(id=>id!==used);delete state.wear[used];state.shovel=state.owned.slice().sort((a,b)=>ITEMS[b].price-ITEMS[a].price)[0]||null;
    text+=' · '+josa(ITEMS[used].name,'이','가')+' 다 닳아 부서졌습니다.'+(state.shovel?' '+josa(ITEMS[state.shovel].name,'을','를')+' 꺼냈습니다.':'');}
-  else if(used&&state.wear[used]<=3)text+=' · '+ITEMS[used].name+' 내구도 '+state.wear[used]+' 남음';
+  else if(used&&state.wear[used]<=3)text+=' · '+ITEMS[used].name+' 내구도 '+state.wear[used]+' 남음'+(state.spare[used]?' (예비 '+state.spare[used]+'개)':'');
   api.toast(text,2.6);api.effect(p.x,p.y,found);api.save();
  }
  // The dig gauge floats above the character's head while digging.
@@ -108,9 +114,14 @@ window.createTreasureDig=(api,old={})=>{
   ctx.fillStyle='#fff6d8';ctx.fillRect(Math.round(bar.x+bar.w*d.value)-2,bar.y-4,4,bar.h+8);
   ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y+bar.h+6,bar.w,5);
   ctx.fillStyle='#f3dca3';ctx.fillRect(bar.x,bar.y+bar.h+6,bar.w*Math.min(1,d.dwell/pace().need),5);
+  // Durability left, top right of the gauge; red from 10% down.
+  const durab=state.wear[state.shovel]||0,max=ITEMS[state.shovel]?.durability||1;
+  ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.textAlign='right';ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='#0f1d19e8';ctx.strokeText(String(durab),left+W-2,top-6);ctx.fillStyle=durab<=max*.1?'#ff5a4f':'#f3dca3';ctx.fillText(String(durab),left+W-2,top-6);
   ctx.restore();api.label('발굴 중',x,top-6);
  }
- function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;if(!state.owned.includes('woodShovel')){state.owned.push('woodShovel');state.wear.woodShovel=ITEMS.woodShovel.durability;}state.shovel=state.shovel||'woodShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
+ const QUEST_SHOVEL_WEAR=10;
+ function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;// 루비가 빌려주는 나무 삽은 쓰던 것이라 내구도가 10만 남아 있다.
+  if(!state.owned.includes('woodShovel')){state.owned.push('woodShovel');state.wear.woodShovel=QUEST_SHOVEL_WEAR;}state.shovel=state.shovel||'woodShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
  function report(){if(!near()||state.quest!==1||state.found<QUEST.need)return false;state.quest=2;api.gold(500);api.xp(api.rewardXP());api.save();
   api.toast(here().name+': 역시 보는 눈이 있네요! 보물찾기는 축제가 끝나도 계속돼요. 저도 축제에 꼭 갈게요. 다른 마을에도 제 가족들이 있으니 찾아보세요.',7);return true;}
  function choices(npc){
@@ -150,20 +161,21 @@ window.createTreasureDig=(api,old={})=>{
  }
  function draw(){if(api.villageOutdoor())drawHunter(api.ctx(),ruby);}
  function drawAway(){const h=here();if(h&&h!==ruby)drawHunter(api.ctx(),h);}
- // The hunters' shop: every shovel, sold one at a time. A shovel already in the bag can be bought again once it breaks.
+ // The hunters' shop: every shovel, any number at a time (up to 99 of a kind); extra ones wait as spares.
  // Korean particles chosen by the last syllable: 삽삽이 / 나무 삽을.
  const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<=11171&&c%28?a:b);};
- const stats=id=>{const v=ITEMS[id];return '게이지 속도 '+v.speed+' · 파는 속도 '+(v.fill===1?'보통':v.fill>1?v.fill+'배 빠름':Math.round((1-v.fill)*100)+'% 느림')+' · 내구도 '+v.durability+'회 · '+(v.power>=2?'단단한 땅까지':'무른 땅만');};
- function products(){return shovels.map(id=>({id,name:ITEMS[id].name,desc:ITEMS[id].desc+' '+stats(id)+'. 수리할 수 없다.',price:ITEMS[id].price,max:1,costText:state.owned.includes(id)?'보유 중 · 내구도 '+state.wear[id]+'/'+ITEMS[id].durability:undefined}));}
- function buy(id){
-  const v=ITEMS[id];if(!v||v.category!=='shovel')return{ok:false,error:'살 수 없는 물건입니다.'};
-  if(state.owned.includes(id))return{ok:false,error:'이미 '+josa(v.name,'을','를')+' 가지고 있습니다. 다 써서 부서지면 다시 살 수 있습니다.'};
+ function products(){return shovels.map(id=>({id,name:ITEMS[id].name,desc:ITEMS[id].desc,price:ITEMS[id].price,max:Math.max(1,Math.min(20,99-countOf(id))),costText:ITEMS[id].price.toLocaleString('ko-KR')+' 골드'+(countOf(id)?' · 보유 '+countOf(id)+'개':'')}));}
+ function buy(id,n=1){
+  const v=ITEMS[id];n=Math.floor(Number(n));if(!v||v.category!=='shovel'||!(n>=1))return{ok:false,error:'살 수 없는 물건입니다.'};
+  if(countOf(id)+n>99)return{ok:false,error:josa(v.name,'은','는')+' 99개까지 가지고 있을 수 있습니다.'};
   if(!near())return{ok:false,error:'트레저헌터 가까이에서 사야 합니다.'};
-  if(!api.spend(v.price))return{ok:false,error:'골드가 부족합니다.'};
-  state.owned.push(id);state.wear[id]=v.durability;if(!state.shovel)state.shovel=id;api.save();
-  api.toast(josa(v.name,'을','를')+' 구매했습니다.'+(state.shovel===id?' 바로 장착했습니다.':''));return{ok:true};
+  if(!api.spend(v.price*n))return{ok:false,error:'골드가 부족합니다.'};
+  if(state.owned.includes(id))state.spare[id]=(state.spare[id]||0)+n;
+  else{state.owned.push(id);state.wear[id]=v.durability;if(n>1)state.spare[id]=n-1;}
+  if(!state.shovel)state.shovel=id;api.save();
+  api.toast(v.name+' '+n+'개를 구매했습니다. (보유 '+countOf(id)+'개)'+(state.shovel===id&&countOf(id)===n?' 바로 장착했습니다.':''));return{ok:true};
  }
- return {ruby,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,stats,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0}),digging:()=>!!digging,
+ return {ruby,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0,count:countOf(id),spare:state.spare[id]||0}),digging:()=>!!digging,
   owned:()=>[...state.owned],equipped:()=>state.shovel,equip:id=>{if(id!==null&&!state.owned.includes(id))return false;state.shovel=id;api.save();return true;},
-  serialize:()=>({...state,owned:[...state.owned],wear:{...state.wear}}),debug:()=>({...state,digging})};
+  serialize:()=>({...state,owned:[...state.owned],wear:{...state.wear},spare:{...state.spare}}),debug:()=>({...state,digging})};
 };
