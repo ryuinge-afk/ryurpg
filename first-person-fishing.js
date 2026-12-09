@@ -5,6 +5,7 @@ window.RYU_FISHING = (() => {
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let session=null,root=null,canvas=null,ctx=null,raf=0,last=0,w=0,h=0,closing=false,oldFocus=null,inert=[];
  let held=false,charge=0,pointer=null;
+ const CAST_SWEEP=.95; // seconds for the cast gauge to go from empty to full
  const art={},ui={};
  const GUIDE_KEY='ryu-fishing-guide-v1';
  function guideSeen(){try{return localStorage.getItem(GUIDE_KEY)==='1';}catch{return false;}}
@@ -28,9 +29,9 @@ window.RYU_FISHING = (() => {
    <header class="fp-heading"><span class="fp-eyebrow">A MOMENT BY THE WATER</span><h2 id="fpLocation"></h2><span class="fp-place-note"></span></header>
    <button class="fp-close" aria-label="낚시 그만하기">×</button><button class="fp-quit" type="button">낚시 그만두기</button><button class="fp-guide-open" type="button" aria-label="낚시 방법 보기">?</button><div class="fp-loadout" hidden aria-label="낚시 준비"></div>
    <div class="fp-cue" role="status" aria-live="polite"><span class="fp-phase"></span><strong class="fp-message"></strong><small class="fp-hint"></small></div>
-   <div class="fp-cast-meter"><div><i></i><span></span></div><small>밝은 구간에서 놓으면 안정적으로 시작해요</small></div>
+   <div class="fp-cast-meter"><div><i></i><span></span></div><small>밝은 구간에서 다시 누르면 안정적으로 시작해요</small></div>
    <div class="fp-fight"><div class="fp-meter-label"><span>줄의 긴장</span><b class="fp-tension-label"></b></div><div class="fp-tension-track"><i></i><em></em></div><p class="fp-tension-tip"></p><div class="fp-distance-label"><span>끌어올리기</span><b></b></div><div class="fp-distance"><i></i></div></div>
-   <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 길게 누르다가 게이지가 밝은 구간에 올 때 손을 떼세요.</li><li><b>낚아채기</b> 찌가 깊이 잠기고 빛나면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르면 줄의 긴장이 오르고, 떼면 더 빨리 내려가요. 표시가 <b>초록 구간</b> 안에 있는 동안 물고기가 끌려와요.</li><li><b>실패</b> 0%나 100%에 1초 넘게 머물면 놓쳐요. 큰 물고기일수록 초록 구간이 좁고 더 오래 버텨야 해요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
+   <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 한 번 누르면 힘 게이지가 오르내립니다. 게이지가 밝은 구간에 왔을 때 다시 누르세요.</li><li><b>낚아채기</b> 찌가 깊이 잠기고 빛나면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르면 줄의 긴장이 오르고, 떼면 더 빨리 내려가요. 표시가 <b>초록 구간</b> 안에 있는 동안 물고기가 끌려와요.</li><li><b>실패</b> 0%나 100%에 1초 넘게 머물면 놓쳐요. 큰 물고기일수록 초록 구간이 좁고 더 오래 버텨야 해요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
    <div class="fp-result" hidden><span class="fp-result-eyebrow"></span><div class="fp-fish-art"></div><h3></h3><p></p><div class="fp-result-actions"><button class="fp-retry">다시 낚시하기</button><button class="fp-result-quit" type="button">낚시 그만두기</button></div></div>
    <footer class="fp-controls"><button class="fp-action"><span></span><small></small></button><div class="fp-key-help">Space · 누르기와 떼기</div></footer>`;
   for(const name of ['background','place-note','phase','message','hint','cast-meter','fight','tension-label','tension-tip','distance-label','result','result-eyebrow','fish-art','retry','controls','action','key-help'])ui[name]=root.querySelector('.fp-'+name);
@@ -81,13 +82,15 @@ window.RYU_FISHING = (() => {
  function press(){
   const s=session;if(!s||closing||document.hidden||ui.guide&&!ui.guide.hidden)return;held=true;
   if(s.phase==='ready'){if(window.RYU_ANGLING&&RYU_ANGLING.view(s.mode).count<1){held=false;return;}charge=0;setPhase('charge');}
+  else if(s.phase==='charge'&&s.mode!=='ice'&&s.age>.08)throwLine();
   else if(s.phase==='bite'){const zw=Math.max(.15,Math.min(.34,.34-s.difficulty*.035));s.zone=[.55-zw/2,.55+zw/2];s.low=0;s.high=0;s.inZone=false;s.tension=.45;s.progress=.08+s.castQuality*.07;s.turn=1.2;s.direction=Math.random()<.5?-1:1;setPhase('fight');splash(14);sound('hook');}
   else if(s.phase==='wait'){splash(2);s.pull=.3;}
  }
- function release(cancel=false){
-  held=false;const s=session;if(!s||closing)return;
+ function release(){held=false;}
+ // Casting is timing, not holding: the first press starts the sweeping gauge, the second press throws.
+ function throwLine(){
+  const s=session;if(!s||closing)return;
   if(s.phase==='charge'){
-   if(cancel){setPhase('ready');return;}
    s.castQuality=s.mode==='ice'?1:charge>=.48&&charge<=.82?1:.35;
    if(window.RYU_ANGLING){const pick=RYU_ANGLING.cast(s.mode);if(!pick.ok){s.notice=pick.error;setPhase('ready');return;}s.loadout=pick;s.target=pick.target;}else s.target=s.options.roll();
    // Bigger fish of the same kind fight harder: up to 1.2 extra steps on top of the rarity step.
@@ -106,7 +109,8 @@ window.RYU_FISHING = (() => {
  }
  function update(dt){
   const s=session;s.time+=dt;s.age+=dt;s.pull*=Math.max(0,1-dt*4);
-  if(s.phase==='charge'){charge=clamp(s.age/1.25);if(s.mode==='ice'&&s.age>.45||s.age>1.45)release();}
+  // The power gauge sweeps up and down until the player presses again (ice fishing just lowers the line).
+  if(s.phase==='charge'){const sweep=(s.age/CAST_SWEEP)%2;charge=sweep<1?sweep:2-sweep;if(s.mode==='ice'&&s.age>.45)throwLine();}
   if(s.phase==='cast'&&s.age>.85){setPhase('wait');splash(18);sound('splash');}
   if(s.phase==='wait'&&s.age>=s.waitFor){setPhase('bite');splash(12);sound('bite');}
   if(s.phase==='bite'&&s.age>s.biteWindow)finish(false,'입질을 놓쳤습니다. 찌가 깊이 잠기고 빛날 때 한 번 눌러 낚아채야 합니다.');
@@ -178,11 +182,11 @@ window.RYU_FISHING = (() => {
  function renderUI(){
   const s=session,phase=s.phase,ice=s.mode==='ice',fighting=phase==='fight';
   ui.phase.textContent=phaseNames[phase];ui['cast-meter'].hidden=ice||phase!=='charge';ui.fight.hidden=!fighting;ui.controls.hidden=phase==='result';
-  const messages={ready:ice?'얼음 아래에 줄을 내려야 합니다.':'낚싯대를 던져야 합니다.',charge:ice?'조심히 줄을 내립니다':'놓으면 낚싯대가 앞으로!',cast:ice?'얼음 구멍 속으로…':'퐁당!',wait:'찌의 움직임을 살펴봐야 합니다.',bite:'입질! 지금!',fight:s.surge?'물고기가 힘차게 버팁니다!':'천천히 끌어올려야 합니다.',result:''};
-  const hints={ready:ice?'버튼을 누르면 낚시를 시작합니다':'버튼을 누른 뒤 밝은 구간에서 놓아야 합니다.',charge:ice?'작은 찌가 물속으로 들어갑니다':'너무 세게 던지지 않아도 괜찮습니다.',cast:'',wait:'작은 흔들림에 속지 말아야 합니다 · 깊이 잠기면 채기',bite:'버튼 또는 Space로 낚아채기',fight:'100%면 끊어지고 0%면 도망가요',result:''};
+  const messages={ready:ice?'얼음 아래에 줄을 내려야 합니다.':'낚싯대를 던져야 합니다.',charge:ice?'조심히 줄을 내립니다':'밝은 구간에서 다시 누르세요!',cast:ice?'얼음 구멍 속으로…':'퐁당!',wait:'찌의 움직임을 살펴봐야 합니다.',bite:'입질! 지금!',fight:s.surge?'물고기가 힘차게 버팁니다!':'천천히 끌어올려야 합니다.',result:''};
+  const hints={ready:ice?'버튼을 누르면 낚시를 시작합니다':'한 번 누르면 힘 게이지가 움직입니다.',charge:ice?'작은 찌가 물속으로 들어갑니다':'',cast:'',wait:'작은 흔들림에 속지 말아야 합니다 · 깊이 잠기면 채기',bite:'버튼 또는 Space로 낚아채기',fight:'100%면 끊어지고 0%면 도망가요',result:''};
   ui.message.textContent=messages[phase];ui.hint.textContent=hints[phase];
-  const labels={ready:ice?'줄 내리기':'던지기',charge:ice?'줄 내리는 중':'놓아서 던지기',cast:'물에 닿는 중',wait:'살짝 흔들기',bite:'낚아채기!',fight:held?'놓으면 줄 풀기':'누르고 감기',result:''};
-  ui.action.querySelector('span').textContent=labels[phase];ui.action.querySelector('small').textContent=phase==='fight'?'길게 누르기 · 놓기':phase==='ready'&&!ice?'길게 눌러 힘 조절':phase==='bite'?'지금 눌러야 합니다.':phase==='wait'?'입질을 기다립니다':'';
+  const labels={ready:ice?'줄 내리기':'던지기',charge:ice?'줄 내리는 중':'눌러서 던지기',cast:'물에 닿는 중',wait:'살짝 흔들기',bite:'낚아채기!',fight:held?'놓으면 줄 풀기':'누르고 감기',result:''};
+  ui.action.querySelector('span').textContent=labels[phase];ui.action.querySelector('small').textContent=phase==='fight'?'길게 누르기 · 놓기':phase==='ready'&&!ice?'눌러서 힘 게이지 시작':phase==='charge'&&!ice?'타이밍 맞춰 누르기':phase==='bite'?'지금 눌러야 합니다.':phase==='wait'?'입질을 기다립니다':'';
   const hasBait=renderLoadout();ui.action.disabled=phase==='cast'||!hasBait;ui.action.classList.toggle('fp-held',held);root.dataset.strain=s.phase!=='fight'?'safe':s.zone&&s.tension>s.zone[1]?'high':s.zone&&s.tension<s.zone[0]?'low':'safe';
   if(phase==='charge')ui['cast-meter'].querySelector('i').style.width=charge*100+'%';
   if(fighting){const tension=Math.round(s.tension*100),z=s.zone||[.38,.72],band=root.querySelector('.fp-tension-track em');ui['tension-label'].textContent=tension+'%';root.querySelector('.fp-tension-track i').style.left=tension+'%';band.style.left=z[0]*100+'%';band.style.width=(z[1]-z[0])*100+'%';ui['tension-tip'].textContent=s.high>0?'줄이 끊어지기 직전입니다! 손을 떼세요':s.low>0?'물고기가 도망가기 직전입니다! 누르세요':s.inZone?'좋습니다! 초록 구간을 유지하면 끌어올려집니다':s.tension>z[1]?'너무 셉니다 · 잠깐 손을 떼세요':'느슨합니다 · 버튼을 누르세요';ui['distance-label'].querySelector('b').textContent=Math.round(s.progress*100)+'%';root.querySelector('.fp-distance i').style.width=s.progress*100+'%';}
