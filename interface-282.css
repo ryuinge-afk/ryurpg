@@ -279,7 +279,7 @@ body.moonlight-game #affinityPanel .npc-return{width:calc(100% - 30px)!important
  body.moonlight-game .modal.npc-vn-host{--npc-h:min(554px,calc(100vh - 150px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:250px;--npc-l:.35}
  /* The narrow left column: the upper body is allowed 15px past each side (the window covers the right edge). */
  #npcDialogue .npc-vn .npc-figure{z-index:0}
- #npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){position:absolute;left:-15px;right:auto;bottom:0;top:auto;width:calc(100% + 30px);height:100%;max-width:none}
+ #npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){position:absolute;left:-10px;right:auto;bottom:0;top:auto;width:calc(100% + 25px);height:100%;max-width:none}
  body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{position:relative;z-index:0}
  body.moonlight-game .modal.npc-vn-host:not(.hidden)>:is(.dialog-card,.town-panel){position:relative;z-index:1}
 }
@@ -297,3 +297,7 @@ body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="e
  #npcDialogue .npc-vn .npc-figure,body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{position:relative;z-index:0}
  #npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){position:absolute;left:-110px;right:auto;top:auto;bottom:0;width:calc(100% + 110px);height:100%;max-width:none}
 }
+/* The upper body is never clipped by its own box: it may spill past the frame (the window stays in front of it). */
+#npcDialogue .npc-vn .npc-avatar,body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{overflow:visible}
+#npcDialogue .npc-vn .npc-main{z-index:1}
+body.moonlight-game .modal.npc-vn-host:not(.hidden)>:is(.dialog-card,.town-panel){position:relative;z-index:1}
