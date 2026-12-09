@@ -18,7 +18,8 @@ window.RYU_TREASURE_ITEMS=Object.freeze({
 window.RYU_TREASURE_HUNTERS=Object.freeze({
  village:{gem:'루비',hue:350,sat:.72},moon:{gem:'지르콘',hue:190,sat:.6},star:{gem:'사파이어',hue:220,sat:.72},
  ice:{gem:'크리스탈',hue:265,sat:.3},desert:{gem:'토파즈',hue:40,sat:.85},joseon:{gem:'에메랄드',hue:145,sat:.62},retro:{gem:'코발트',hue:215,sat:.9},
- school:{gem:'가넷',hue:5,sat:.65},seoul:{gem:'다이아',hue:195,sat:.25},chinaTown:{gem:'페리도트',hue:85,sat:.6},japanTown:{gem:'아메시스트',hue:275,sat:.55}
+ school:{gem:'가넷',hue:5,sat:.65},seoul:{gem:'다이아',hue:195,sat:.25},chinaTown:{gem:'페리도트',hue:85,sat:.6},japanTown:{gem:'아메시스트',hue:275,sat:.55},
+ christmas:{gem:'오팔',hue:330,sat:.38},seollal:{gem:'아쿠아마린',hue:175,sat:.55}
 });
 window.createTreasureDig=(api,old={})=>{
  const ITEMS=RYU_TREASURE_ITEMS,shovels=Object.keys(ITEMS).filter(id=>ITEMS[id].category==='shovel'),gems=Object.keys(ITEMS).filter(id=>id.startsWith('gem'));
@@ -32,7 +33,7 @@ window.createTreasureDig=(api,old={})=>{
  if(state.shovel&&!state.owned.includes(state.shovel))state.shovel=null;
  let digging=null,readyAt=0;
  // Hunters outside 달빛 마을 stand a little to the side of each town's host the first time the town is drawn.
- function here(){const area=api.area();const h=hunters[area];if(!h)return null;if(area==='village')return api.villageOutdoor()?h:null;
+ function here(){const area=api.area();const h=hunters[area];if(!h||api.indoor?.(area))return null;if(area==='village')return api.villageOutdoor()?h:null;
   if(!Number.isFinite(h.x)){const spot=api.hostSpot(area);if(!spot)return null;h.x=spot.x+(h.offsetX??92);h.y=spot.y+(h.offsetY??22);}return h;}
  const near=()=>{const h=here(),p=api.player();return !!h&&Math.hypot(p.x-h.x,(p.y-h.y)*1.4)<72;};
  const power=()=>ITEMS[state.shovel]?.power||0;

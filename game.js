@@ -93,7 +93,7 @@ let saved=null;try{saved=MOUNT_TEST_MODE?null:JSON.parse(localStorage.getItem(SA
 const QUEST_RESET_FLAG='ryu-quest-reset-pending';
 function resetQuestProgress(s){
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
- s.journey={version:2,town:0,locals:{},goodwill:obj(s.journey?.goodwill)?s.journey.goodwill:{},festival:false};
+ s.journey={version:2,town:0,locals:{},goodwill:obj(s.journey?.goodwill)?s.journey.goodwill:{},festival:false,called:{}};
  if(obj(s.affinity?.npcs))for(const v of Object.values(s.affinity.npcs))if(obj(v)){v.questAccepted=false;v.questDone=false;}
  if(obj(s.treasure))Object.assign(s.treasure,{quest:0,found:0});
  if(obj(s.moon)){const m=s.moon;Object.assign(m,{active:false,position:null});
@@ -104,7 +104,11 @@ function resetQuestProgress(s){
    if(obj(f.christmas))Object.assign(f.christmas,{santaAccepted:false,stamps:[],hat:false,rudolphAccepted:false,parcelDay:'',parcelIds:[],rudolphDays:[],snowAccepted:false,snowRewarded:false,builds:[],snowReady:{}});}}
  s.questGuidePinned=false;s.questNotice=false;return s;
 }
-try{if(saved&&localStorage.getItem(QUEST_RESET_FLAG)==='1'){saved=resetQuestProgress(saved);localStorage.setItem(SAVE,JSON.stringify(saved));localStorage.removeItem('ryu-quest-tracking-v1');}localStorage.removeItem(QUEST_RESET_FLAG);}catch{}
+// The owner asked for 류현상's quests to start over: done once per save, wherever it is opened. The mark travels with the save.
+const QUEST_RESET_MARK=294;
+function clearQuestTracking(nick){try{for(const k of Object.keys(localStorage))if(k==='ryu-quest-tracking-v1'||k.startsWith('ryu-quest-tracking-v1:'+nick+':'))localStorage.removeItem(k);}catch{}}
+try{if(saved&&localStorage.getItem(QUEST_RESET_FLAG)==='1'){saved=resetQuestProgress(saved);localStorage.setItem(SAVE,JSON.stringify(saved));clearQuestTracking(saved.nickname);}localStorage.removeItem(QUEST_RESET_FLAG);}catch{}
+try{if(saved&&saved.nickname==='류현상'&&saved.questResetMark!==QUEST_RESET_MARK){saved=resetQuestProgress(saved);saved.questResetMark=QUEST_RESET_MARK;localStorage.setItem(SAVE,JSON.stringify(saved));clearQuestTracking(saved.nickname);}}catch{}
 // Both historical scroll IDs now address the same stack, including shortcuts and bank storage.
 function mergeReturnScrolls(items){if(!items||!Object.hasOwn(items,'townReturnScroll'))return;const count=Math.max(0,Math.trunc(Number(items.townReturnScroll)||0));items.returnCrystal=Math.max(0,Math.trunc(Number(items.returnCrystal)||0))+count;delete items.townReturnScroll;}
 mergeReturnScrolls(saved?.lootBag);mergeReturnScrolls(saved?.bank?.items);
@@ -139,7 +143,7 @@ let operatorFirstStart = saved?.operatorFirstStart === true;
 let bodyType=(identity?.bodyType||saved?.bodyType)==='female'?'female':'male';
 if(JOB_ART_TEST_MODE&&new URLSearchParams(location.search).get('body')==='female')bodyType='female';
 RYU_APPEARANCE.setBody(bodyType);
-let questGuidePinned=!!saved?.questGuidePinned,questNotice=!!saved?.questNotice;
+let questGuidePinned=!!saved?.questGuidePinned,questNotice=!!saved?.questNotice,questResetMark=Number(saved?.questResetMark)||0;
 const ownedWearables=new Set((Array.isArray(saved?.ownedWearables)?saved.ownedWearables:[]).filter(id=>Object.hasOwn(RYU_WEARABLES.items,id)));
 const soldGear=new Set(Array.isArray(saved?.soldGear)?saved.soldGear:[]);
 const gearQuantities=Object.fromEntries(Object.entries(saved?.gearQuantities||{}).filter(([,n])=>Number.isSafeInteger(n)&&n>=0));
@@ -221,7 +225,7 @@ function scheduleAutoSave(){
 function save(){questCache=null;journey?.syncGoodwill();pendingAutoSave=false;if(MAP_PREVIEW_MODE||MOUNT_TEST_MODE||!playerName||window.RYU_ACCOUNT_RESTORING)return;try{
  const raw=localStorage.getItem(SAVE),epoch=raw===lastSavedText?lastSavedEpoch:(JSON.parse(raw||'null')?.tradeEpoch||'');
  if(epoch!==tradeEpoch)return false;
- const data=JSON.stringify({version:1,operatorRegistration:identity?.operator===true?identity.registration:undefined,operatorFirstStart:operatorFirstStart||undefined,goldGrantReceipts,characterGrantReceipts,returnScrollReceipts,receivedCardPair:receivedCardPair||undefined,walletDropPending,localWalletGold,characterNoticeSeen,skillProgress:skillProgress.serialize(),petAssist:petAssist?.serialize()||saved?.petAssist,tradeEpoch:nextTradeEpoch||tradeEpoch,tradeJournal,chickens:ambience?.serialize()||saved?.chickens,lp:LP?.serialize()||saved?.lp,aquarium:AQ?.serialize()||saved?.aquarium,fishing:FG?.serialize()||saved?.fishing,journey:journey?.serialize()||saved?.journey,affinity:npcAffinity?.serialize()||saved?.affinity,goalHunt,treasure:TD?.serialize()||saved?.treasure,fountain:fountainState,bank:bankState,nickname:playerName,bodyType,job,secondJob,jobTrial,equipment,lootBag,mealBuffs,ownedWearables:[...ownedWearables],soldGear:[...soldGear],gearQuantities,mountCopies,ownedMounts,activeMount,consumeShortcuts,buffShortcut,authoredSkills,attributes,statPoints,level,xp,coins,quest,kills,totalKills,potions,worldTime,questGuidePinned,questNotice,lastKingSpawnAt,expansion:X.serialize(),moon:M?.serialize(),travel:T?.serialize(),features:F?.serialize()||saved?.features,story:S?.serialize(),guild:G?.serialize(),life:L?.serialize(),lifestyle:V?.serialize()});if(raw!==data)localStorage.setItem(SAVE,data);if(nextTradeEpoch)tradeEpoch=nextTradeEpoch;lastSavedText=data;lastSavedEpoch=tradeEpoch;return true;}catch{return false;}}
+ const data=JSON.stringify({version:1,operatorRegistration:identity?.operator===true?identity.registration:undefined,operatorFirstStart:operatorFirstStart||undefined,goldGrantReceipts,characterGrantReceipts,returnScrollReceipts,receivedCardPair:receivedCardPair||undefined,walletDropPending,localWalletGold,characterNoticeSeen,skillProgress:skillProgress.serialize(),petAssist:petAssist?.serialize()||saved?.petAssist,tradeEpoch:nextTradeEpoch||tradeEpoch,tradeJournal,chickens:ambience?.serialize()||saved?.chickens,lp:LP?.serialize()||saved?.lp,aquarium:AQ?.serialize()||saved?.aquarium,fishing:FG?.serialize()||saved?.fishing,journey:journey?.serialize()||saved?.journey,affinity:npcAffinity?.serialize()||saved?.affinity,goalHunt,treasure:TD?.serialize()||saved?.treasure,fountain:fountainState,bank:bankState,nickname:playerName,bodyType,job,secondJob,jobTrial,equipment,lootBag,mealBuffs,ownedWearables:[...ownedWearables],soldGear:[...soldGear],gearQuantities,mountCopies,ownedMounts,activeMount,consumeShortcuts,buffShortcut,authoredSkills,attributes,statPoints,level,xp,coins,quest,kills,totalKills,potions,worldTime,questGuidePinned,questNotice,questResetMark,lastKingSpawnAt,expansion:X.serialize(),moon:M?.serialize(),travel:T?.serialize(),features:F?.serialize()||saved?.features,story:S?.serialize(),guild:G?.serialize(),life:L?.serialize(),lifestyle:V?.serialize()});if(raw!==data)localStorage.setItem(SAVE,data);if(nextTradeEpoch)tradeEpoch=nextTradeEpoch;lastSavedText=data;lastSavedEpoch=tradeEpoch;return true;}catch{return false;}}
 const cameraPointer=matchMedia('(pointer:fine)');
 let cameraView;
 const platformCameraZoom=value=>value*(!cameraView.phoneWide&&W>H&&cameraPointer.matches?1.2:1);
@@ -2065,7 +2069,14 @@ function renderQuestLog(){
  RYU_JOURNAL.log($('#questLog'),questRecords().side,questLogTab,{trackButton:q=>A.trackButton(questTrackingRow(q))});
 }
 function questTrackingRow(q){
- return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active',category:q.key?.startsWith('journey:')?'main':'side'};
+ return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active',category:/^(journey|main):/.test(q.key||'')?'main':'side'};
+}
+// The first job advancement is a 중요 퀘스트 of its own, separate from the town journey.
+function firstJobRow(){
+ const done=job!=='vocalist';
+ return {key:'main:first-job',label:'전직',title:'첫 번째 전직',area:'village',where:'달빛 마을 · 연습실 · 보컬 코치 유진',
+  note:done?'전직 완료':level<20?'Lv.20 달성 후 보컬 코치 유진에게 전직 상담':'연습실의 전직관 중 한 명을 골라 전직하기 · 보상 최대 HP·MP +10%',
+  state:done?'complete':level<20?'locked':'active',progress:[done?1:0,1]};
 }
 function questRecords(){
  if(!journey||!M)return {side:[],native:[],pinned:[]};
@@ -2097,10 +2108,12 @@ function questRecords(){
  add(rudolph,'rudolph','christmas','크리스마스 마을',christmas.rudolphDays.length,true,christmas.rudolphDays.includes(day));
  add(popo,'popo','christmas','크리스마스 마을',christmas.snowRewarded);
  if(TD){const t=TD.questRow();add(t,'treasure:ruby','village','달빛 광장',t.done===true);}
- add({name:'첫 번째 전직',owner:'보컬 코치 유진',waiting:level<20,detail:'연습실의 전직관 중 한 명을 골라 전직하기 · 보상 최대 HP·MP +10%'},'job:first','village','연습실',job!=='vocalist');
  side.push(...journey.localRows(),...RYU_NPC_AFFINITY.npcs.map(npc=>journey.bondInfo(npc.id)));
  const pinned=side.filter(q=>q.state==='available'||q.state==='active').map(questTrackingRow);
- const main=journey.currentMain();if(main){const row=questTrackingRow(main);for(let i=pinned.length-1;i>=0;i--)if(pinned[i].name===row.name)pinned.splice(i,1);pinned.unshift(row);}
+ // 중요 퀘스트 first: the town journey, then the first job (its own quest), each only while active.
+ const lead=[journey.currentMain(),firstJobRow()].filter(q=>q?.state==='active').map(questTrackingRow);
+ for(const row of lead)for(let i=pinned.length-1;i>=0;i--)if(pinned[i].name===row.name)pinned.splice(i,1);
+ pinned.unshift(...lead);
  questCache={day,side,native,pinned,at:performance.now()};return questCache;
 }
 for(const b of document.querySelectorAll('#questPanel [data-kind]'))b.onclick=()=>{if(questLogKind===b.dataset.kind)return;questLogKind=b.dataset.kind;questLogTab='available';renderQuestLog();$('#questLog').scrollTop=0};
@@ -3126,7 +3139,7 @@ F=createPlayerFeatures({connected:()=>online.onlineChannel()>0||new URLSearchPar
 const featureBase={...X};X.busy=()=>F.busy()||featureBase.busy();X.key=k=>F.key(k)||featureBase.key(k);syncVitals(false);
 
 // Read-only state for reproducible integration checks.
-S=createStoryBook({journeyRows:()=>journey?.mainRows()||[],trackButton:q=>A.trackButton(q),ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!F?.busy(),modal:on=>{dialogOpen=on;cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;setQuickMenu(false);},closeQuest:()=>closeUtility('#questPanel'),save},saved?.story);
+S=createStoryBook({journeyRows:()=>{const rows=journey?.mainRows()||[],at=rows.findIndex(r=>r.key==='journey:village');rows.splice(at>=0?at+1:rows.length,0,firstJobRow());return rows;},trackButton:q=>A.trackButton(q),ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!F?.busy(),modal:on=>{dialogOpen=on;cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;setQuickMenu(false);},closeQuest:()=>closeUtility('#questPanel'),save},saved?.story);
 window.getStoryState=()=>S.debug();
 const guildBase={...X};
 G=createGuildContent({test:GUILD_TEST_MODE,ctx,text,toast,name:()=>playerName,player:()=>p,started:()=>started,outdoor:()=>!GW?.active()&&!M.active()&&!townBase.inside(),canOpen:()=>!dialogOpen&&!GW?.busy()&&!guildBase.busy(),stop:()=>{setQuickMenu(false);cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;},save,refresh:()=>syncVitals(false),count:id=>townBase.itemCounts().food[id]||0,take:(id,n)=>townBase.removeOwned(id,n),filter:s=>String(s).replace(/씨발|시발|병신|섹스|fuck|shit/gi,'***'),avatar:(c,x,y,k=null)=>{if(k!==null&&RYU_SKILL_ART.character(c,images,job,k,'S',x,y))return;const a=RYU_SPRITES.animations.idle,f=a.directions.S[0],im=images[f.image||a.image],scale=f.scale??.175;if(im?.naturalWidth)RYU_APPEARANCE.draw(c,im,f.rect,x-f.pivot[0]*scale,y-f.pivot[1]*scale,f.rect[2]*scale,f.rect[3]*scale,'body','S');}},saved?.guild);
@@ -3830,7 +3843,7 @@ addEventListener('ryu-enter-couple-home',()=>CH.enter());
    return RYU_VILLAGE_GROUND.groundAt(villageLayout(),p.x,p.y);},
   beforeDig:()=>{if(riding()){activeMount=null;mountDemo=false;nextProfileCheck=0;}autoRoute=null;},
   effect:(x,y,hit)=>beep(hit?660:150),area:()=>currentQuestArea(),ctx:()=>ctx,shadow:(x,y)=>shadow(x,y,17,7),label:(t,x,y)=>text(t,x,y,10,'#f3dca3'),
-  hostSpot:area=>{const town=RYU_JOURNEY.towns.find(t=>t.id===area);if(!town)return null;const name=RYU_NPC_AFFINITY.byId[town.host]?.name||town.host,spot=lastLabelSpots.get(name);return spot?{x:spot.x,y:spot.y+96}:null;}},saved?.treasure);
+  indoor:area=>{const fr=M?.frontiers;return area==='christmas'&&!!fr?.christmas?.inside?.()||area==='seollal'&&!!fr?.seollal?.scene&&fr.seollal.scene()!=='village';},hostSpot:area=>{const town=RYU_JOURNEY.towns.find(t=>t.id===area),side={christmas:'santa',seollal:'풍물꾼 가람'}[area];if(!town&&!side)return null;const host=town?.host||side,name=RYU_NPC_AFFINITY.byId[host]?.name||host,spot=lastLabelSpots.get(name);return spot?{x:spot.x,y:spot.y+96}:null;}},saved?.treasure);
  const treasureBase={...X};
  X.update=dt=>{treasureBase.update(dt);TD.tick(dt);};
  X.nearest=()=>TD.near()?{kind:'treasureHunter',label:'말 걸기',point:TD.here()}:treasureBase.nearest();

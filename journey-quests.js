@@ -161,7 +161,7 @@ window.RYU_JOURNEY = (() => {
   }
   function festivalCount(t){const chain=t.festival.chain;return [(state.festival?1:0)+chain.filter(stepDone).length,chain.length+1];}
   function mainInfo(t,index){
-   const next=towns[index+1],title=t.letter||'벚꽃길의 마지막 악장';
+   const next=towns[index+1],title=t.call?.title||t.letter||'벚꽃길의 마지막 악장';
    if(index<state.town)return {key:'journey:'+t.id,title,area:next?.id||t.id,state:'complete',where:next?.name||t.name};
    const missing=remaining(t);
    if(t.festival&&missing.length){
@@ -192,9 +192,9 @@ window.RYU_JOURNEY = (() => {
     return {key:'journey:'+t.id,title:t.festival||t.name+'의 부탁',area:t.id,state:'active',where,
      note,progress:[total-missing.length,total]};
    }
+   // Until the first job (its own 중요 퀘스트) is done, the festival simply stands complete and no call appears.
    if(t.call&&index===state.town&&!api.firstJob?.()){
-    return {key:'journey:'+t.id,title:'첫 번째 전직',area:t.id,state:'active',where:t.name+' · 연습실 · 보컬 코치 유진',
-     note:api.level()<20?'Lv.20 달성 후 보컬 코치 유진에게 전직 상담':'연습실에서 전직관을 골라 첫 번째 전직하기',progress:[0,1]};
+    return {key:'journey:'+t.id,title:t.festival?.title||title,area:t.id,state:'complete',where:t.name+' · '+personName(t.host),note:'축제 완료'};
    }
    if(t.call&&index===state.town&&!state.called[t.id]){
     return {key:'journey:'+t.id,title:t.call.title,area:t.id,state:'active',where:t.name+' · '+personName(t.host),

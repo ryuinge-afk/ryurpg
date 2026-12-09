@@ -48,7 +48,7 @@ window.createStoryBook=function(api,old={}){
   for(const q of api.journeyRows?.()||[]){
    if(journalTab==='complete'?q.state!=='complete':q.state==='complete')continue;
    visible++;const entry=document.createElement('article');entry.className='story-main-quest';entry.dataset.state=q.state;
-   para(entry,'small','마을 여정 · '+(q.state==='complete'?'완료':'진행 중'));para(entry,'h3',q.title);para(entry,'p',q.where);
+   para(entry,'small',(q.label||'마을 여정')+' · '+(q.state==='complete'?'완료':q.state==='locked'?'Lv.20부터':'진행 중'));para(entry,'h3',q.title);para(entry,'p',q.where);
    if(q.note)para(entry,'p',q.note);if(q.progress)para(entry,'p',q.progress.join(' / '));
    if(q.state==='active'&&api.trackButton)entry.append(api.trackButton({key:q.key,category:'main',name:q.title,owner:q.where,detail:q.note,done:q.progress[0],total:q.progress[1],active:true}));
    r.append(entry);

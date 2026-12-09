@@ -160,10 +160,17 @@ body.moonlight-game .modal.npc-vn-host :is(.christmas-heading,.ice-heading,.seol
 /* v293 quest tracker: a flag just left of each ✕, on the same line. The guided quest's flag stands up
    (red arrow at the feet); the other tracked quests keep their flags lying on the ground until one is tapped. */
 #statusDock #questTracker article{padding-right:46px!important}
-#statusDock #questTracker article>.quest-guide-flag{position:absolute!important;top:2px!important;right:23px!important;transform:none!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;padding:0!important;margin:0!important;line-height:0!important;border:1px solid #d0bc8355!important;border-radius:3px!important;background:#17382e!important;color:#8fa596!important;cursor:pointer;overflow:hidden!important}
-#statusDock #questTracker article>.quest-guide-flag svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg) translateX(-2px);transition:transform .18s}
-#statusDock #questTracker article>.quest-guide-flag .flag-cloth{fill:currentColor;fill-opacity:.45}
+#statusDock #questTracker article>.quest-guide-flag{position:absolute!important;top:2px!important;right:24px!important;transform:none!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;padding:0!important;margin:0!important;line-height:0!important;border:1px solid #d0bc8355!important;border-radius:3px!important;background:#17382e!important;color:#bccbbf!important;cursor:pointer;overflow:hidden!important}
+#statusDock #questTracker article>.quest-guide-flag svg{display:block;width:12px;height:12px;margin:0;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#statusDock #questTracker article>.quest-guide-flag .flag-cloth{fill:currentColor;fill-opacity:.8}
 #statusDock #questTracker article>.quest-guide-flag[data-on=true]{background:#7b1d1d!important;border-color:#e8a29a!important;color:#ffe3dc!important}
-#statusDock #questTracker article>.quest-guide-flag[data-on=true] svg{transform:none}
 #statusDock #questTracker article>.quest-guide-flag[data-on=true] .flag-cloth{fill:#f0534a;fill-opacity:1}
 #statusDock #questTracker article[data-guided=true]{box-shadow:inset 3px 0 0 #d94a3e}
+
+/* v294 tracker columns: the row's flag and ✕ sit exactly under the header's middle button and ✕,
+   with the same 3px gap, in both the open and the folded tracker. */
+#statusDock #questTracker>header{padding-left:4px!important;padding-right:4px!important}
+#statusDock #questTracker article{padding-right:48px!important}
+#statusDock #questTracker article>.quest-untrack{position:absolute!important;top:3px!important;right:4px!important;transform:none!important}
+#statusDock #questTracker article>.quest-guide-flag{top:3px!important;right:25px!important}
+#statusDock #questTracker[data-compact=true] article>:is(.quest-untrack,.quest-guide-flag){top:50%!important;transform:translateY(-50%)!important}
