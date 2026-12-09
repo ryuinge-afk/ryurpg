@@ -82,9 +82,17 @@ window.RYU_JOURNEY = (() => {
  const SIDE=[{id:'eggDonation',title:'계란의 왕',level:35,caller:'seoyeon',giver:'eunwoo',item:'egg',need:100,
   place:'달빛 마을 · 달빛 은행',
   call:'아, 마침 잘 왔어요! 요즘 은행원 은우 씨가 당신을 찾더라고요. 무슨 부탁이 있는 것 같던데… 달빛 은행에 한번 들러 보실래요?',
-  ask:'와 주셨군요! 이번에 마을 아이들 아침 급식에 계란을 기부하려고 하는데, 은행 일이 밀려서 도저히 모을 시간이 없어요. 계란 100개만 모아다 주실 수 있을까요? 가져오시면 제가 잘 전달할게요.',
-  thanks:'정말 100개나 모아 주셨네요! 아이들이 무척 좋아할 거예요. 벌써 마을에서 다들 당신을 기부왕이라고 부르던걸요?',
-  titles:2}];
+  ask:'와 주셨군요! 크리스마스 마을은 일 년 내내 눈이 쌓여서 닭을 키울 수가 없대요. 그래서 그곳 아이들은 계란 구경하기가 정말 어렵다고 해요. 은행에서 계란을 모아 기부하기로 했는데, 일이 밀려서 도저히 모을 시간이 없네요. 계란 100개만 모아다 주실 수 있을까요?',
+  thanks:'정말 100개나 모아 주셨네요! 크리스마스 마을 아이들이 무척 좋아할 거예요. 벌써 마을에서 다들 당신을 기부왕이라고 부르던걸요?',
+  titles:2},
+  // Follow-up: 은우 packs the eggs into a crate and asks for it to be delivered to the 크리스마스 마을 inn.
+  {id:'eggDelivery',kind:'deliver',after:'eggDonation',title:'눈길 위의 계란 상자',level:35,giver:'eunwoo',receiver:'noel',item:'eggCrate',
+  place:'크리스마스 마을 · 눈꽃 여관',area:'christmas',xpShare:.25,
+  ask:'모아 주신 계란은 상자에 차곡차곡 담아 두었어요. 크리스마스 마을 눈꽃 여관의 노엘 씨가 아이들에게 나눠 주기로 했는데… 혹시 배달까지 부탁드려도 될까요? 눈길이 미끄러우니 조심히 가세요!',
+  thanks:'이렇게 많은 계란이라니! 내일 아침엔 아이들에게 따끈한 계란찜을 해 줄 수 있겠어요. 달빛 마을 분들께도 고맙다고 꼭 전해 주세요.'}];
+ // Quest-only items (not sold anywhere, worth nothing).
+ window.RYU_QUEST_ITEMS={eggCrate:{name:'계란 상자',category:'other',price:0,desc:'크리스마스 마을 아이들에게 보낼 계란 100개가 담긴 상자. 크리스마스 마을 눈꽃 여관의 노엘에게 전해야 한다.'}};
+ if(window.RYU_ITEM_ART){RYU_ITEM_ART.names.eggCrate='계란 상자';RYU_ITEM_ART.files.eggCrate='items/eggCrate.svg';RYU_ITEM_ART.byName['계란 상자']='eggCrate';}
  function create(old,api){
   const which=migrateTown(old);
   const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true,called:{},side:{}};
@@ -224,9 +232,11 @@ window.RYU_JOURNEY = (() => {
   }
   function currentMain(){const t=towns[state.town];return t?mainInfo(t,state.town):null;}
   const sideStep=id=>state.side[id]||0;
-  const sideXP=q=>Math.round((xpAt(q.level+1)-xpAt(q.level))*.4);
-  const sideRewards=q=>['경험치 '+sideXP(q),'칭호 '+q.titles+'개'];
+  const sideXP=q=>Math.round((xpAt(q.level+1)-xpAt(q.level))*(q.xpShare||.4));
+  const sideRewards=q=>['경험치 '+sideXP(q),...(q.titles?['칭호 '+q.titles+'개']:[])];
+  const sideOpen=q=>!q.after||sideStep(q.after)>=3;
   function sideInfo(q){
+   if(q.kind==='deliver')return deliverInfo(q);
    const step=sideStep(q.id),have=Math.min(q.need,api.count(q.item)||0),base={key:'side:'+q.id,title:q.title,area:'village',rewards:sideRewards(q)};
    if(step>=3)return {...base,state:'complete',where:q.place+' · '+personName(q.giver)};
    if(api.level()<q.level)return {...base,state:'locked',where:'달빛 마을 · '+personName(q.caller),note:'Lv.'+q.level+'부터'};
@@ -234,9 +244,27 @@ window.RYU_JOURNEY = (() => {
    if(step===1)return {...base,state:'active',where:q.place+' · '+personName(q.giver),note:'달빛 은행의 '+personName(q.giver)+' 만나기',progress:[0,1]};
    return {...base,state:'active',where:q.place+' · '+personName(q.giver),note:'계란 '+have+'/'+q.need+' 모아 '+personName(q.giver)+'에게 전하기',progress:[have,q.need]};
   }
+  // A delivery: 0 take the crate from the giver, 1 carry it to the receiver, 3 done.
+  function deliverInfo(q){
+   const step=sideStep(q.id),base={key:'side:'+q.id,title:q.title,area:'village',rewards:sideRewards(q)};
+   if(step>=3)return {...base,state:'complete',area:q.area,where:q.place+' · '+personName(q.receiver)};
+   if(!sideOpen(q)||api.level()<q.level)return {...base,state:'locked',where:'달빛 마을 · 달빛 은행 · '+personName(q.giver)};
+   if(step===0)return {...base,state:'available',where:'달빛 마을 · 달빛 은행 · '+personName(q.giver),note:personName(q.giver)+'에게 이야기 듣기'};
+   return {...base,state:'active',area:q.area,where:q.place+' · '+personName(q.receiver),note:q.place.split(' · ')[0]+' '+q.place.split(' · ')[1]+'의 '+personName(q.receiver)+'에게 '+RYU_QUEST_ITEMS[q.item].name+' 전하기',progress:[0,1]};
+  }
+  function deliverChoices(q,npc){
+   const step=sideStep(q.id),rewards=sideRewards(q),title=q.title,crate=RYU_QUEST_ITEMS[q.item].name;
+   if(step>=3||!sideOpen(q)||api.level()<q.level)return [];
+   if(step===0&&npc===q.giver)return [{id:'side-'+q.id+'-take',title,summary:'서브 퀘스트 · '+q.place.split(' · ')[0],detail:q.ask,objectives:[q.place+'의 '+personName(q.receiver)+'에게 '+crate+' 전하기'],rewards,action:'퀘스트 수락',
+    run:()=>{if(!api.near(npc)||!api.exchange({},{[q.item]:1}))return false;state.side[q.id]=1;api.save();api.say?.(crate+'를 받았습니다. '+q.place+'의 '+personName(q.receiver)+'에게 전해야 합니다.');return true;}}];
+   if(step===1&&npc===q.receiver){const have=api.count(q.item)||0;return [{id:'side-'+q.id+'-give',title,summary:'서브 퀘스트 · '+crate+' 배달',detail:have?personName(q.giver)+' 씨가 보낸 계란이라고요? 어서 들어와요!':'달빛 마을에서 계란이 온다고 들었는데… '+crate+'는 어디 있나요?',objectives:[crate+' '+Math.min(have,1)+' / 1'],rewards,action:crate+' 전달하기',disabled:have<1,
+    run:()=>{if(!api.near(npc)||(api.count(q.item)||0)<1||!api.exchange({[q.item]:1},{}))return false;state.side[q.id]=3;api.reward(sideXP(q));api.save();api.say?.(personName(q.receiver)+': '+q.thanks);return true;}}];}
+   return [];
+  }
   function sideChoices(npc){
    const out=[];
    for(const q of SIDE){
+    if(q.kind==='deliver'){out.push(...deliverChoices(q,npc));continue;}
     const step=sideStep(q.id);if(step>=3||api.level()<q.level)continue;
     const rewards=sideRewards(q),title=q.title;
     if(step===0&&npc===q.caller)out.push({id:'side-'+q.id+'-call',title,summary:'서브 퀘스트 · 달빛 은행',detail:q.call,objectives:['달빛 은행의 '+personName(q.giver)+' 만나기'],rewards,action:'퀘스트 수락',
