@@ -1,8 +1,8 @@
-// Public web SDK configuration. Access is controlled by database.rules.json.
+// Public web SDK configuration for the GitHub Pages build (its own Firebase project, account saves only).
 window.RYU_FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyCMJCsxbecoS1utFsVOPwEvnmRbeYE-WQg',
-  authDomain: 'moonlight-village-online.firebaseapp.com',
-  projectId: 'moonlight-village-online',
-  appId: '1:679684929542:web:44231bb902119cd0d16b87',
-  databaseURL: 'https://moonlight-village-online-default-rtdb.asia-southeast1.firebasedatabase.app'
+  apiKey: 'AIzaSyDQ-5Dd7a2XNK8p0YHslUHRapEGHIMC5II',
+  authDomain: 'ryurpg-5425b.firebaseapp.com',
+  projectId: 'ryurpg-5425b',
+  appId: '1:1091287583176:web:252be2997065f5cb3ad8fd',
+  databaseURL: 'https://ryurpg-5425b-default-rtdb.asia-southeast1.firebasedatabase.app'
 };
