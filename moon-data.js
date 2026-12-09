@@ -1,7 +1,7 @@
 'use strict';
 window.RYU_FISH=[
  {id:'crucian',name:'붕어',value:12,weight:35,rarity:'흔함',width:.33,speed:.8,cell:0},
- {id:'carp',name:'잉어',value:22,weight:25,rarity:'흔함',width:.30,speed:.85,cell:1},
+ {id:'carp',name:'잉어',value:30,weight:25,rarity:'고급',width:.30,speed:.85,cell:1},
  {id:'loach',name:'미꾸라지',value:16,weight:18,rarity:'흔함',width:.29,speed:.9,cell:2},
  {id:'perch',name:'꺽지',value:35,weight:12,rarity:'고급',width:.25,speed:1,cell:3},
  {id:'rainbow',name:'무지개송어',value:65,weight:6,rarity:'희귀',width:.21,speed:1.1,cell:4},

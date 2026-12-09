@@ -45,6 +45,10 @@ window.createTreasureDig=(api,old={})=>{
  // Digging plays like boiling in the kitchen: holding the attack button pushes the shovel harder, letting go eases off.
  // Keep the marker inside the green band for 2.6 seconds to break the ground. Leaving the band after reaching it ends the dig.
  const DIG={zone:[.43,.69],rise:.36,fall:.24,need:2.6,giveUp:10};
+ // The gauge moves many times faster than the first version, and the shovel decides how fast:
+ // 강철 삽 is the cheap working shovel (x10); better shovels added later go above it. Each also shortens the dig.
+ const SHOVEL_PACE={woodShovel:{speed:8,need:2.6},ironShovel:{speed:10,need:2.2}};
+ const pace=()=>SHOVEL_PACE[state.shovel]||SHOVEL_PACE.woodShovel;
  const shovelArt={};for(const id of shovels){const im=new Image();im.src='assets/treasure-v1/'+id+'.svg';shovelArt[id]=im;}
  function startDig(holding=false){
   if(!state.shovel){api.toast('삽을 장착해야 땅을 팔 수 있습니다.');return false;}
@@ -54,7 +58,7 @@ window.createTreasureDig=(api,old={})=>{
   if(ground==='hard'&&power()<2){api.toast('삽이 너무 약해 발굴을 할 수 없습니다.');return false;}
   if(digging||performance.now()<readyAt)return false;
   api.beforeDig();digging={x:api.player().x,y:api.player().y,value:0,heat:!!holding,dwell:0,entered:false,age:0};
-  if(state.digs<3)api.toast('공격 버튼을 누르고 있으면 힘이 세지고, 떼면 약해집니다. 표시를 초록 칸에 맞춰야 합니다.',4);
+  if(state.digs<3)api.toast('공격 버튼을 누르고 있으면 힘이 세지고, 떼면 약해집니다. 표시가 초록 칸에 있는 동안 아래 막대가 차오르고, 벗어나면 빠르게 줄어듭니다.',4);
   return true;
  }
  function heat(active){if(digging)digging.heat=!!active;}
@@ -62,12 +66,12 @@ window.createTreasureDig=(api,old={})=>{
  function tick(dt=1/60){
   if(!digging)return;const p=api.player(),d=digging;
   if(Math.hypot(p.x-d.x,p.y-d.y)>14){digging=null;api.toast('발굴을 멈췄습니다.');return;}
-  d.age+=dt;d.value=Math.max(0,Math.min(1,d.value+dt*(d.heat?DIG.rise:-DIG.fall)));
+  d.age+=dt;const sp=pace().speed;d.value=Math.max(0,Math.min(1,d.value+dt*sp*(d.heat?DIG.rise:-DIG.fall)));
   const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
+  // Outside the band the dig keeps going; only the progress underneath drains, and quickly.
   if(inZone){d.entered=true;d.dwell+=dt;}
-  else if(d.entered){stopDig(d.value>DIG.zone[1]?'너무 세게 파서 흙이 무너졌습니다.':'힘이 빠져서 흙이 다시 덮였습니다.');return;}
-  else if(d.age>DIG.giveUp){stopDig('힘을 주지 않아 발굴을 멈췄습니다.');return;}
-  if(d.dwell<DIG.need)return;
+  else{d.dwell=Math.max(0,d.dwell-dt*2.4);if(!d.entered&&d.age>DIG.giveUp){stopDig('힘을 주지 않아 발굴을 멈췄습니다.');return;}}
+  if(d.dwell<pace().need)return;
   digging=null;readyAt=performance.now()+600;state.digs++;
   const hit=roll();let text='아무것도 나오지 않았습니다.',found=false;
   if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했습니다.';found=true;}
@@ -79,17 +83,18 @@ window.createTreasureDig=(api,old={})=>{
  // The dig gauge floats above the character's head while digging.
  function drawGauge(){
   const d=digging;if(!d)return;const ctx=api.ctx(),p=api.player(),x=Math.round(p.x),y=Math.round(p.y-150);
-  const W=100,H=34,left=x-W/2,top=y-H/2,bar={x:left+30,y:top+10,w:62,h:9};
+  // A little larger than before so the band and marker read clearly on a phone.
+  const W=142,H=48,left=x-W/2,top=y-H/2,bar={x:left+42,y:top+13,w:88,h:13};
   const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='#1b2a28e6';ctx.fillRect(left,top,W,H);ctx.strokeStyle=inZone?'#9fe0a8':'#e8d49a';ctx.lineWidth=1.5;ctx.strokeRect(left+.5,top+.5,W-1,H-1);
   const art=shovelArt[state.shovel];
-  if(art?.naturalWidth){ctx.save();ctx.translate(left+15,top+H/2);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-11,-11,22,22);ctx.restore();}
+  if(art?.naturalWidth){ctx.save();ctx.translate(left+21,top+H/2);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-16,-16,32,32);ctx.restore();}
   ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y,bar.w,bar.h);
   ctx.fillStyle=inZone?'#6fd38a':'#4f9c66';ctx.fillRect(bar.x+bar.w*DIG.zone[0],bar.y,bar.w*(DIG.zone[1]-DIG.zone[0]),bar.h);
-  ctx.fillStyle='#fff6d8';ctx.fillRect(Math.round(bar.x+bar.w*d.value)-1,bar.y-3,3,bar.h+6);
-  ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y+bar.h+5,bar.w,4);
-  ctx.fillStyle='#f3dca3';ctx.fillRect(bar.x,bar.y+bar.h+5,bar.w*Math.min(1,d.dwell/DIG.need),4);
+  ctx.fillStyle='#fff6d8';ctx.fillRect(Math.round(bar.x+bar.w*d.value)-2,bar.y-4,4,bar.h+8);
+  ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y+bar.h+6,bar.w,5);
+  ctx.fillStyle='#f3dca3';ctx.fillRect(bar.x,bar.y+bar.h+6,bar.w*Math.min(1,d.dwell/pace().need),5);
   ctx.restore();api.label('발굴 중',x,top-6);
  }
  function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;if(!state.owned.includes('woodShovel'))state.owned.push('woodShovel');state.shovel=state.shovel||'woodShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}

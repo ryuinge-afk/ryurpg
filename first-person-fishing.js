@@ -30,7 +30,7 @@ window.RYU_FISHING = (() => {
    <div class="fp-cue" role="status" aria-live="polite"><span class="fp-phase"></span><strong class="fp-message"></strong><small class="fp-hint"></small></div>
    <div class="fp-cast-meter"><div><i></i><span></span></div><small>밝은 구간에서 놓으면 안정적으로 시작해요</small></div>
    <div class="fp-fight"><div class="fp-meter-label"><span>줄의 긴장</span><b class="fp-tension-label"></b></div><div class="fp-tension-track"><i></i><em></em></div><p class="fp-tension-tip"></p><div class="fp-distance-label"><span>끌어올리기</span><b></b></div><div class="fp-distance"><i></i></div></div>
-   <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 길게 누르다가 게이지가 밝은 구간에 올 때 손을 떼세요.</li><li><b>낚아채기</b> 찌가 깊이 잠기고 빛나면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르고 있으면 줄을 감고, 떼면 줄의 긴장이 풀려요.</li><li><b>긴장도</b> 100%가 되면 줄이 끊어지고, 0%가 되면 물고기가 도망가요. 빨간 구간에서는 더 빨리 끌어올려요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
+   <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 길게 누르다가 게이지가 밝은 구간에 올 때 손을 떼세요.</li><li><b>낚아채기</b> 찌가 깊이 잠기고 빛나면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르면 줄의 긴장이 오르고, 떼면 더 빨리 내려가요. 표시가 <b>초록 구간</b> 안에 있는 동안 물고기가 끌려와요.</li><li><b>실패</b> 0%나 100%에 1초 넘게 머물면 놓쳐요. 큰 물고기일수록 초록 구간이 좁고 더 오래 버텨야 해요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
    <div class="fp-result" hidden><span class="fp-result-eyebrow"></span><div class="fp-fish-art"></div><h3></h3><p></p><div class="fp-result-actions"><button class="fp-retry">다시 낚시하기</button><button class="fp-result-quit" type="button">낚시 그만두기</button></div></div>
    <footer class="fp-controls"><button class="fp-action"><span></span><small></small></button><div class="fp-key-help">Space · 누르기와 떼기</div></footer>`;
   for(const name of ['background','place-note','phase','message','hint','cast-meter','fight','tension-label','tension-tip','distance-label','result','result-eyebrow','fish-art','retry','controls','action','key-help'])ui[name]=root.querySelector('.fp-'+name);
@@ -81,7 +81,7 @@ window.RYU_FISHING = (() => {
  function press(){
   const s=session;if(!s||closing||document.hidden||ui.guide&&!ui.guide.hidden)return;held=true;
   if(s.phase==='ready'){if(window.RYU_ANGLING&&RYU_ANGLING.view(s.mode).count<1){held=false;return;}charge=0;setPhase('charge');}
-  else if(s.phase==='bite'){s.tension=.45;s.progress=.08+s.castQuality*.07;s.turn=1.2;s.direction=Math.random()<.5?-1:1;setPhase('fight');splash(14);sound('hook');}
+  else if(s.phase==='bite'){const zw=Math.max(.15,Math.min(.34,.34-s.difficulty*.035));s.zone=[.55-zw/2,.55+zw/2];s.low=0;s.high=0;s.inZone=false;s.tension=.45;s.progress=.08+s.castQuality*.07;s.turn=1.2;s.direction=Math.random()<.5?-1:1;setPhase('fight');splash(14);sound('hook');}
   else if(s.phase==='wait'){splash(2);s.pull=.3;}
  }
  function release(cancel=false){
@@ -90,15 +90,16 @@ window.RYU_FISHING = (() => {
    if(cancel){setPhase('ready');return;}
    s.castQuality=s.mode==='ice'?1:charge>=.48&&charge<=.82?1:.35;
    if(window.RYU_ANGLING){const pick=RYU_ANGLING.cast(s.mode);if(!pick.ok){s.notice=pick.error;setPhase('ready');return;}s.loadout=pick;s.target=pick.target;}else s.target=s.options.roll();
-   s.difficulty=({흔함:0,고급:1,희귀:2,영웅:3,전설:4})[s.target.rarity]??1;
+   // Bigger fish of the same kind fight harder: up to 1.2 extra steps on top of the rarity step.
+   s.difficulty=(({흔함:0,고급:1,희귀:2,영웅:3,전설:4})[s.target.rarity]??1)+(s.target.sizeRatio||0)*1.2;
    s.waitFor=3+Math.random()*3.2;s.biteWindow=2.7-s.difficulty*.12;setPhase('cast');sound('cast');
   }
  }
  function finish(ok,message){
   const s=session;if(!s||s.resolved)return;s.resolved=true;held=false;
   let result={ok:false,detail:message};if(ok)result=s.options.catch(s.target);
-  if(result.ok&&window.RYU_ANGLING){const gain=RYU_ANGLING.caught(s.target);result.detail+=` · 낚시 EXP +${gain.xp}${gain.up?' · 낚시 Lv.'+gain.level+'!':''}`;}
-  s.result=result;setPhase('result');ui.result.hidden=false;ui['result-eyebrow'].textContent=result.ok?'CATCH! · '+s.target.rarity:'다음 기회를 기다립니다';
+  if(result.ok&&window.RYU_ANGLING){const place=({ice:'크리스마스 마을 · 눈꽃 얼음낚시',star:'별빛 마을 · 별빛 낚시터',seollal:'해오름 마을 · 연꽃 나루 낚시터'})[s.mode]||'달빛 마을 · 달빛 연못';const gain=RYU_ANGLING.caught(s.target,place);s.gain=gain;result.detail+=` · 낚시 EXP +${gain.xp}${gain.up?' · 낚시 Lv.'+gain.level+'!':''}`;}
+  s.result=result;setPhase('result');ui.result.hidden=false;ui['result-eyebrow'].textContent=result.ok?'CATCH! · '+s.target.rarity+(s.target.size?' · '+s.target.size+'cm'+(s.gain?.record&&!s.gain?.first?' · 새 기록!':''):''):'다음 기회를 기다립니다';
   ui.result.querySelector('h3').textContent=result.ok?s.target.name:(ok?'물고기를 놓아주었습니다.':'물고기가 달아났습니다.');ui.result.querySelector('p').textContent=result.detail;
   ui['fish-art'].hidden=!result.ok;if(result.ok)RYU_ITEM_ART.paint(ui['fish-art'],s.target.id);
   sound(result.ok?'win':'lose');ui.retry.focus({preventScroll:true});
@@ -112,14 +113,19 @@ window.RYU_FISHING = (() => {
   if(s.phase==='fight'){
    s.fightTime+=dt;s.turn-=dt;s.reelSound-=dt;
    if(s.turn<=0){s.direction=Math.random()<.5?-1:1;s.surge=Math.random()<.38+s.difficulty*.06;s.turn=1.5+Math.random()*1.6;splash(s.surge?9:3);}
-   // Rarer fish pull harder, slack faster and come up slower. Red zone reels faster.
-   const d=s.difficulty,force=s.surge?1:0;
-   const pace=[.62,.70,.78,.86,.95][d],ease=[.50,.58,.66,.74,.82][d],reel=[.26,.22,.19,.16,.14][d];
-   s.tension=clamp(s.tension+dt*(held?pace*(1+force*.30):-ease));
-   s.progress=clamp(s.progress+dt*(held?reel*(s.tension>.82?1.7:1):-.10));
+   // Played like 발굴: holding raises the line's tension, letting go drops it faster. Only while the marker
+   // stays inside the green band does the fish come closer; outside it slowly swims back.
+   // Rarer and bigger fish have a narrower band, tug harder and need longer in the band.
+   const d=s.difficulty,z=s.zone||[.38,.72],tug=s.surge?.2+d*.05:0;
+   const rise=.55+d*.06,fall=.95+d*.07,need=3.2+d*.9;
+   s.tension=clamp(s.tension+dt*((held?rise:-fall)+tug));
+   s.inZone=s.tension>=z[0]&&s.tension<=z[1];
+   s.progress=clamp(s.progress+dt*(s.inZone?1/need:-Math.max(.3,2/need)));
+   // A fish only escapes after a full second at 0%, and the line only snaps after a full second at 100%.
+   s.low=s.tension<=.001?s.low+dt:0;s.high=s.tension>=.999?s.high+dt:0;
    s.fishX+=(.5+s.direction*(s.mode==='ice'?.052:.18)*(1-s.progress*.5)-s.fishX)*Math.min(1,dt*2.4);
    if(held&&s.reelSound<=0){s.reelSound=.19;sound('reel');}
-   if(s.progress>=1)finish(true);else if(s.tension>=1)finish(false,'줄의 긴장이 100%가 되어 끊어졌습니다. 빨간 구간에서는 잠깐씩 버튼을 놓아야 합니다.');else if(s.tension<=0)finish(false,'줄의 긴장이 0%가 되어 물고기가 도망갔습니다. 너무 오래 놓지 말아야 합니다.');else if(s.fightTime>90)finish(false,'물고기가 깊은 곳으로 숨어 버렸습니다. 다시 도전할 수 있습니다.');
+   if(s.progress>=1)finish(true);else if(s.high>=1)finish(false,'줄의 긴장이 100%에서 1초를 넘겨 줄이 끊어졌습니다. 초록 구간 위로 올라가면 잠깐 손을 떼야 합니다.');else if(s.low>=1)finish(false,'줄의 긴장이 0%에서 1초를 넘겨 물고기가 도망갔습니다. 초록 구간 아래로 내려가면 다시 눌러야 합니다.');else if(s.fightTime>90)finish(false,'물고기가 깊은 곳으로 숨어 버렸습니다. 다시 도전할 수 있습니다.');
   }
   for(const r of s.rings)r.age+=dt;s.rings=s.rings.filter(r=>r.age<1.4);
   for(const p of s.particles){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=240*dt;}s.particles=s.particles.filter(p=>p.age<.85);
@@ -177,9 +183,9 @@ window.RYU_FISHING = (() => {
   ui.message.textContent=messages[phase];ui.hint.textContent=hints[phase];
   const labels={ready:ice?'줄 내리기':'던지기',charge:ice?'줄 내리는 중':'놓아서 던지기',cast:'물에 닿는 중',wait:'살짝 흔들기',bite:'낚아채기!',fight:held?'놓으면 줄 풀기':'누르고 감기',result:''};
   ui.action.querySelector('span').textContent=labels[phase];ui.action.querySelector('small').textContent=phase==='fight'?'길게 누르기 · 놓기':phase==='ready'&&!ice?'길게 눌러 힘 조절':phase==='bite'?'지금 눌러야 합니다.':phase==='wait'?'입질을 기다립니다':'';
-  const hasBait=renderLoadout();ui.action.disabled=phase==='cast'||!hasBait;ui.action.classList.toggle('fp-held',held);root.dataset.strain=s.tension>.82?'high':s.tension<.12?'low':'safe';
+  const hasBait=renderLoadout();ui.action.disabled=phase==='cast'||!hasBait;ui.action.classList.toggle('fp-held',held);root.dataset.strain=s.phase!=='fight'?'safe':s.zone&&s.tension>s.zone[1]?'high':s.zone&&s.tension<s.zone[0]?'low':'safe';
   if(phase==='charge')ui['cast-meter'].querySelector('i').style.width=charge*100+'%';
-  if(fighting){const tension=Math.round(s.tension*100);ui['tension-label'].textContent=tension+'%';root.querySelector('.fp-tension-track i').style.width=tension+'%';ui['tension-tip'].textContent=tension>82?'빨간 구간! 빨리 감기지만 100%면 끊어집니다':tension<15?'줄이 느슨합니다! 0%면 도망갑니다.':'누르면 감기 · 놓으면 줄의 긴장이 풀립니다';ui['distance-label'].querySelector('b').textContent=Math.round(s.progress*100)+'%';root.querySelector('.fp-distance i').style.width=s.progress*100+'%';}
+  if(fighting){const tension=Math.round(s.tension*100),z=s.zone||[.38,.72],band=root.querySelector('.fp-tension-track em');ui['tension-label'].textContent=tension+'%';root.querySelector('.fp-tension-track i').style.left=tension+'%';band.style.left=z[0]*100+'%';band.style.width=(z[1]-z[0])*100+'%';ui['tension-tip'].textContent=s.high>0?'줄이 끊어지기 직전입니다! 손을 떼세요':s.low>0?'물고기가 도망가기 직전입니다! 누르세요':s.inZone?'좋습니다! 초록 구간을 유지하면 끌어올려집니다':s.tension>z[1]?'너무 셉니다 · 잠깐 손을 떼세요':'느슨합니다 · 버튼을 누르세요';ui['distance-label'].querySelector('b').textContent=Math.round(s.progress*100)+'%';root.querySelector('.fp-distance i').style.width=s.progress*100+'%';}
  }
  // Convert an artwork coordinate through object-fit:cover, so the ice hole stays aligned in portrait.
  function scenePoint(x=.5,y=.58){const im=art[session.mode],iw=im?.naturalWidth||1536,ih=im?.naturalHeight||1024,k=Math.max(w/iw,h/ih);return{x:(w-iw*k)/2+x*iw*k,y:(h-ih*k)/2+y*ih*k};}

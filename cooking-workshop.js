@@ -288,7 +288,11 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
       round.value = Math.max(0, Math.min(1, round.value + dt * (round.heat ? .36 : -.24)));
       const inZone = round.value >= .43 && round.value <= .69;
       if (inZone) { round.entered = true; round.dwell += dt; }
-      else if (round.entered) { finish(false, round.value > .69 ? method.hot : method.cold); return; }
+      else round.dwell = Math.max(0, round.dwell - dt * 2.4);
+      round.high = round.value >= .999 ? (round.high || 0) + dt : 0;
+      round.low = round.entered && round.value <= .001 ? (round.low || 0) + dt : 0;
+      if (round.high >= 1) { finish(false, method.hot); return; }
+      if (round.low >= 1) { finish(false, method.cold); return; }
       if (round.dwell >= 2.6) { finish(true); return; }
     } else {
       const travel = round.elapsed * (matchMedia('(prefers-reduced-motion: reduce)').matches ? .66 : .86);
@@ -318,11 +322,13 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
       round.track.classList.toggle('on-target', round.value >= .43 && round.value <= .69);
       const text = (Math.floor(round.dwell * 10) / 10).toFixed(1) + ' / 2.6초';
       if (round.time.textContent !== text) round.time.textContent = text;
+      const say = round.high > 0 ? '타기 직전입니다! 손을 떼세요' : round.low > 0 ? '불이 꺼지기 직전입니다! 누르세요' : round.value > .69 ? '너무 셉니다 · 손을 떼세요' : round.value < .43 ? '너무 약합니다 · 누르세요' : '적정 온도 유지';
+      if (round.status.textContent !== say) round.status.textContent = say;
     }
   }
   function paintChallenge(station) {
     const round = challenge, boil = round.heatGame;
-    const hint = element('p', 'cook-instruction', boil ? '누르면 불이 세지고, 떼면 약해집니다. 적정 온도를 유지해야 합니다.' : '표시가 중앙에 오면 한 번씩, 두 번 맞춰야 합니다.');
+    const hint = element('p', 'cook-instruction', boil ? '누르면 불이 세지고, 떼면 약해집니다. 초록 구간에 있는 동안 아래 막대가 차오르고, 벗어나면 빠르게 줄어듭니다. 0%나 100%에 1초 넘게 두면 실패합니다.' : '표시가 중앙에 오면 한 번씩, 두 번 맞춰야 합니다.');
     station.append(hint);
     const track = element('div', 'cook-game-meter ' + (boil ? 'boil' : 'grill'));
     track.setAttribute('role', 'meter'); track.setAttribute('aria-label', boil ? '불 세기 · 목표 43~69%' : '표시 위치 · 목표 39~61%');

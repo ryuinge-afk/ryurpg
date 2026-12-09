@@ -18,10 +18,17 @@ window.RYU_ANGLING_DATA=(()=>{
  const required=level=>40+(level-1)*10;
  const maxXP=Array.from({length:49},(_,i)=>required(i+1)).reduce((a,b)=>a+b,0);
  function progress(xp){let total=Math.min(maxXP,integer(xp)),rest=total,level=1;while(level<50&&rest>=required(level)){rest-=required(level);level++;}return{level,xp:total,current:level===50?0:rest,needed:level===50?0:required(level)};}
- function normalize(old,legacy=0){const xp=progress(old?.xp??integer(legacy)*10).xp,lv=progress(xp).level,owned=rods.filter(r=>r.id==='bamboo'||Array.isArray(old?.owned)&&old.owned.includes(r.id)).map(r=>r.id);return{version:1,xp,owned,rod:rods.find(r=>r.id===old?.rod&&owned.includes(r.id)&&r.level<=lv)?.id||'bamboo',bait:baits.find(b=>b.id===old?.bait&&b.level<=lv)?.id||'baitDough',starter:old?.starter===true,seen:[...new Set((Array.isArray(old?.seen)?old.seen:[]).filter(id=>RYU_AQUATIC.byId[id]))],catches:integer(old?.catches??legacy)};}
+ function normalize(old,legacy=0){const xp=progress(old?.xp??integer(legacy)*10).xp,lv=progress(xp).level,owned=rods.filter(r=>r.id==='bamboo'||Array.isArray(old?.owned)&&old.owned.includes(r.id)).map(r=>r.id);return{version:1,xp,owned,rod:rods.find(r=>r.id===old?.rod&&owned.includes(r.id)&&r.level<=lv)?.id||'bamboo',bait:baits.find(b=>b.id===old?.bait&&b.level<=lv)?.id||'baitDough',starter:old?.starter===true,seen:[...new Set((Array.isArray(old?.seen)?old.seen:[]).filter(id=>RYU_AQUATIC.byId[id]))],catches:integer(old?.catches??legacy),...journal(old)};}
+ // 낚시 도감: every catch with its date, size, kind and place (latest 300), plus each kind's best size and count.
+ function journal(old){const ok=id=>!!RYU_AQUATIC.byId[id],num=v=>Number.isFinite(Number(v))?Number(v):0;
+  const log=(Array.isArray(old?.log)?old.log:[]).filter(e=>e&&ok(e.id)&&num(e.size)>0).map(e=>({id:e.id,size:Math.round(num(e.size)*10)/10,at:num(e.at),place:String(e.place||'').slice(0,40)})).slice(-300);
+  const best={},counts={};for(const [id,v] of Object.entries(old?.best||{}))if(ok(id)&&num(v)>0)best[id]=Math.round(num(v)*10)/10;for(const [id,v] of Object.entries(old?.counts||{}))if(ok(id))counts[id]=integer(v);
+  return{log,best,counts};}
+ // Size is rolled at the bite: small ones are common, big ones are rare (and fight harder).
+ function sized(f){if(!f?.size)return f;const [a,b]=f.size,ratio=Math.pow(Math.random(),2.3);return{...f,sizeRatio:ratio,size:Math.round((a+(b-a)*ratio)*10)/10,range:f.size};}
  function table(mode,level,rod,bait){const pool=RYU_AQUATIC.pools[mode]||RYU_FISH,bonus=(Math.max(1,Math.min(50,level))-1)*.015+rod.boost+bait.boost;const rows=pool.map(f=>({...f,adjusted:f.weight*(1+bonus*[0,.35,1,2,3.5][rarities.indexOf(f.rarity)])})),sum=rows.reduce((n,f)=>n+f.adjusted,0);return rows.map(f=>({...f,probability:f.adjusted/sum}));}
  function roll(rows,random=Math.random){let n=Math.max(0,Math.min(1,random()));for(const f of rows){n-=f.probability;if(n<0)return f;}return rows.at(-1);}
  const image=id=>'assets/fishing-progression-v1/'+id+'.png';
- return{rods,baits,rarities,xpByRarity,required,maxXP,progress,normalize,table,roll,image};
+ return{rods,baits,rarities,xpByRarity,required,maxXP,progress,normalize,table,roll,sized,image};
 })();
-window.RYU_FISHING_ITEMS=Object.fromEntries(RYU_ANGLING_DATA.baits.map((b,i)=>[b.id,{name:b.name,category:'other',price:Math.max(1,Math.round(b.gold/10)),desc:`낚시 Lv.${b.level}부터 사용. 던질 때 1개 소모. ${i?'높은 등급의 어종을 유인하는 '+['','고급','희귀','특급'][i]+' 미끼.':'기본 낚시 미끼.'} 한결에게서 준비할 수 있습니다.`}]));
+window.RYU_FISHING_ITEMS=Object.assign({fishingJournal:{name:'낚시 도감',category:'other',price:0,desc:'잡은 물고기의 종류, 크기, 날짜, 장소가 기록되는 도감. 가방에서 꾹 누르면 펼쳐 볼 수 있다.'}},Object.fromEntries(RYU_ANGLING_DATA.baits.map((b,i)=>[b.id,{name:b.name,category:'other',price:Math.max(1,Math.round(b.gold/10)),desc:`낚시 Lv.${b.level}부터 사용. 던질 때 1개 소모. ${i?'높은 등급의 어종을 유인하는 '+['','고급','희귀','특급'][i]+' 미끼.':'기본 낚시 미끼.'} 한결에게서 준비할 수 있습니다.`}])));

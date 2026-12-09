@@ -181,6 +181,34 @@ function locationSpeech(person) {
     pane.classList.toggle('npc-vn-host', !!quest);
     if (quest) figureFor(pane);
   }
+  // While a conversation (or a quest window opened from it) is on screen, results such as 퀘스트 완료,
+  // rewards and EXP are written inside that window instead of popping up elsewhere.
+  let noticeLines = [], noticeTimer = 0;
+  function talkWindow() {
+    const pane = [...document.querySelectorAll('.modal.npc-vn-host:not(.hidden)')].pop();
+    if (pane) return pane.querySelector(':scope > :not(.npc-vn-figure)');
+    return opened && !panel.classList.contains('hidden') ? get('.npc-dialogue-body') : null;
+  }
+  function talkNotice(text) {
+    const host = talkWindow();
+    if (!host || !text) return false;
+    noticeLines = [...noticeLines.filter(l => l !== String(text)), String(text)].slice(-4);
+    let box = host.querySelector(':scope > .npc-talk-notice');
+    if (!box) {
+      box = document.createElement('div'); box.className = 'npc-talk-notice'; box.setAttribute('role', 'status');
+      const anchor = host.querySelector(':scope > [data-npc-return]') || host.querySelector(':scope > .ml-window-head');
+      host.insertBefore(box, anchor ? anchor.nextSibling : host.firstChild);
+    }
+    const done = noticeLines.some(l => /완료|클리어|보상|고마워|들어주었|EXP|경험치|획득|Level/.test(l));
+    box.dataset.kind = done ? 'done' : 'info';
+    box.replaceChildren(Object.assign(document.createElement('b'), {textContent: done ? '완료' : '알림'}),
+      ...noticeLines.map(l => Object.assign(document.createElement('span'), {textContent: l})));
+    (host.closest('.npc-dialogue-body') || host).scrollTop = 0;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { noticeLines = []; document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove()); }, 7000);
+    return true;
+  }
+  window.RYU_TALK_NOTICE = talkNotice;
   function clearLinks() {
     document.querySelectorAll('.npc-vn-host').forEach(el => el.classList.remove('npc-vn-host'));
     document.querySelectorAll('[data-npc-return]').forEach(el => el.remove());
@@ -189,7 +217,7 @@ function locationSpeech(person) {
   function close(end = true) {
     opened = false; request++;
     clearTimeout(midnightTimer); panel.classList.add('hidden'); api.stop();
-    if (end) { person = null; clearLinks(); returnFocus?.focus?.({preventScroll: true}); }
+    if (end) { person = null; clearLinks(); noticeLines = []; document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove()); returnFocus?.focus?.({preventScroll: true}); }
   }
   function scheduleMidnight() {
     clearTimeout(midnightTimer);
@@ -406,7 +434,7 @@ function locationSpeech(person) {
       const head = inner.querySelector(':scope > .ml-window-head, :scope > .affinity-heading');
       inner.insertBefore(b, head ? head.nextSibling : inner.firstChild);
     }
-    if (!active.length && !authorizing) { person = null; clearLinks(); }
+    if (!active.length && !authorizing) { person = null; clearLinks(); noticeLines = []; document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove()); }
   }
   get('.panel-close').onclick = () => close();
   panel.onclick = e => { if (e.target === panel) close(); };

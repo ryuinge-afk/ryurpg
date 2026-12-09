@@ -8,6 +8,7 @@ window.RYU_ITEM_ART=(()=>{
  for(const[id,v]of Object.entries({...RYU_ICE_ITEMS,...RYU_ICE_GEAR})){names[id]=v.name;files[id]='ice-north-v1/'+id+'.png';}
  for(const[id,v]of Object.entries(RYU_SEOLLAL_ITEMS)){names[id]=v.name;files[id]='seollal-v1/'+id+'.png';}
  for(const v of [...RYU_ANGLING_DATA.rods,...RYU_ANGLING_DATA.baits]){names[v.id]=v.name;files[v.id]='fishing-progression-v1/'+v.id+'.png';}
+ names.fishingJournal='낚시 도감';files.fishingJournal='items/fishingJournal.svg';
  for(const f of RYU_AQUATIC.added){names[f.id]=f.name;files[f.id]=f.image;}
  for(const[id,f]of Object.entries(RYU_LP.fragments)){names[id]=f.name;files[id]='lp-v1/'+id+'.png';}
  for(const[id,name]of [['egg','계란'],['brokenEgg','깨진 계란']]){names[id]=name;files[id]='chicken-eggs-v1/'+id+'.png';}

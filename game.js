@@ -237,7 +237,7 @@ function dist(a,b){return Math.hypot(a.x-b.x,(a.y-b.y)*1.5);}
 function face(dx,dy){const a=Math.atan2(dy,dx);return ['E','SE','S','SW','W','NW','N','NE'][(Math.round(a/(Math.PI/4))+8)%8];}
 function vector(d){return {S:[0,1],SE:[.707,.707],E:[1,0],NE:[.707,-.707],N:[0,-1],NW:[-.707,-.707],W:[-1,0],SW:[-.707,.707]}[d];}
 document.body.append($('#toast'));
-function toast(t,duration=3.4){$('#toast').textContent=t;$('#toast').classList.add('show');toastEnd=clock+duration;}
+function toast(t,duration=3.4){if(window.RYU_TALK_NOTICE?.(t))return;$('#toast').textContent=t;$('#toast').classList.add('show');toastEnd=clock+duration;}
 // One looping music element: scene changes replace the source, same-scene movement never restarts it.
 let homeMusicMuted=false;
 function inPersonalMusicRoom(){return started&&!M?.active()&&!GW?.active()&&X?.sceneId()==='myHome';}
@@ -1658,7 +1658,7 @@ window.RYU_ITEM_KIND=(id,name)=>{
  const cooked=[...RYU_COOKING_RECIPES,...(window.RYU_COOKING_DRINKS||[])].find(r=>(r.out||r.id)===id);if(cooked)return RYU_COOKING_KIND(cooked)==='음료'?'음료':'요리';
  if(RYU_ERA_FOOD[id]||RYU_SEOLLAL_ITEMS[id]?.category==='consume'||String(consumableFlavor[id]||'').startsWith('요리 · '))return '요리';
  if(Object.hasOwn(SHORTCUT_ITEMS,id)||ITEM_META[id]?.category==='consume')return '소비 아이템';
- const fish=RYU_FISH.find(f=>f.id===id)||window.RYU_AQUATIC?.byId?.[id];if(fish)return '물고기'+(fish.rarity?' · '+fish.rarity:'');
+ const fish=window.RYU_AQUATIC?.byId?.[id]||RYU_FISH.find(f=>f.id===id);if(fish)return '물고기'+(fish.rarity?' · '+fish.rarity:'');
  if(MOUNTS[id])return '탈것';if(id==='moonRabbit')return '펫';if(id==='guitar')return '악기';
  const treasure=window.RYU_TREASURE_ITEMS?.[id];if(treasure)return treasure.category==='shovel'?'삽':id.startsWith('gem')?'원석':'보물';
  if(ITEM_META[id]?.category==='card')return '몬스터 카드';
@@ -1889,6 +1889,7 @@ function renderInventory(category=inventoryCategory){const picking=shortcutAssig
     row.classList.add('usable');
     const hold=()=>{
      if(category==='gear'){equipInventoryItem(entry.id);return;}
+     if(entry.id==='fishingJournal'){window.RYU_FISHING_JOURNAL?.open();return;}
      if(category==='other'||category==='card'){toast('사용할 수 없습니다.',2.4);return;}
      if(RYU_CAMPFIRE_FOODS.has(entry.id)&&X.nearCampfire()){
       openCampfireMealChoice(entry,shared=>{
@@ -1904,7 +1905,7 @@ function renderInventory(category=inventoryCategory){const picking=shortcutAssig
       if(row.isConnected&&!$('#itemPanel').classList.contains('hidden'))renderInventory('consume');
      }
     };
-    bindItemInteraction(row,entry,hold,category==='gear'?'장착':category==='consume'?'사용':'사용 가능 여부 확인');
+    bindItemInteraction(row,entry,hold,category==='gear'?'장착':category==='consume'?'사용':entry.id==='fishingJournal'?'펼쳐 보기':'사용 가능 여부 확인');
    }
    grid.append(row);
   }
@@ -3198,6 +3199,8 @@ function lifeExchange(cost,out,furniture=null,qty=1,apply=false){
 }
 FG=createFishingContent({inventory:()=>saleItems().filter(e=>!e.locked&&['소비','기타'].includes(e.category)),card:inventoryCard,count:lifeCount,exchange:(cost,out,apply)=>lifeExchange(cost,out,null,1,apply),coins:()=>coins,spend:n=>{coins-=n;},save,nearHank:()=>started&&!paused&&nearbyAffinityId()==='hangyeol',isFishing:()=>!!window.RYU_FISHING?.active(),stop:stopNpcMotion,itemName:id=>ITEM_META[id]?.name||RYU_ITEM_NAMES[id]||({branch:'나뭇가지',stone:'작은 돌'}[id])||id},saved?.fishing,(Number(saved?.expansion?.caught)||0)+(Number(saved?.moon?.frontiers?.christmas?.fishCaught)||0));
 window.RYU_ANGLING=FG;
+// Everyone carries one 낚시 도감 (a 기타 item that cannot be sold); a lost one comes back on the next load.
+if(!(lootBag.fishingJournal>0))lootBag.fishingJournal=1;
 L=createLifeContent({inventory:()=>saleItems().filter(e=>!e.locked&&['소비','기타'].includes(e.category)),card:inventoryCard,records:()=>LP,ctx,text,toast,sharedLife:()=>online.sharedLife('crops'),go:(x,y)=>startAutoWalk({x,y},'생활 공방'),started:()=>started,outdoor:()=>!GW?.active()&&!M.active()&&!townBase.inside(),scene:()=>townBase.sceneId(),gatherScene:()=>{const s=currentGatherScene();return s==='outdoor'?'village':s;},canReach:n=>directPath(n.approach?.x??n.x,n.approach?.y??n.y),player:()=>p,canOpen:()=>!dialogOpen&&!lifeBase.busy(),stop:()=>{setQuickMenu(false);cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;autoGatherTarget=null;},save,count:lifeCount,canExchange:(cost,out,f,q)=>lifeExchange(cost,out,f,q,false),exchange:(cost,out,f,q)=>lifeExchange(cost,out,f,q,true),recover:(hp,mp)=>showRecovery(hp,mp,2),drop:dropGatherItem,sound:()=>beep(660,.12)},saved?.life);
 X.busy=()=>FG.busy()||L.busy()||lifeBase.busy();X.nearest=()=>L.nearest()||lifeBase.nearest();X.interact=()=>L.nearest()?L.interact():lifeBase.interact();X.collision=(x,y)=>L.collision(x,y)||lifeBase.collision(x,y);X.previewActors=()=>[...lifeBase.previewActors(),...L.actors(worldVisible)];X.outdoorActors=()=>[...lifeBase.outdoorActors(),...L.actors(worldVisible)];
 X.hud=()=>{lifeBase.hud();const n=L.nearest();if(n){$('#attack b').textContent=n.label;$('#attack small').textContent='SPACE';$('#attack').disabled=false;}};

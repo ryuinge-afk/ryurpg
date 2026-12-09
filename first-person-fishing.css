@@ -51,3 +51,10 @@
 .fp-result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .fp-result-quit{border:1px solid #dac38899;background:#0f2a2f;color:#ffedc4;border-radius:7px;padding:12px 22px;margin-top:10px}
 .fp-result-quit:hover,.fp-result-quit:focus-visible{background:#164048;outline:none}
+
+/* v296 fight gauge, played like 발굴: a marker on the track and a green band to hold it in. */
+#firstPersonFishing .fp-tension-track{height:14px;overflow:visible;background:#3b4a45;border-radius:4px}
+#firstPersonFishing .fp-tension-track em{position:absolute;top:0;bottom:0;left:38%;width:34%;background:#4f9c66;border-radius:3px}
+#firstPersonFishing[data-strain=safe] .fp-tension-track em{background:#6fd38a;box-shadow:0 0 8px #6fd38a88}
+#firstPersonFishing .fp-tension-track i,#firstPersonFishing[data-strain=high] .fp-tension-track i{position:absolute;top:-4px;bottom:-4px;left:45%;width:4px;margin-left:-2px;height:auto;background:#fff6d8;border-radius:2px;box-shadow:0 0 0 1px #102d37,0 0 6px #000a}
+#firstPersonFishing[data-strain=low] .fp-tension-tip{color:#ffe08a}

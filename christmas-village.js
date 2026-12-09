@@ -29,7 +29,7 @@ window.createChristmasVillage=function(api,old={},travel){
  const enough=cost=>Object.entries(cost).every(([id,n])=>count(id)>=n);
  const pay=cost=>{if(!enough(cost))return false;for(const[id,n]of Object.entries(cost))api.add(id,-n);return true;};
  function give(id,n){if(!api.itemRoom(id,n)){api.toast('기타 아이템 칸이 부족합니다.');return false;}api.add(id,n);api.message?.(`아이템을 획득했습니다. (${name(id)} ${n}개)`);return true;}
- function dailyCost(){return {snowball:8+state.stamps.length*2,iceSmelt:2+Math.floor(state.stamps.length/2),...(state.stamps.length>=3?{winterPerch:2}: {})};}
+ function dailyCost(){return {snowball:8+state.stamps.length*2,iceSmelt:2+Math.floor(state.stamps.length/2),...(state.stamps.length>=3?{crayfish:2}: {})};}
  function openClothes(){if(!active()||nearest()?.kind!=='santa')return false;shell('santa','산타의 겨울 의상','따뜻한 산타옷을 준비했단다. 인벤토리에서 장착해 보렴!');$('#christmasDetails').append(RYU_SHOP_UI.gold(api.coins()));RYU_WEARABLES.appendOffers($('#christmasDetails'),['santaCoat','santaCape'],api.wearables,openClothes);return true;}
  // Quest windows: speech, then 목표 / 진행 / 보상 blocks (RYU_QUEST_PARTS).
  const para=(text,cls='')=>{const e=document.createElement('p');e.textContent=text;if(cls)e.className=cls;return e;};
@@ -43,7 +43,7 @@ window.createChristmasVillage=function(api,old={},travel){
   if(state.stamps.length<7){const cost=dailyCost(),done=state.stamps.at(-1)>=today();
    RYU_QUEST_PARTS(box,{want:done?[para('오늘의 준비는 끝났습니다. 다음 한국 시간 날짜에 다시 와야 합니다.')]:[para('오늘의 선물 꾸러미 재료'),...costNodes(cost)],progress,reward});
    button(done?'오늘 준비 완료':'오늘의 재료 전달',()=>{if(!active()||!near(art.npcs[0])||state.stamps.at(-1)>=today()||state.stamps.length>=7||!pay(dailyCost()))return;state.stamps.push(today());api.reward(40,35);api.notice();api.save();santa();},done||!enough(cost));}
-  else{const cost={winterStar:10,auroraTrout:2,crystalSturgeon:1};RYU_QUEST_PARTS(box,{want:[para('마지막 바느질 · 친구들의 별장식과 희귀한 겨울 물고기'),...costNodes(cost)],progress,reward:reward.slice(1)});button('산타모자 완성하기',()=>{if(!active()||!near(art.npcs[0])||state.hat||state.stamps.length<7)return;if(!api.gearRoom()){api.toast('장비 칸을 한 칸 비워야 합니다.');return;}if(!pay(cost))return;state.hat=true;api.grantHat();api.reward(300,250);api.notice();api.save();close();api.toast('별장식 산타모자를 얻었습니다! 인벤토리에서 장착할 수 있습니다.');},!enough(cost));}
+  else{const cost={winterStar:10,iceSmelt:4,rainbow:2};RYU_QUEST_PARTS(box,{want:[para('마지막 바느질 · 친구들의 별장식과 눈꽃 빙어, 무지개송어'),...costNodes(cost)],progress,reward:reward.slice(1)});button('산타모자 완성하기',()=>{if(!active()||!near(art.npcs[0])||state.hat||state.stamps.length<7)return;if(!api.gearRoom()){api.toast('장비 칸을 한 칸 비워야 합니다.');return;}if(!pay(cost))return;state.hat=true;api.grantHat();api.reward(300,250);api.notice();api.save();close();api.toast('별장식 산타모자를 얻었습니다! 인벤토리에서 장착할 수 있습니다.');},!enough(cost));}
  }
  function rudolph(){syncDay();const done=state.rudolphDays.includes(today());shell('rudolph','루돌프 · 흩어진 여섯 선물',done?'오늘 선물은 모두 무사히 도착했어요. 내일도 함께 달려요!':'썰매를 돌리다가 선물 여섯 개를 떨어뜨렸어요. 마을 눈길에서 찾아 줄래요?');
   const box=$('#christmasDetails'),want='마을 눈길에 흩어진 선물 6개를 찾아 루돌프에게 전달 (한국 시간 하루 1회)',reward='겨울 별장식 2개 · 100 골드 · EXP 60';
@@ -107,7 +107,7 @@ window.createChristmasVillage=function(api,old={},travel){
  }
  function costText(cost){return Object.entries(cost).map(([id,n])=>name(id)+' '+Math.min(count(id),n)+'/'+n).join(' · ');}
  function santaDetail(){const days=state.stamps.length;
-  if(days>=7)return '최종 재료 '+costText({winterStar:10,auroraTrout:2,crystalSturgeon:1})+' → 산타에게';
+  if(days>=7)return '최종 재료 '+costText({winterStar:10,iceSmelt:4,rainbow:2})+' → 산타에게';
   if(state.stamps.at(-1)>=today())return '오늘 준비 완료 · 내일 다시 산타에게 · 준비 '+days+'/7일';
   const cost=dailyCost();return (enough(cost)?'산타에게 오늘의 재료 전달':'오늘 재료 '+costText(cost))+' · 준비 '+days+'/7일';}
  function quests(){syncDay();return[{name:'일곱 날의 온기',owner:'산타',active:state.santaAccepted&&!state.hat,detail:santaDetail(),done:state.stamps.length,total:7},{name:'흩어진 여섯 선물',owner:'루돌프',active:state.rudolphAccepted&&!state.rudolphDays.includes(today()),detail:state.parcelIds.length>=6?'찾은 선물을 루돌프에게 전달':'마을 눈길에 흩어진 선물 찾기',done:state.parcelIds.length,total:6},{name:'겨울 합창단',owner:'포포',active:state.snowAccepted&&!state.snowRewarded,detail:state.builds.every(n=>n===3)?'포포에게 합창단 완성 보고':'눈뭉치를 모아 만들기 자리 3곳에서 제작',done:state.builds.filter(n=>n===3).length,total:3}];}
