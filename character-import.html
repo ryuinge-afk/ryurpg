@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>캐릭터 가져오기 · 달빛 마을</title>
+  <style>
+    * { box-sizing: border-box }
+    html { min-height: 100%; background: #132b26; color: #28372c; font: 100%/1.6 system-ui, sans-serif }
+    body { min-height: 100vh; min-height: 100dvh; margin: 0; padding: 24px 16px; display: grid; place-items: center }
+    main { width: min(100%, 26rem); padding: clamp(1.4rem, 5vw, 2.2rem); background: #f7efda; border: 1px solid #bc9e65; border-radius: 12px; box-shadow: 0 12px 45px #071b1840 }
+    h1 { margin: 0 0 .8rem; font-size: 1.45rem }
+    p { margin: 0 0 1rem; overflow-wrap: anywhere; word-break: keep-all }
+    ol { margin: 0 0 1rem; padding-left: 1.2rem }
+    .pick { display: block; margin: 0 0 1rem }
+    input[type=file] { font: inherit; max-width: 100% }
+    .card { margin: 0 0 1rem; padding: .8rem 1rem; background: #fffaf0; border: 1px solid #d8c59a; border-radius: 8px }
+    .card strong { display: block; font-size: 1.15rem }
+    .warn { color: #8a3b12 }
+    button, a { font: inherit }
+    button { min-height: 44px; background: #265447; padding: .65rem 1rem; border: 0; border-radius: 5px; color: white; cursor: pointer }
+    a { display: inline-block; margin-top: .95rem; color: #345b4c; text-underline-offset: .2em }
+    a.go { margin-top: 0; padding: .65rem 1rem; background: #265447; color: white; border-radius: 5px; text-decoration: none }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #a3611d; outline-offset: 3px }
+    [hidden] { display: none !important }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>캐릭터 가져오기</h1>
+    <p>다른 주소에서 키우던 캐릭터의 저장 파일을 이 게임으로 가져옵니다.</p>
+    <ol>
+      <li>원래 게임 주소의 <b>character-backup.html</b> 페이지에서 '저장 파일 받기'로 파일을 받습니다.</li>
+      <li>아래에서 그 파일을 고릅니다.</li>
+    </ol>
+    <label class="pick"><input id="file" type="file"></label>
+    <div id="preview" class="card" hidden></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <button id="apply" type="button" hidden>이 캐릭터로 가져오기</button>
+    <a id="play" class="go" href="./" hidden>게임 시작하기</a>
+    <div><a href="./">게임으로 돌아가기</a></div>
+  </main>
+  <script>
+  {
+    'use strict';
+    const SAVE = 'ryu-moon-v1', IDENTITY = 'ryu-player-identity-v1', REGISTRY = 'ryu-nickname-registry-v1', SYNC = 'ryu-account-sync-v1';
+    const jobs = { vocalist: '보컬리스트', rock: '록보컬', ballad: '발라더', rnb: '알앤비싱어', songwriter: '싱어송라이터', idol: '아이돌' };
+    const $ = id => document.getElementById(id);
+    const file = $('file'), preview = $('preview'), statusLine = $('status'), apply = $('apply'), play = $('play');
+    const validName = name => typeof name === 'string' && /^[가-힣]{2,6}$/u.test(name);
+    const readJSON = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
+    let incoming = null;
+
+    function describe(save) {
+      const level = Number.isSafeInteger(save.level) && save.level > 0 ? 'Lv. ' + save.level : '';
+      return [level, jobs[save.job]].filter(Boolean).join(' · ');
+    }
+    function show(text, warn) { statusLine.textContent = text; statusLine.className = warn ? 'warn' : ''; }
+    function reset() { incoming = null; preview.hidden = true; apply.hidden = true; }
+
+    file.addEventListener('change', async () => {
+      reset(); play.hidden = true;
+      const chosen = file.files && file.files[0];
+      if (!chosen) return;
+      if (chosen.size > 8 * 1024 * 1024) { show('파일이 너무 큽니다. 캐릭터 저장 파일이 맞는지 확인해야 합니다.', true); return; }
+      let backup;
+      try { backup = JSON.parse(await chosen.text()); } catch { show('저장 파일을 읽지 못했습니다. 캐릭터 백업 페이지에서 받은 파일인지 확인해야 합니다.', true); return; }
+      const save = backup && backup.format === 'ryu-moon-character-backup' && backup.version === 1 ? backup.save : null;
+      if (!save || typeof save !== 'object' || save.version !== 1 || !validName(save.nickname)) { show('캐릭터 백업 파일이 아닙니다. 캐릭터 백업 페이지에서 받은 파일을 골라야 합니다.', true); return; }
+      const linked = readJSON(SYNC);
+      if (linked && linked.id) { show('이 기기는 아이디 \'' + linked.id + '\'에 연결되어 있습니다. 먼저 게임의 설정 → 계정에서 \'이 기기에서 로그아웃\'을 누른 뒤 다시 가져올 수 있습니다.', true); return; }
+      incoming = save;
+      preview.innerHTML = '';
+      const name = document.createElement('strong'); name.textContent = save.nickname;
+      const detail = document.createElement('span'); detail.textContent = describe(save);
+      preview.append(name, detail);
+      preview.hidden = false;
+      const here = readJSON(SAVE);
+      if (here && validName(here.nickname)) show('이 기기에 있던 \'' + here.nickname + '\' 캐릭터(' + (describe(here) || '기록 있음') + ')는 지워지고, 가져온 캐릭터로 바뀝니다.', true);
+      else show('이 캐릭터를 가져올 수 있습니다.');
+      apply.hidden = false;
+    });
+
+    apply.addEventListener('click', () => {
+      if (!incoming) return;
+      try {
+        localStorage.setItem(SAVE, JSON.stringify(incoming));
+        localStorage.setItem(IDENTITY, JSON.stringify({ nickname: incoming.nickname, operator: false, bodyType: incoming.bodyType === 'female' ? 'female' : 'male' }));
+        const registry = readJSON(REGISTRY);
+        const names = Array.isArray(registry) ? registry.filter(validName) : [];
+        if (!names.includes(incoming.nickname)) names.push(incoming.nickname);
+        localStorage.setItem(REGISTRY, JSON.stringify(names));
+      } catch { show('이 기기에 저장하지 못했습니다. 브라우저의 저장 공간을 확인해야 합니다.', true); return; }
+      reset(); file.value = '';
+      show('캐릭터를 가져왔습니다. 게임을 시작한 뒤 시작 화면의 \'계정으로 불러오기 / 계정 만들기\'에서 아이디와 비밀번호를 붙일 수 있습니다.');
+      play.hidden = false;
+    });
+  }
+  </script>
+</body>
+</html>
