@@ -45,10 +45,10 @@ window.createTreasureDig=(api,old={})=>{
  // Digging plays like boiling in the kitchen: holding the attack button pushes the shovel harder, letting go eases off.
  // Keep the marker inside the green band for 2.6 seconds to break the ground. Leaving the band after reaching it ends the dig.
  const DIG={zone:[.43,.69],rise:.36,fall:.24,need:2.6,giveUp:10};
- // The gauge moves many times faster than the first version, and the shovel decides how fast.
- // A better shovel moves it more slowly, so it is easier to hold in the band: 나무 삽 x12, 강철 삽 (the cheap
- // working shovel) x10, and any better shovel added later goes below x10. Better shovels also shorten the dig.
- const SHOVEL_PACE={woodShovel:{speed:12,need:2.6},ironShovel:{speed:10,need:2.2}};
+ // The shovel sets both speeds. Gauge: a better shovel moves it more slowly, so it is easier to hold in the band
+ // (강철 삽 x3 of the first version, the cheaper 나무 삽 x3.6, better shovels later below x3).
+ // Fill: a better shovel fills the progress bar faster (나무 삽 3.0 s in the band, 강철 삽 2.4 s).
+ const SHOVEL_PACE={woodShovel:{speed:3.6,need:3},ironShovel:{speed:3,need:2.4}};
  const pace=()=>SHOVEL_PACE[state.shovel]||SHOVEL_PACE.woodShovel;
  const shovelArt={};for(const id of shovels){const im=new Image();im.src='assets/treasure-v1/'+id+'.svg';shovelArt[id]=im;}
  function startDig(holding=false){

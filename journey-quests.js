@@ -77,9 +77,18 @@ window.RYU_JOURNEY = (() => {
   for(let i=0;i<=Math.max(0,old.town);i++){const index=byId[LEGACY_ORDER[i]]?.index;if(Number.isFinite(index))reach=Math.max(reach,index);}
   return reach;
  }
+ // Side quests that run through several NPCs. Steps: 0 not started, 1 accepted (go to the giver),
+ // 2 heard the request (collect the items), 3 done.
+ const SIDE=[{id:'eggDonation',title:'백 개의 계란 기부',level:35,caller:'seoyeon',giver:'eunwoo',item:'egg',need:100,
+  place:'달빛 마을 · 달빛 은행',
+  call:'아, 마침 잘 왔어요! 요즘 은행원 은우 씨가 당신을 찾더라고요. 무슨 부탁이 있는 것 같던데… 달빛 은행에 한번 들러 보실래요?',
+  ask:'와 주셨군요! 이번에 마을 아이들 아침 급식에 계란을 기부하려고 하는데, 은행 일이 밀려서 도저히 모을 시간이 없어요. 계란 100개만 모아다 주실 수 있을까요? 가져오시면 제가 잘 전달할게요.',
+  thanks:'정말 100개나 모아 주셨네요! 아이들이 무척 좋아할 거예요. 벌써 마을에서 다들 당신을 기부왕이라고 부르던걸요?',
+  titles:2}];
  function create(old,api){
   const which=migrateTown(old);
-  const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true,called:{}};
+  const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true,called:{},side:{}};
+  for(const q of SIDE){const v=old?.side?.[q.id];if(Number.isInteger(v)&&v>=0&&v<=3)state.side[q.id]=v;}
   for(const t of towns)if(old?.called?.[t.id]===true)state.called[t.id]=true;
   for(const t of towns){
    if(old?.goodwill?.[t.id]===true)state.goodwill[t.id]=true;
@@ -214,6 +223,31 @@ window.RYU_JOURNEY = (() => {
    return Math.max(1,Math.round(per+step*(chain.indexOf(id)-(chain.length-1)/2)));
   }
   function currentMain(){const t=towns[state.town];return t?mainInfo(t,state.town):null;}
+  const sideStep=id=>state.side[id]||0;
+  const sideXP=q=>Math.round((xpAt(q.level+1)-xpAt(q.level))*.4);
+  const sideRewards=q=>['경험치 '+sideXP(q),'칭호 '+q.titles+'개'];
+  function sideInfo(q){
+   const step=sideStep(q.id),have=Math.min(q.need,api.count(q.item)||0),base={key:'side:'+q.id,title:q.title,area:'village',rewards:sideRewards(q)};
+   if(step>=3)return {...base,state:'complete',where:q.place+' · '+personName(q.giver)};
+   if(api.level()<q.level)return {...base,state:'locked',where:'달빛 마을 · '+personName(q.caller),note:'Lv.'+q.level+'부터'};
+   if(step===0)return {...base,state:'available',where:'달빛 마을 · '+personName(q.caller),note:personName(q.caller)+'에게 이야기 듣기'};
+   if(step===1)return {...base,state:'active',where:q.place+' · '+personName(q.giver),note:'달빛 은행의 '+personName(q.giver)+' 만나기',progress:[0,1]};
+   return {...base,state:'active',where:q.place+' · '+personName(q.giver),note:'계란 '+have+'/'+q.need+' 모아 '+personName(q.giver)+'에게 전하기',progress:[have,q.need]};
+  }
+  function sideChoices(npc){
+   const out=[];
+   for(const q of SIDE){
+    const step=sideStep(q.id);if(step>=3||api.level()<q.level)continue;
+    const rewards=sideRewards(q),title=q.title;
+    if(step===0&&npc===q.caller)out.push({id:'side-'+q.id+'-call',title,summary:'서브 퀘스트 · 달빛 은행',detail:q.call,objectives:['달빛 은행의 '+personName(q.giver)+' 만나기'],rewards,action:'퀘스트 수락',
+     run:()=>{if(!api.near(npc))return false;state.side[q.id]=1;api.save();return true;}});
+    if(step===1&&npc===q.giver)out.push({id:'side-'+q.id+'-ask',title,summary:'서브 퀘스트 · 부탁 듣기',detail:q.ask,objectives:['계란 '+q.need+'개 모아 '+personName(q.giver)+'에게 전하기'],rewards,action:'이야기 듣기',
+     run:()=>{if(!api.near(npc))return false;state.side[q.id]=2;api.save();return true;}});
+    if(step===2&&npc===q.giver){const have=api.count(q.item)||0;out.push({id:'side-'+q.id+'-give',title,summary:'서브 퀘스트 · 계란 '+Math.min(have,q.need)+' / '+q.need,detail:have>=q.need?'계란을 다 모아 오셨군요! 전해 주시겠어요?':'계란 '+q.need+'개가 모이면 가져와 주세요. 지금 '+Math.min(have,q.need)+'개 모으셨어요.',objectives:['계란 '+Math.min(have,q.need)+' / '+q.need],rewards,action:'계란 전달하기',disabled:have<q.need,
+     run:()=>{if(!api.near(npc)||(api.count(q.item)||0)<q.need||!api.exchange({[q.item]:q.need},{}))return false;state.side[q.id]=3;api.reward(sideXP(q));api.save();api.say?.(personName(q.giver)+': '+q.thanks);return true;}});}
+   }
+   return out;
+  }
   // A town with a call waits for the first job, then for its host to hand over the request.
   const ro=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;if(c<0||c>11171)return w+'(으)로';const b=c%28;return w+(b===0||b===8?'로':'으로');};
   const callReady=t=>!t.call||!!api.firstJob?.()&&!!state.called[t.id];
@@ -288,6 +322,7 @@ window.RYU_JOURNEY = (() => {
     }
     options.push(choice);
    }
+   options.push(...sideChoices(npc));
    return options;
   }
   function killed(area){
@@ -297,7 +332,7 @@ window.RYU_JOURNEY = (() => {
    if(step?.area!==area)return;
    if(++progress.count>=step.count){progress.step++;progress.count=0;}
   }
-  return {festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
+  return {sideRows:()=>SIDE.map(sideInfo),sideDone:id=>sideStep(id)>=3,sideStep,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
    mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(localInfo),
    invitedMerchant:()=>!!state.goodwill.village&&!api.bond('nightMerchant')?.questDone,
    bondXP:festivalStepXP};

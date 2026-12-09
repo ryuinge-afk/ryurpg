@@ -2114,7 +2114,7 @@ function questRecords(){
  add(rudolph,'rudolph','christmas','크리스마스 마을',christmas.rudolphDays.length,true,christmas.rudolphDays.includes(day));
  add(popo,'popo','christmas','크리스마스 마을',christmas.snowRewarded);
  if(TD){const t=TD.questRow();add(t,'treasure:ruby','village','달빛 광장',t.done===true);}
- side.push(...journey.localRows(),...RYU_NPC_AFFINITY.npcs.map(npc=>journey.bondInfo(npc.id)));
+ side.push(...journey.localRows(),...(journey.sideRows?.()||[]),...RYU_NPC_AFFINITY.npcs.map(npc=>journey.bondInfo(npc.id)));
  const pinned=side.filter(q=>q.state==='available'||q.state==='active').map(questTrackingRow);
  // 중요 퀘스트 first: the town journey, then the first job (its own quest), each only while active.
  const lead=[journey.currentMain(),firstJobRow()].filter(q=>q?.state==='active').map(questTrackingRow);
@@ -3154,7 +3154,7 @@ if(MOUNT_TEST_MODE){ownedMounts=Object.fromEntries(Object.keys(MOUNTS).map(id=>[
 }
 
 
-F=createPlayerFeatures({connected:()=>online.onlineChannel()>0||new URLSearchParams(location.search).has('test'),titleMetrics:()=>{const life=L?.serialize()?.xp||{},st=S?.serialize(),winter=M?.frontiers.christmas.serialize?.()||M?.frontiers.serialize()?.christmas||{};return {level,kills:totalKills,chapters:st?.chapter||0,storyMinutes:(st?.playSeconds||0)/60,attendance:F?.debug().attendance.claimed||0,friends:online.friendState().rows?.filter(r=>r.status==='accepted').length||0,fishingXP:FG?.serialize()?.xp||0,gatherXP:life.gather||0,farmXP:life.farm||0,craftXP:life.craft||0,christmasQuests:Number(!!winter.hat)+Number(!!winter.snowRewarded)};},upgradeSkill:(i,s)=>{const id=job+':support'+i,v=skillProgress.scale(id,s);return {...v,desc:skillProgress.describe(v,id)};},canOpenCalendar:()=>started&&!paused&&!dialogOpen&&!X.busy(),canAutoOpen:()=>(online.onlineChannel()>0||new URLSearchParams(location.search).has('test'))&&!TUTORIAL_TEST_MODE&&!LIFE_TEST_MODE&&!GUILD_TEST_MODE&&!SUPPORT_TEST_MODE&&!FURNITURE_TEST_MODE&&started&&!paused&&!dialogOpen&&!X.busy(),job:()=>job,started:()=>started,cast:supportSkill,canCast:mp=>started&&!paused&&!dialogOpen&&!X.busy()&&skillMotion<=0&&p.mp>=mp,stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;mountDemo=false;},hideMenu:()=>setQuickMenu(false),save,toast,text,refresh:()=>{const d=derivedStats();p.maxHp=d.maxHp;p.maxMp=d.maxMp;p.hp=Math.min(p.hp,p.maxHp);p.mp=Math.min(p.mp,p.maxMp);},heal:ratio=>{const old=p.hp;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*ratio));showRecovery(p.hp-old,0);},shield:(ratio,duration)=>{shield=Math.max(shield,Math.round(p.maxHp*ratio));shieldTime=Math.max(shieldTime,duration);},reward:r=>{if(r.item){const d=townBase.debug();if(!canStoreItem('consume',r.item,r.count,d.food,d.bag)){toast('소비 아이템 공간이 부족합니다.');return false;}}coins+=r.gold;if(r.item==='potion')potions+=r.count;else if(r.item)lootBag[r.item]=(lootBag[r.item]||0)+r.count;return true;}},saved?.features);F.renderTitles();
+F=createPlayerFeatures({connected:()=>online.onlineChannel()>0||new URLSearchParams(location.search).has('test'),titleMetrics:()=>{const life=L?.serialize()?.xp||{},st=S?.serialize(),winter=M?.frontiers.christmas.serialize?.()||M?.frontiers.serialize()?.christmas||{};return {level,kills:totalKills,chapters:st?.chapter||0,storyMinutes:(st?.playSeconds||0)/60,attendance:F?.debug().attendance.claimed||0,friends:online.friendState().rows?.filter(r=>r.status==='accepted').length||0,fishingXP:FG?.serialize()?.xp||0,gatherXP:life.gather||0,farmXP:life.farm||0,craftXP:life.craft||0,christmasQuests:Number(!!winter.hat)+Number(!!winter.snowRewarded),eggDonation:journey?.sideDone?.('eggDonation')?1:0};},upgradeSkill:(i,s)=>{const id=job+':support'+i,v=skillProgress.scale(id,s);return {...v,desc:skillProgress.describe(v,id)};},canOpenCalendar:()=>started&&!paused&&!dialogOpen&&!X.busy(),canAutoOpen:()=>(online.onlineChannel()>0||new URLSearchParams(location.search).has('test'))&&!TUTORIAL_TEST_MODE&&!LIFE_TEST_MODE&&!GUILD_TEST_MODE&&!SUPPORT_TEST_MODE&&!FURNITURE_TEST_MODE&&started&&!paused&&!dialogOpen&&!X.busy(),job:()=>job,started:()=>started,cast:supportSkill,canCast:mp=>started&&!paused&&!dialogOpen&&!X.busy()&&skillMotion<=0&&p.mp>=mp,stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;mountDemo=false;},hideMenu:()=>setQuickMenu(false),save,toast,text,refresh:()=>{const d=derivedStats();p.maxHp=d.maxHp;p.maxMp=d.maxMp;p.hp=Math.min(p.hp,p.maxHp);p.mp=Math.min(p.mp,p.maxMp);},heal:ratio=>{const old=p.hp;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*ratio));showRecovery(p.hp-old,0);},shield:(ratio,duration)=>{shield=Math.max(shield,Math.round(p.maxHp*ratio));shieldTime=Math.max(shieldTime,duration);},reward:r=>{if(r.item){const d=townBase.debug();if(!canStoreItem('consume',r.item,r.count,d.food,d.bag)){toast('소비 아이템 공간이 부족합니다.');return false;}}coins+=r.gold;if(r.item==='potion')potions+=r.count;else if(r.item)lootBag[r.item]=(lootBag[r.item]||0)+r.count;return true;}},saved?.features);F.renderTitles();
 const featureBase={...X};X.busy=()=>F.busy()||featureBase.busy();X.key=k=>F.key(k)||featureBase.key(k);syncVitals(false);
 
 // Read-only state for reproducible integration checks.
@@ -3334,7 +3334,7 @@ function journeyNear(id){
  return !!M.frontiers.active()&&M.frontiers.nearest()?.point?.name===id;
 }
 journey=RYU_JOURNEY.create(saved?.journey,{
- firstJob:()=>job!=='vocalist',level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
+ say:t=>toast(t,5),firstJob:()=>job!=='vocalist',level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
  exchange:(cost,out)=>{if(lifeExchange(cost,out,null,1,true))return true;toast('재료와 인벤토리 공간을 확인해야 합니다.');return false;},
  treasure:()=>TD?{done:TD.debug().quest===2,row:TD.questRow()}:{done:false,row:null},goals:id=>questGoals(id),
  nativeDone:key=>key==='forest'?quest===2:key==='echo'?M.rift.quest().status===2:M.frontiers.nativeDone(key),
@@ -3605,6 +3605,8 @@ function fieldNpcList(map){
  if(map==='winterInn')return [M.frontiers.christmas.innHost];
  const list=[],night=T.debug();
  for(const e of RYU_ART_EDITS.registry.values())if(e.map===map&&e.group==='NPC'&&e.o!==night.merchant)list.push(e.o);
+ // Treasure hunters are drawn by the dig module, not the art registry; they must be tappable too.
+ const hunter=TD?.here?.();if(hunter&&Number.isFinite(hunter.x)&&!/^room:/.test(map))list.push(hunter);
  if(map==='village'){
   if(night.active)list.push(night.merchant);
  }
@@ -3625,6 +3627,10 @@ function approachFieldNpc(actor,map){
    if(!seoyeonInReach()||nearbyAffinityId()!=='seoyeon')return false;
    p.dir=face(actor.x-p.x,actor.y-p.y);
    return npcDialogue.open('seoyeon');
+  }
+  if(actor===TD?.here?.()){
+   if(!TD.near())return false;
+   p.dir=face(actor.x-p.x,actor.y-p.y);return X.interact()!==false;
   }
   if(!at||Math.hypot(at.x-actor.x,at.y-actor.y)>3)return false;
   p.dir=face(actor.x-p.x,actor.y-p.y);return X.interact()!==false;
@@ -3816,6 +3822,8 @@ function trackedQuestTarget(){
   for(const id of missing){const spot=questItemSpot(id);if(spot)return spot;}
   if(missing.length){const m=nearestPoint(liveMonsters());if(m)return m;}
  }
+ // 계란 기부: while eggs are still short, lead to the chickens instead of the bank.
+ if(q.key==='side:eggDonation'&&journey.sideStep('eggDonation')===2&&lifeCount('egg')<100){const spot=questItemSpot('egg');if(spot)return spot;}
  const label=lastLabelSpots.get(who);if(label)return {x:label.x,y:label.y+92};
  if(!M?.active()&&!GW?.active()&&!townBase.inside()){const place=X.places.find(v=>v.person===who&&!v.open);if(place)return {x:place.x,y:place.y+64};}
  if(townBase.inside()||M?.active())return portal();
