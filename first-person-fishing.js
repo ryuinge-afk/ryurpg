@@ -11,7 +11,6 @@ window.RYU_FISHING = (() => {
  function guideSeen(){try{return localStorage.getItem(GUIDE_KEY)==='1';}catch{return false;}}
  function showGuide(force=false){if(!ui.guide||(!force&&guideSeen()))return;ui.guide.hidden=false;root.querySelector('.fp-guide-skip input').checked=guideSeen();root.querySelector('.fp-guide-ok').focus({preventScroll:true});}
  function hideGuide(){if(!ui.guide||ui.guide.hidden)return;ui.guide.hidden=true;ui.action.focus({preventScroll:true});}
- const phaseNames={ready:'물가에 앉았습니다',charge:'힘을 모으는 중',cast:'낚싯대를 던집니다',wait:'입질을 기다립니다',bite:'지금 낚아채야 합니다!',fight:'물고기와 힘겨루기',result:'낚시 결과'};
  function image(id){
   if(!art[id]){
    const im=new Image();
@@ -26,15 +25,14 @@ window.RYU_FISHING = (() => {
   if(root)return;
   root=document.createElement('section');root.id='firstPersonFishing';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','fpLocation');
   root.innerHTML=`<div class="fp-scene"><img class="fp-background" alt=""><canvas aria-hidden="true"></canvas><div class="fp-vignette"></div></div>
-   <header class="fp-heading"><span class="fp-eyebrow">A MOMENT BY THE WATER</span><h2 id="fpLocation"></h2><span class="fp-place-note"></span></header>
-   <button class="fp-close" aria-label="낚시 그만하기">×</button><button class="fp-quit" type="button">낚시 그만두기</button><button class="fp-guide-open" type="button" aria-label="낚시 방법 보기">?</button><div class="fp-loadout" hidden aria-label="낚시 준비"></div>
-   <div class="fp-cue" role="status" aria-live="polite"><span class="fp-phase"></span><strong class="fp-message"></strong><small class="fp-hint"></small></div>
+   <header class="fp-heading"><h2 id="fpLocation"></h2></header>
+   <button class="fp-close" aria-label="낚시 그만하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><button class="fp-quit" type="button">낚시 그만두기</button><button class="fp-guide-open" type="button" aria-label="낚시 방법 보기">?</button><div class="fp-loadout" hidden aria-label="낚시 준비"></div>
    <div class="fp-cast-meter"><div><i></i><span></span></div><small>밝은 구간에서 다시 누르면 안정적으로 시작해요</small></div>
    <div class="fp-fight"><div class="fp-meter-label"><span>줄의 긴장</span><b class="fp-tension-label"></b></div><div class="fp-tension-track"><i></i><em></em></div><p class="fp-tension-tip"></p><div class="fp-distance-label"><span>끌어올리기</span><b></b></div><div class="fp-distance"><i></i></div></div>
    <div class="fp-guide" hidden role="dialog" aria-label="낚시 방법"><div class="fp-guide-card"><h3>낚시 방법</h3><ol><li><b>던지기</b> 버튼을 한 번 누르면 힘 게이지가 오르내립니다. 게이지가 밝은 구간에 왔을 때 다시 누르세요.</li><li><b>낚아채기</b> 찌가 깊이 잠기고 빛나면 바로 한 번 누르세요.</li><li><b>끌어올리기</b> 누르면 줄의 긴장이 오르고, 떼면 더 빨리 내려가요. 표시가 <b>초록 구간</b> 안에 있는 동안 물고기가 끌려와요.</li><li><b>실패</b> 0%나 100%에 1초 넘게 머물면 놓쳐요. 큰 물고기일수록 초록 구간이 좁고 더 오래 버텨야 해요.</li></ol><label class="fp-guide-skip"><input type="checkbox"> 다음부터 보지 않기</label><button type="button" class="fp-guide-ok">시작하기</button></div></div>
    <div class="fp-result" hidden><span class="fp-result-eyebrow"></span><div class="fp-fish-art"></div><h3></h3><p></p><div class="fp-result-actions"><button class="fp-retry">다시 낚시하기</button><button class="fp-result-quit" type="button">낚시 그만두기</button></div></div>
-   <footer class="fp-controls"><button class="fp-action"><span></span><small></small></button><div class="fp-key-help">Space · 누르기와 떼기</div></footer>`;
-  for(const name of ['background','place-note','phase','message','hint','cast-meter','fight','tension-label','tension-tip','distance-label','result','result-eyebrow','fish-art','retry','controls','action','key-help'])ui[name]=root.querySelector('.fp-'+name);
+   <footer class="fp-controls"><button class="fp-action"><span></span></button></footer>`;
+  for(const name of ['background','cast-meter','fight','tension-label','tension-tip','distance-label','result','result-eyebrow','fish-art','retry','controls','action'])ui[name]=root.querySelector('.fp-'+name);
   ui.loadout=root.querySelector('.fp-loadout');ui.guide=root.querySelector('.fp-guide');
   root.querySelector('.fp-quit').onclick=()=>close();root.querySelector('.fp-result-quit').onclick=()=>close();root.querySelector('.fp-guide-open').onclick=()=>showGuide(true);
   root.querySelector('.fp-guide-ok').onclick=()=>{if(root.querySelector('.fp-guide-skip input').checked)try{localStorage.setItem(GUIDE_KEY,'1');}catch{}hideGuide();};
@@ -70,7 +68,7 @@ window.RYU_FISHING = (() => {
   const mount=document.fullscreenElement||document.body;mount.append(root);root.hidden=false;root.classList.remove('fp-leaving');root.dataset.mode=options.mode;
   inert=[...mount.children].filter(el=>el!==root&&!['SCRIPT','STYLE','LINK'].includes(el.tagName)).map(el=>[el,el.inert]);for(const [el]of inert)el.inert=true;
   document.body.classList.add('first-person-fishing-open');
-  session={options,mode:options.mode};root.querySelector('#fpLocation').textContent=({ice:'눈꽃 얼음낚시',star:'별빛 낚시터',seollal:'연꽃 나루 낚시터'})[options.mode]||'달빛 연못';ui['place-note'].textContent=({ice:'크리스마스 마을 · 얼음 아래의 작은 세계',star:'별빛 마을 · 별이 내려앉은 물결',seollal:'해오름 마을 · 연꽃 사이로 흐르는 물결'})[options.mode]||'달빛 마을 · 오늘은 어떤 물고기를 만나게 될지 기대됩니다.';
+  session={options,mode:options.mode};root.querySelector('#fpLocation').textContent=({ice:'눈꽃 얼음낚시',star:'별빛 낚시터',seollal:'연꽃 나루 낚시터'})[options.mode]||'달빛 연못';
   ui.background.src=image(options.mode).src;ui.background.alt=({ice:'오로라 아래 얼음 구멍과 빨간 썰매',star:'초승달과 천문대가 비치는 별빛 호수',seollal:'연꽃과 대나무 뗏목 너머 한옥 나루'})[options.mode]||'달빛 아파트와 음악 연습실의 불빛이 비치는 연못';image('grip');resize();newRound();showGuide();last=0;raf=requestAnimationFrame(frame);return true;
  }
  function close(){
@@ -84,7 +82,6 @@ window.RYU_FISHING = (() => {
   if(s.phase==='ready'){if(window.RYU_ANGLING&&RYU_ANGLING.view(s.mode).count<1){held=false;return;}charge=0;setPhase('charge');}
   else if(s.phase==='charge'&&s.mode!=='ice'&&s.age>.08)throwLine();
   else if(s.phase==='bite'){const zw=Math.max(.15,Math.min(.34,.34-s.difficulty*.035));s.zone=[.55-zw/2,.55+zw/2];s.low=0;s.high=0;s.inZone=false;s.tension=.45;s.progress=.08+s.castQuality*.07;s.turn=1.2;s.direction=Math.random()<.5?-1:1;setPhase('fight');splash(14);sound('hook');}
-  else if(s.phase==='wait'){splash(2);s.pull=.3;}
  }
  function release(){held=false;}
  // Casting is timing, not holding: the first press starts the sweeping gauge, the second press throws.
@@ -181,14 +178,12 @@ window.RYU_FISHING = (() => {
  }
  function renderUI(){
   const s=session,phase=s.phase,ice=s.mode==='ice',fighting=phase==='fight';
-  ui.phase.textContent=phaseNames[phase];ui['cast-meter'].hidden=ice||phase!=='charge';ui.fight.hidden=!fighting;ui.controls.hidden=phase==='result';
-  const messages={ready:ice?'얼음 아래에 줄을 내려야 합니다.':'낚싯대를 던져야 합니다.',charge:ice?'조심히 줄을 내립니다':'밝은 구간에서 다시 누르세요!',cast:ice?'얼음 구멍 속으로…':'퐁당!',wait:'찌의 움직임을 살펴봐야 합니다.',bite:'입질! 지금!',fight:s.surge?'물고기가 힘차게 버팁니다!':'천천히 끌어올려야 합니다.',result:''};
-  const hints={ready:ice?'버튼을 누르면 낚시를 시작합니다':'한 번 누르면 힘 게이지가 움직입니다.',charge:ice?'작은 찌가 물속으로 들어갑니다':'',cast:'',wait:'작은 흔들림에 속지 말아야 합니다 · 깊이 잠기면 채기',bite:'버튼 또는 Space로 낚아채기',fight:'100%면 끊어지고 0%면 도망가요',result:''};
-  ui.message.textContent=messages[phase];ui.hint.textContent=hints[phase];
-  const labels={ready:ice?'줄 내리기':'던지기',charge:ice?'줄 내리는 중':'눌러서 던지기',cast:'물에 닿는 중',wait:'살짝 흔들기',bite:'낚아채기!',fight:held?'놓으면 줄 풀기':'누르고 감기',result:''};
-  ui.action.querySelector('span').textContent=labels[phase];ui.action.querySelector('small').textContent=phase==='fight'?'길게 누르기 · 놓기':phase==='ready'&&!ice?'눌러서 힘 게이지 시작':phase==='charge'&&!ice?'타이밍 맞춰 누르기':phase==='bite'?'지금 눌러야 합니다.':phase==='wait'?'입질을 기다립니다':'';
-  const hasBait=renderLoadout();ui.action.disabled=phase==='cast'||!hasBait;ui.action.classList.toggle('fp-held',held);root.dataset.strain=s.phase!=='fight'?'safe':s.zone&&s.tension>s.zone[1]?'high':s.zone&&s.tension<s.zone[0]?'low':'safe';
-  if(phase==='charge')ui['cast-meter'].querySelector('i').style.width=charge*100+'%';
+  ui['cast-meter'].hidden=ice||phase!=='charge';ui.fight.hidden=!fighting;ui.controls.hidden=phase==='result';
+  
+  const labels={ready:ice?'줄 내리기':'던지기',charge:ice?'줄 내리는 중':'눌러서 던지기',cast:'물에 닿는 중',wait:'기다리기',bite:'낚아채기!',fight:held?'놓으면 줄 풀기':'누르고 감기',result:''};
+  ui.action.querySelector('span').textContent=labels[phase];
+  const hasBait=renderLoadout();ui.action.disabled=phase==='cast'||phase==='wait'||!hasBait;ui.action.classList.toggle('fp-held',held);root.dataset.strain=s.phase!=='fight'?'safe':s.zone&&s.tension>s.zone[1]?'high':s.zone&&s.tension<s.zone[0]?'low':'safe';
+  if(phase==='charge'){ui['cast-meter'].querySelector('i').style.width=charge*100+'%';ui['cast-meter'].classList.toggle('fp-in-zone',charge>=.48&&charge<=.82);}
   if(fighting){const tension=Math.round(s.tension*100),z=s.zone||[.38,.72],band=root.querySelector('.fp-tension-track em');ui['tension-label'].textContent=tension+'%';root.querySelector('.fp-tension-track i').style.left=tension+'%';band.style.left=z[0]*100+'%';band.style.width=(z[1]-z[0])*100+'%';ui['tension-tip'].textContent=s.high>0?'줄이 끊어지기 직전입니다! 손을 떼세요':s.low>0?'물고기가 도망가기 직전입니다! 누르세요':s.inZone?'좋습니다! 초록 구간을 유지하면 끌어올려집니다':s.tension>z[1]?'너무 셉니다 · 잠깐 손을 떼세요':'느슨합니다 · 버튼을 누르세요';ui['distance-label'].querySelector('b').textContent=Math.round(s.progress*100)+'%';root.querySelector('.fp-distance i').style.width=s.progress*100+'%';}
  }
  // Convert an artwork coordinate through object-fit:cover, so the ice hole stays aligned in portrait.
@@ -197,7 +192,7 @@ window.RYU_FISHING = (() => {
  function splash(count){const s=session,p=bobber();s.rings.push({x:p.x,y:p.y,age:0});for(let i=0;i<count;i++)s.particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*110,vy:-30-Math.random()*100,age:0});}
  function ellipse(x,y,rx,ry,color,line=1){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=line;ctx.stroke();}
  function draw(){
-  const s=session;ctx.clearRect(0,0,w,h);const ice=s.mode==='ice',p=bobber(),t=s.time;
+  const s=session;ctx.clearRect(0,0,w,h);const ice=s.mode==='ice',p=bobber(),t=s.time,later=[];
   // Only water highlights, falling snow, the line and the rod move; the scenery remains still.
   if(!reduced){for(let i=0;i<(ice?30:22);i++){if(ice){const x=(i*127.7+Math.sin(t*.3+i)*22)%w,y=(i*67.9+t*(12+i%6*3))%h;ctx.fillStyle='#ebf8ffb0';ctx.beginPath();ctx.arc(x,y,1+i%3*.5,0,7);ctx.fill();}else{const q=scenePoint(.23+(i*.173% .55),.43+(i*.047%.42));const a=.08+Math.sin(t*1.1+i)*.065;ctx.strokeStyle=`rgba(201,241,225,${a})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(q.x+Math.sin(t+i)*4,q.y,9+i%4*7,1.5,0,0,Math.PI);ctx.stroke();}}}
   for(const r of s.rings)ellipse(r.x,r.y,5+r.age*39,2+r.age*12,`rgba(192,239,237,${(1-r.age/1.4)*.75})`,1.5);
@@ -207,6 +202,7 @@ window.RYU_FISHING = (() => {
     ctx.save();ctx.translate(p.x,p.y+9);ctx.rotate(s.direction*.3);ctx.fillStyle='#071c2588';ctx.beginPath();ctx.ellipse(0,0,ice?19:29,7,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(-35,-9);ctx.lineTo(-35,9);ctx.fill();ctx.restore();
     ellipse(p.x,p.y,25+Math.sin(t*9)*4,8,'#c4efdb88');
    }
+   if(s.phase==='wait'||s.phase==='bite')later.push(()=>bobberBubble(p.x,p.y-24,s.phase==='bite',t));
    const bite=s.phase==='bite';if(bite){ctx.save();ctx.shadowColor='#ffe7a7';ctx.shadowBlur=20;ellipse(p.x,p.y,20+Math.sin(t*13)*4,9,'#ffefab',3);ctx.restore();}
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(t*4)*.12);ctx.strokeStyle='#f6e6b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(0,8);ctx.stroke();ctx.fillStyle='#ee6a50';ctx.beginPath();ctx.ellipse(0,-5,4.5,7,0,0,7);ctx.fill();ctx.fillStyle='#fff4cd';ctx.fillRect(-3,-12,6,4);ctx.restore();
   }
@@ -221,6 +217,20 @@ window.RYU_FISHING = (() => {
    const dx=p.x-gx,dy=p.y-gy,ex=dx*Math.cos(angle)+dy*Math.sin(angle),ey=-dx*Math.sin(angle)+dy*Math.cos(angle);ctx.lineWidth=.95;ctx.strokeStyle='#ebf4e6d9';ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo((tipX+ex)/2,(tipY+ey)/2+(1-s.tension)*20,ex,ey);ctx.stroke();
   }
   if(grip?.complete&&grip.naturalWidth)ctx.drawImage(grip,-size*.54,-size*.60,size,size);
+  ctx.restore();
+  for(const f of later)f();
+ }
+ // A small speech bubble above the bobber, drawn over the line and rod.
+ function bobberBubble(x,bottom,bite,t){
+  const bw=bite?36:46,bh=32,r=13,lift=bite?Math.abs(Math.sin(t*14))*3:Math.sin(t*2.2)*1.5,by=bottom-bh-10-lift,bx=x-bw/2,tail=bottom-lift;
+  ctx.save();ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(bx+r,by);ctx.lineTo(bx+bw-r,by);ctx.arcTo(bx+bw,by,bx+bw,by+r,r);ctx.lineTo(bx+bw,by+bh-r);ctx.arcTo(bx+bw,by+bh,bx+bw-r,by+bh,r);
+  ctx.lineTo(x+6,by+bh);ctx.lineTo(x,tail);ctx.lineTo(x-6,by+bh);ctx.lineTo(bx+r,by+bh);ctx.arcTo(bx,by+bh,bx,by+bh-r,r);ctx.lineTo(bx,by+r);ctx.arcTo(bx,by,bx+r,by,r);ctx.closePath();
+  ctx.shadowColor='#0009';ctx.shadowBlur=8;ctx.shadowOffsetY=2;ctx.fillStyle='#fffaf0';ctx.fill();
+  ctx.shadowColor='transparent';ctx.strokeStyle='#22312f';ctx.lineWidth=2;ctx.stroke();
+  const cy=by+bh/2;
+  if(bite){ctx.fillStyle='#e8382d';ctx.font='900 22px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',x,cy+1);}
+  else{const step=Math.floor(t*2.6)%4;for(let i=0;i<3;i++){ctx.fillStyle=i<step?'#2c3c3a':'#2c3c3a40';ctx.beginPath();ctx.arc(x+(i-1)*10,cy,3.2,0,7);ctx.fill();}}
   ctx.restore();
  }
  function frame(now){if(!session||closing)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){if(!session.options.valid()){close();return;}update(dt);session.uiTick=(session.uiTick||0)+dt;if(session.uiTick>.08){session.uiTick=0;renderUI();}draw();}raf=requestAnimationFrame(frame);}
