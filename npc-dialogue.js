@@ -487,7 +487,9 @@ function locationSpeech(person) {
   }
   function open(id) {
     const npc = registry.byId[id];
-    return !!npc && begin({...npc, ...api.appearance?.(id), kind:'bond', nearby:() => api.nearby(id)});
+    const ok = !!npc && begin({...npc, ...api.appearance?.(id), kind:'bond', nearby:() => api.nearby(id)});
+    if (ok) api.opened?.(id);
+    return ok;
   }
   function openResident(resident) {
     return begin({...resident, kind:'region', id:resident.name});

@@ -1,11 +1,13 @@
 'use strict';
+// 노을 초원길's slimes (also on 노을 모래길's grass) are stronger than at home, to fit their level.
+window.RYU_MEADOW_SLIMES={mossSlime:{hp:70,damage:10},slime:{hp:74,damage:11}};
 window.createPlacedMonsters=function(api){
  const edits=RYU_ART_EDITS,champions=RYU_CHAMPIONS,catalog=new Map(),maps=new Map(),empty=[];
  const caveKind={caveFox:'snowFox',caveCrab:'iceCrab'};
  const special=new Set(['golem','glacierGuard','echo','conductorBoss','raidConductor']);
  for(const [family,ids]of Object.entries(edits.monsterFamilies))for(const id of ids){
   let kind=caveKind[id]||id,stats,flags={};
-  if(family==='village')stats={name:'이끼 슬라임',hp:55,damage:9,xp:18,speed:35,respawn:30};
+  if(family==='village')stats={name:'이끼 슬라임',hp:55,damage:9,xp:15,speed:35,respawn:30};
   else if(family==='desert')stats={name:'모래 전갈',hp:96,damage:12,xp:32,speed:57,respawn:65,drop:'scorpionShell'};
   else if(family==='school'){stats=RYU_RETRO_SCHOOL.mobs[kind];flags.school=true;}
   else if(family==='dungeon'){
@@ -33,9 +35,9 @@ window.createPlacedMonsters=function(api){
   m.hp=m.max;return true;
  }
  function create(map,point){
-  const def=catalog.get(point.monster);
+  const def=catalog.get(point.monster),meadow=map==='desert'&&RYU_MEADOW_SLIMES[def.kind];
   const m={...def.flags,id:point.id,kind:def.kind,spawnMap:map,spawnName:def.name,spawnPoint:point,definition:def,
-   x:point.x,y:point.y,homeX:point.x,homeY:point.y,baseMax:def.hp,baseDamage:def.damage,baseAggressive:!['mossSlime','slime','rabbit'].includes(def.kind),
+   x:point.x,y:point.y,homeX:point.x,homeY:point.y,baseMax:meadow?meadow.hp:def.hp,baseDamage:meadow?meadow.damage:def.damage,baseAggressive:!['mossSlime','slime','rabbit'].includes(def.kind),
    t:0,phase:(point.id%71)*.2,walking:false,flip:false,waiting:true,retry:0,dead:0,hp:0};
   return m;
  }
@@ -114,7 +116,7 @@ window.createPlacedMonsters=function(api){
   }
   if(['mossSlime','slime'].includes(m.kind)&&Math.random()<.25)api.drop('slimeGel',m.x+16,m.y+4);
   if(d.family!=='meadow')api.gold(d.gold??(m.king?35:d.family==='dungeon'?4+m.floor*3+(m.boss?12:0):5),m.x-10,m.y+4);
-  api.xp(m.king?90:d.xp*((d.family==='ice'||d.family==='seollal')&&m.champion?2:1));
+  api.xp(api.monsterXP(m),false,m);
  }
  return {catalog,roster,enemies,actors,update,defeated,startLife,
   clear:map=>maps.delete(map),cleared:map=>roster(map).every(m=>m.waiting&&m.triedSpawn||m.dead>0)};

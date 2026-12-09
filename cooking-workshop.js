@@ -261,6 +261,7 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
     cancelAnimationFrame(frame);
     round.heat = false;
     if (won && host.check(inputs, round.recipe, round.quantity) && host.commit({...inputs}, round.recipe, round.quantity)) {
+      window.RYU_LIFE_XP?.('cook');
       selected = round.recipe.id;
       inputs = {};
       challenge = null;

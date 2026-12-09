@@ -15,7 +15,7 @@ window.RYU_ERA_VILLAGES=(()=>{
  const maple=sprite('joseon','maple'),jars=sprite('joseon','onggi');
  const entrance={x:1420,y:trailY};
  const routes={
-  joseon:[{x:-1548,y:trailY,to:'desert',atlasView:'desert',name:'노을 모래길'},
+  joseon:[{x:-1548,y:trailY,to:'oasis',atlasView:'oasis',name:'오아시스타운'},
    {x:1548,y:trailY,to:'retro',atlasView:'retro',name:names.retro}],
   retro:[{x:-1548,y:trailY,to:'joseon',atlasView:'joseon',name:names.joseon},{x:1548,y:trailY,to:'seoul',atlasView:'seoul',name:'서울 2026'}]
  };

@@ -210,7 +210,9 @@ function randomAttack(min,max){return min+Math.floor(Math.random()*(max-min+1));
 // v282: levelling takes about 25% more experience than before (45 → 56 per level).
 // Each job advancement raises max HP and MP by 10%.
 function jobVitality(){try{return 1+(job!=='vocalist'?.1:0)+(secondJob?.1:0);}catch{return 1;}}
-const XP_PER_LEVEL=56,xpNeed=(lv=level)=>lv*XP_PER_LEVEL;
+// Experience to the next level: 22.5 × level + 37.5 × level² (Lv.1 60). Monsters give 15 × their level, so a
+// same-level monster takes 1.5 + 2.5 × level kills a level (Lv.1 4, Lv.10 27, Lv.50 127, Lv.100 252).
+const xpNeed=(lv=level)=>Math.round(22.5*lv+37.5*lv*lv);
 const jobInfo=()=>RYU_JOBS[job],power=()=>{const d=derivedStats();return randomAttack(d.physicalAttackMin,d.physicalAttackMax);},skillPower=(id=job)=>{const d=derivedStats(),magic=['vocalist','ballad','idol'].includes(id);return randomAttack(magic?d.magicAttackMin:d.physicalAttackMin,magic?d.magicAttackMax:d.physicalAttackMax);},attackInterval=()=>(job==='rnb'&&rnbMeleeTarget()?jobInfo().interval/.8:jobInfo().interval)/(1+derivedStats().attackSpeed),skillCooldown=(id=job)=>RYU_JOBS[id].cool*(1-derivedStats().cooldownReduction);
 skillProgress=createSkillProgression({onSturdyUpgrade:()=>{showSturdyEffect=true;},level:()=>level,job:()=>job,secondJob:()=>secondJob,save,toast,refresh:()=>syncVitals(false),castBreeze:()=>{closeUtility('#skillsPanel');castBreeze();}},saved?.skillProgress);
 let shield=0,shieldTime=0,skillMotion=0,skillMotionTotal=.72,skillMotionJob='vocalist',skillVariant=null,pendingSkill=null;const projectiles=[];
@@ -328,7 +330,7 @@ const avatarNameLift=16;
 const X=createTownExpansion({worldVisible,avatarNameLift,rankingJob:()=>job,readRankings:id=>online.readRankings(id),jobMentor:mentorDialog,returnSeoulApartment:()=>M.frontiers.enter('seoul','apartment'),
  apartmentRoom:(surface=ctx)=>{const image=images[RYU_SEOUL.files[27]];if(!image?.naturalWidth){loadImage(RYU_SEOUL.files[27]);return false;}surface.save();surface.imageSmoothingEnabled=true;surface.fillStyle='#151c22';surface.fillRect(-2200,-1600,4400,3200);surface.drawImage(image,-340,-349,680,563);surface.restore();return true;},
  playPickup,
- apartmentManager:(x,y,seoul)=>{const image=images[RYU_SEOUL.files[26]];if(!image?.naturalWidth)return false;const w=image.naturalWidth/6;ctx.drawImage(image,(seoul?5:0)*w,0,w,image.naturalHeight,x-23,y-96,46,96);return true;},friends:()=>online.friendState(),readFriendHome:uid=>online.readFriendHome(uid),homeChanged:()=>online.publishHome(),lootInReach,onLoot:refreshPickupUI,resolveLootPoint:lootLandingPoint,shareGatherDrop:d=>shareDrop(d,true),onlineActors:sceneActors,sendOnlineChat:(...message)=>online.send(...message),sendPrivateChat:(...message)=>online.sendPrivate(...message),storeFish:id=>storeCaughtFish(id),openBank:()=>B?.open(),interiorSprite:(id,x,y,w)=>RYU_INTERIOR_ART.sprite(ctx,images,id,x,y,w),interiorFurniture:o=>RYU_INTERIOR_ART.furniture(ctx,images,o),interiorRoom:(scene,surfaces,surface=ctx)=>RYU_INTERIOR_ART.room(surface,images,scene,surfaces),ctx,text,poly,shadow,toast,beep,mapPreview:()=>MAP_PREVIEW_MODE,worldSprite:(id,x,y,w,h,bottom)=>worldSprite(id,x,y,w,h,bottom),worldPattern:(c,id)=>worldPattern(c,id),treeBounds:gatherBounds,gatherScene:currentGatherScene,harvestExtra:o=>{for(const [item,chance] of o.resourceDrops||[])if(Math.random()<chance)dropGatherItem(item,o.x,o.y+28);},trees:()=>gatherables().filter(o=>o.type==='tree'),rocks:()=>gatherables().filter(o=>o.type==='rock'),npcDraw:(index,x,y,name)=>npcSprite(index,x,y,name),playerName:()=>playerName,
+ apartmentManager:(x,y,seoul)=>{const image=images[RYU_SEOUL.files[26]];if(!image?.naturalWidth)return false;const w=image.naturalWidth/6;ctx.drawImage(image,(seoul?5:0)*w,0,w,image.naturalHeight,x-23,y-96,46,96);return true;},friends:()=>online.friendState(),readFriendHome:uid=>online.readFriendHome(uid),homeChanged:()=>online.publishHome(),lootInReach,onLoot:refreshPickupUI,resolveLootPoint:lootLandingPoint,shareGatherDrop:d=>shareDrop(d,true),onlineActors:sceneActors,sendOnlineChat:(...message)=>online.send(...message),sendPrivateChat:(...message)=>online.sendPrivate(...message),storeFish:id=>storeCaughtFish(id),openBank:()=>B?.open(),interiorSprite:(id,x,y,w)=>RYU_INTERIOR_ART.sprite(ctx,images,id,x,y,w),interiorFurniture:o=>RYU_INTERIOR_ART.furniture(ctx,images,o),interiorRoom:(scene,surfaces,surface=ctx)=>RYU_INTERIOR_ART.room(surface,images,scene,surfaces),ctx,text,poly,shadow,toast,beep,mapPreview:()=>MAP_PREVIEW_MODE,worldSprite:(id,x,y,w,h,bottom)=>worldSprite(id,x,y,w,h,bottom),worldPattern:(c,id)=>worldPattern(c,id),treeBounds:gatherBounds,gatherScene:currentGatherScene,harvestExtra:o=>{for(const [item,chance] of o.resourceDrops||[])if(Math.random()<chance)dropGatherItem(item,o.x,o.y+28);window.RYU_LIFE_XP?.('gather');},trees:()=>gatherables().filter(o=>o.type==='tree'),rocks:()=>gatherables().filter(o=>o.type==='rock'),npcDraw:(index,x,y,name)=>npcSprite(index,x,y,name),playerName:()=>playerName,
  player:()=>p,monsters:()=>monsters,npc:()=>npc,otherPlayers:()=>[],started:()=>started,ready:()=>started&&!paused&&!dialogOpen,
  dungeonEnemies:()=>dungeonMonsters,dungeonDraw:m=>dungeonMonster(m),dungeonCleared:()=>dungeonMonsters.every(m=>m.dead>0)&&(placedMonsters?.cleared('dungeon:'+activeDungeonFloor)??true),onDungeonEnter:floor=>setupDungeon(floor),returnSeoulNakwon:()=>M.frontiers.enter('seoulNakwon','dungeon'),onDungeonExit:()=>{dungeonMonsters.length=0;groundLoot.length=0;},onDungeonComplete:finishDungeon,
  autoWalkTo:(spot,name)=>startAutoWalk(spot,name),
@@ -1247,7 +1249,7 @@ function monsterHitChance(accuracy,m){const evasion=Number.isFinite(m.evasion)?m
 function rollDamage(base,m){const d=derivedStats();if(Math.random()>=monsterHitChance(d.accuracy,m)){damageNumber(m,'MISS','miss');return 0;}const critical=Math.random()<d.critChance;return {damage:Math.max(1,Math.round(base*(critical?d.critDamage:1))),critical};}
 // Replacing one stackable material with another cannot require more bag slots.
 function breakCarriedEggs(){const count=lootBag.egg||0;if(count<=0)return 0;lootBag.egg=0;lootBag.brokenEgg=(lootBag.brokenEgg||0)+count;X.notifyEvent('전투 중 계란이 깨졌습니다. (깨진 계란 '+count+'개)');if(!$('#itemPanel').classList.contains('hidden'))renderInventory();save();return count;}
-function hitMonster(m,base,burstJob){breakCarriedEggs();m.combatMarkUntil=Date.now()+5000;const hit=rollDamage(base,m);if(hit)hurtMonster(m,hit.damage,hit.critical,burstJob);}
+function hitMonster(m,base,burstJob){breakCarriedEggs();m.combatMarkUntil=Date.now()+5000;const hit=rollDamage(base*levelGapDamage(m),m);if(hit)hurtMonster(m,hit.damage,hit.critical,burstJob);}
 function dropEmptyBottle(m,xOffset=0){if(Math.random()>=Math.min(.15,.05+derivedStats().itemDrop*.3))return false;addGroundLoot({kind:'item',item:'emptyBottle',x:m.x+xOffset,y:m.y+4,age:0});return true;}
 function monsterGold(m){if(!m.dungeon)return m.king?35+Math.floor(Math.random()*21):5+Math.floor(Math.random()*6);const min=4+m.floor*3+(m.boss?12:0),max=min+4+m.floor*2+(m.boss?10:0);return min+Math.floor(Math.random()*(max-min+1));}
 function showMonsterHit(m,damage,critical,burstJob){
@@ -1317,13 +1319,75 @@ function applySharedCombat(){
   }else if(wasDead)m.dead=0;
  }
 }
+// Monsters have the level of the area they live in: its recommended level from the town list (달빛 마을 Lv.1, where the
+// 이끼 슬라임 is the very first monster), field bosses +5, dungeons by floor.
+// A player 6 or more levels above the monster gets 10% less per level of difference, down to 10% (at least 1).
+// Every kind has its own level in each map (tougher kinds a little higher). A kind missing here takes its area's level.
+const MONSTER_LEVEL={
+ village:{mossSlime:1},
+ grassland:{mossSlime:10,slime:12},
+ desert:{mossSlime:10,slime:12,scorpion:25},
+ moon:{slime:35,rabbit:36,spirit:37,mushroom:38,golem:40},
+ 'ice:blizzard':{snowFox:60,iceCrab:62},
+ 'ice:cave:1':{snowFox:65,iceCrab:67},
+ 'ice:cave:2':{snowFox:67,iceCrab:69,frostWisp:71},
+ 'ice:cave:3':{snowFox:69,iceCrab:71,frostWisp:73,glacierGuard:78},
+ 'seollal:field':{riceSpirit:15,pouchImp:18,drumGoblin:22},
+ schoolAnnex:{sporeWraith:90,rootBeast:91,mossGuardian:94},
+ schoolNight:{girl:95,shade:97,echo:100}
+};
+const AREA_LEVEL={village:1,grassland:10,desert:25,moon:35,star:50,rift:50,ice:60,joseon:70,retro:80,school:90,schoolAnnex:90,schoolNight:95,seoul:100,chinaTown:110,japanTown:120};
+// Where a box drawn over the field (centred at cx) should go so the quest tracker on the right does not cover it:
+// moved left, and on a narrow phone also made smaller. Returns its left edge (world units) and scale.
+function hudFitBox(cx,top,w,h){
+ const keep={left:cx-w/2,scale:1};
+ const d=['questTracker','questTrackingDock'].map(id=>document.getElementById(id)?.getBoundingClientRect()).find(r=>r&&r.width&&r.height);
+ if(!d)return keep;
+ const r=canvas.getBoundingClientRect(),k=zoom*r.width/W,sx=x=>r.left+((x-cam.x)*zoom+W/2)*r.width/W,sy=y=>r.top+((y-cam.y)*zoom+H*.52)*r.height/H;
+ if(sx(cx+w/2)<=d.left-8||sy(top+h)<=d.top||sy(top)>=d.bottom)return keep;
+ const room=(d.left-8)-(r.left+8),need=w*k;
+ if(need<=room)return {left:cx-w/2-(sx(cx+w/2)-(d.left-8))/k,scale:1};
+ const scale=Math.max(.6,room/need);
+ return {left:cx-w/2+((r.left+8)-sx(cx-w/2))/k,scale};
+}
+// plain: the kind's own level, without the boss step.
+function monsterLevel(m,plain=false){
+ if(m.guildRaid)return 0;// 길드 레이드 levels are not set yet.
+ if(m.dungeon)return 5+(m.floor||1)*5;
+ const map=m.spawnMap||fieldNpcMap()||'',area=map.startsWith('seoul')?'seoul':map.split(':')[0];
+ const base=MONSTER_LEVEL[map]?.[m.kind]??AREA_LEVEL[area];if(!base)return 0;
+ // A field boss is 5 levels above its kind (이끼 슬라임 왕 in 달빛 마을 is Lv.5).
+ return !plain&&(m.king||m.boss||m.champion)?(base<5?5:base+5):base;
+}
+// A monster 5 or more levels above you gives more experience: 110% at 5 levels up, 2% more a level, 120% from
+// 10 levels up. Your hits on it land softer (see levelGapDamage), so hunting up is risky.
+function levelGapXP(base,m){
+ const lv=monsterLevel(m);if(!lv||!base)return base;
+ const up=lv-level;if(up>=5)return Math.round(base*(1.1+(Math.min(10,up)-5)*.02));
+ const gap=level-lv;if(gap<=5)return base;
+ return Math.max(1,Math.round(base*Math.max(.1,1-(gap-5)*.1)));
+}
+// Each level the monster is above you takes 3% off your damage, down to 55% (15 levels up and more).
+function levelGapDamage(m){const lv=monsterLevel(m),up=lv?lv-level:0;return up>0?Math.max(.55,1-up*.03):1;}
+function huntXP(m){return levelGapXP(monsterXP(m),m);}
+// Monster experience is 15 × the monster's level (the map it lives in; 이끼 슬라임 Lv.1 = 15). A boss or guardian gives a
+// multiple of that (XP_KIND, the 낙원 던전 boss 3), and a king or champion gives 2.67 times its kind's own experience
+// (이끼 슬라임 왕 = 40). Areas without a level yet (길드 레이드) keep their own numbers.
+const XP_KIND={golem:5,glacierGuard:5,mossGuardian:1.5,echo:2};
+function levelXP(lv){return 15*lv;}
 function monsterXP(m){
- if(m.authoredVariant)return m.king?90:m.definition.xp;
+ const lv=monsterLevel(m,true);if(!lv)return fixedMonsterXP(m);
+ const factor=m.dungeon?(m.boss?3:1):XP_KIND[m.kind]??1;
+ return Math.round(levelXP(lv)*factor*(m.king||m.champion?2.67:1));
+}
+function fixedMonsterXP(m){
+ if(m.authoredVariant)return m.king?(m.definition?.name==='이끼 슬라임'?40:90):m.definition.xp;
+ const d=m.definition;if(d)return m.king?(d.family==='village'?40:90):d.xp*((d.family==='ice'||d.family==='seollal')&&m.champion?2:1);
  if(m.school)return m.xp;
  if(m.dungeon)return 8+m.floor*3;
  if(m.frontier&&!m.ice&&!m.seollal)return 32;
  if(m.moon)return (MOON_TYPES[m.kind]?.xp||0)*((m.ice||m.seollal)&&m.champion?2:1);
- return m.king?90:18;
+ return m.king?40:15;
 }
 function hurtMonster(m,damage,critical,burstJob){
  if(m.dead>0||m.hp<=0)return;
@@ -1346,10 +1410,15 @@ function hurtMonster(m,damage,critical,burstJob){
 function defeatMonster(m){
  const monsterCard=RYU_MONSTER_CARDS.fromMonster(m,currentSpawnMap());
  if(monsterCard&&Math.random()<0.002)addGroundLoot({kind:'item',item:monsterCard.item,x:m.x,y:m.y+13,age:0});
- if(m.authoredVariant){totalKills++;LP?.killed(m);G?.event('kill');placedMonsters.defeated(m);save();return;}RYU_JOB_ADVANCEMENT.record(jobTrial,m,m.dungeon&&dungeonMonsters.every(other=>other===m||other.dead>0));m.deathAnim=.72;totalKills++;journey?.killed(m.school?M.frontiers.region():m.ice?'ice':m.frontier?'desert':m.moon?'moon':m.dungeon?'dungeon':'village');LP?.killed(m);G?.event('kill');if(m.guildRaid){GW.defeated(m);save();return;}if((!m.dungeon&&!m.moon||m.moon&&m.kind==='slime')&&Math.random()<.25)addGroundLoot({kind:'item',item:'slimeGel',x:m.x+18,y:m.y+8,age:0});if(m.moon){M.defeated(m);save();return;}if(m.dungeon){m.dead=9999;const gold=monsterGold(m),pool=['score','pick',...(m.floor>=3?['crystal']:[]),...(m.floor>=5?['miccore']:[])],item=(Math.random()<Math.min(.95,.58+derivedStats().itemDrop)||m.boss)?pool[Math.floor(Math.random()*pool.length)]:null;addGroundLoot({kind:'gold',amount:gold,x:m.x-9,y:m.y,age:0});if(item)addGroundLoot({kind:'item',item,x:m.x+11,y:m.y+3,age:0});dropEmptyBottle(m,item?31:13);gainHuntXP(monsterXP(m));save();return;}m.dead=30;const gold=monsterGold(m);addGroundLoot({kind:'gold',amount:gold,x:m.x-10,y:m.y,age:0});dropEmptyBottle(m,m.king?5:12);if(quest===1){kills=Math.min(3,kills+1);if(kills===3)questNotice=true;}trackGoalHunt();gainHuntXP(monsterXP(m));save();if(quest===1&&kills===3)toast('슬라임 3마리 처치! 서연에게 돌아가야 합니다.');}
-function gainHuntXP(n,group=false){const rate=online.relationshipHuntRate();gainXP(Math.round(n*(1+rate)*100)/100,group);}
+ if(m.authoredVariant){totalKills++;LP?.killed(m);G?.event('kill');placedMonsters.defeated(m);save();return;}RYU_JOB_ADVANCEMENT.record(jobTrial,m,m.dungeon&&dungeonMonsters.every(other=>other===m||other.dead>0));m.deathAnim=.72;totalKills++;journey?.killed(m.school?M.frontiers.region():m.ice?'ice':m.grass?'grassland':m.frontier?'desert':m.moon?'moon':m.dungeon?'dungeon':'village');LP?.killed(m);G?.event('kill');if(m.guildRaid){GW.defeated(m);save();return;}if((!m.dungeon&&!m.moon||m.moon&&m.kind==='slime')&&Math.random()<.25)addGroundLoot({kind:'item',item:'slimeGel',x:m.x+18,y:m.y+8,age:0});if(m.moon){M.defeated(m);save();return;}if(m.dungeon){m.dead=9999;const gold=monsterGold(m),pool=['score','pick',...(m.floor>=3?['crystal']:[]),...(m.floor>=5?['miccore']:[])],item=(Math.random()<Math.min(.95,.58+derivedStats().itemDrop)||m.boss)?pool[Math.floor(Math.random()*pool.length)]:null;addGroundLoot({kind:'gold',amount:gold,x:m.x-9,y:m.y,age:0});if(item)addGroundLoot({kind:'item',item,x:m.x+11,y:m.y+3,age:0});dropEmptyBottle(m,item?31:13);gainHuntXP(monsterXP(m),false,m);save();return;}m.dead=30;const gold=monsterGold(m);addGroundLoot({kind:'gold',amount:gold,x:m.x-10,y:m.y,age:0});dropEmptyBottle(m,m.king?5:12);if(quest===1){kills=Math.min(3,kills+1);if(kills===3)questNotice=true;}trackGoalHunt();gainHuntXP(monsterXP(m),false,m);save();if(quest===1&&kills===3)toast('슬라임 3마리 처치! 서연에게 돌아가야 합니다.');}
+// Every hunting reward (any monster, any area, and a party member's share) goes through the level-gap rule.
+function gainHuntXP(n,group=false,m=null){n=levelGapXP(n,m||{});const rate=online.relationshipHuntRate();gainXP(Math.round(n*(1+rate)*100)/100,group);}
 // Inviting every festival guest pays the festival reward once (saves that already finished it get it on load).
 function festivalCheck(){const n=journey?.festivalFinish?.();if(n)toast('축제 초대를 모두 마쳐 경험치 '+n+'을 받았습니다.',5);}
+// Life activities give a share of a same-level monster's experience (your own level): gathering 10%,
+// fishing and cooking 20%, digging 30%.
+const LIFE_XP_RATE={gather:.1,fish:.2,cook:.2,dig:.3};
+window.RYU_LIFE_XP=kind=>{const rate=LIFE_XP_RATE[kind];if(!rate||!started)return 0;const n=Math.max(1,Math.round(levelXP(level)*rate));gainXP(n);return n;};
 function gainXP(n,group=false){xp=Math.round((xp+n)*100)/100;X.notifyEvent(`${group?'파티 사냥으로 ':''}경험치를 획득했습니다. (EXP ${n})`);while(xp>=xpNeed()){xp-=xpNeed();level++;statPoints+=5;syncVitals(true);float(p.x,p.y-100,'Level up','#ffe19b');effects.push({x:p.x,y:p.y,t:.8,type:'level'});toast('Level up');beep(820,.25);}save();}
 function targets(range,front=false){const [fx,fy]=vector(p.dir);return combatEnemies().filter(m=>!m.dead&&m.hp>0&&dist(p,m)<range&&(!front||(m.x-p.x)*fx+(m.y-p.y)*fy>=0)).sort((a,b)=>dist(p,a)-dist(p,b));}
 function strike(damage,range,cap,front=false){for(const m of targets(range,front).sort((a,b)=>Number(b===autoTarget)-Number(a===autoTarget)).slice(0,cap))hitMonster(m,damage);}
@@ -2122,11 +2191,17 @@ function questCancelButton(q,after){
 function questTrackingRow(q){
  return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active',category:/^(journey|main):/.test(q.key||'')?'main':'side'};
 }
+// Taking the first job quest (talking to 보컬 코치 유진 at Lv.20 before the job change) gives 3 skill points once,
+// so 보이스 웨이브 10, 산뜻한 바람 10 and 튼튼한 몸 5 can all be finished before the job change (19 + 3 = 22).
+function grantFirstJobPoints(){
+ if(level<20||job!=='vocalist'||!skillProgress?.grant?.('firstJob',3))return false;
+ toast('전직 퀘스트를 받아 스킬 포인트 3점을 받았습니다.',5);hud();return true;
+}
 // The first job advancement is a 중요 퀘스트 of its own, separate from the town journey.
 function firstJobRow(){
  const done=job!=='vocalist';
  return {key:'main:first-job',label:'전직',title:'첫 번째 전직',area:'village',where:'달빛 마을 · 연습실 · 보컬 코치 유진',
-  note:done?'전직 완료':level<20?'Lv.20 달성 후 보컬 코치 유진에게 전직 상담':'연습실의 전직관 중 한 명을 골라 전직하기 · 보상 최대 HP·MP +10%',
+  note:done?'전직 완료':level<20||!skillProgress?.hasReward?.('firstJob')?'Lv.20 달성 후 보컬 코치 유진에게 전직 상담 · 보상 스킬 포인트 3':'연습실의 전직관 중 한 명을 골라 전직하기 · 보상 최대 HP·MP +10%',
   state:done?'complete':level<20?'locked':'active',progress:[done?1:0,1]};
 }
 function questRecords(){
@@ -2402,7 +2477,7 @@ function hud(){
  $('#questText').textContent=quest===0?'광장의 안내인 서연에게 말을 걸어야 합니다.':quest===1?(kills>=3?'서연에게 돌아가 보상을 받아야 합니다.':'동쪽 숲의 이끼 슬라임을 쫓아내야 합니다.'):'의뢰 완료! 숲에서 자유롭게 수련할 수 있습니다.';
  $('#questCount').textContent=quest===0?'서연 찾기':quest===1?`${Math.min(kills,3)} / 3 처치${kills>=3?' · 보고하기':''}`:`완료 · 총 ${totalKills}마리 처치`;
 }
-const mapEmblems={star:1,christmas:2,ice:3,seollal:4,joseon:5,retro:6,retroArcade:6,seoul:7,chinaTown:8,japanTown:9,moon:10,desert:11,snow:12,rift:13,school:14,schoolAnnex:17,schoolNight:18};
+const mapEmblems={grassland:0,oasis:11,star:1,christmas:2,ice:3,seollal:4,joseon:5,retro:6,retroArcade:6,seoul:7,chinaTown:8,japanTown:9,moon:10,desert:11,snow:12,rift:13,school:14,schoolAnnex:17,schoolNight:18};
 let mapHeaderAt=-1;
 function updateMapHeader(){
  const now=performance.now();if(now<mapHeaderAt)return;mapHeaderAt=now+180;
@@ -3013,7 +3088,7 @@ function openSeoulShop(kind){
  }if(retail)appendReturnScroll(box,()=>M.frontiers.nearest()?.point.shop===kind,render);};$('#seoulShopNotice').textContent='';render();
 }
 $('#seoulShopClose').onclick=()=>closeUtility('#seoulShopPanel');
-M=createMoonMeadow({appendReturnScroll,applyMonsterSleep,sleepRemaining,wakePlayer,placedCleared:map=>placedMonsters?.cleared(map)??true,journeyTown:id=>journey?.accessible(id),enterSeoulApartment:()=>{M.leave();return townBase.enterSeoulApartment();},drawRiverFireworks,playRetroArcade,openSeoulShop,openDuckDock,leaveDuckBoat,enterSeoulDungeon:()=>{M.leave();townBase.enterDungeon(1,'seoul');return true;},schoolBall:()=>online.schoolBall(),kickSchoolBall:()=>online.kickSchoolBall(),onlineNow:()=>online.now(),hour:()=>worldTime*24,loadSeoul:id=>Promise.allSettled(RYU_SEOUL.sceneFiles(id,false).map(loadImage)),worldVisible,imageRevision:()=>imageRevision,hasRabbit:()=>M.hasPet(),canTravel:fieldReady,monsterXP,sharedLife:kind=>online.sharedLife(kind),onlineActors:sceneActors,wearables:wearableTrade,combat:breakCarriedEggs,travelActors:()=>T?.actors()||[],grantIceGear:id=>{changeGear(id,1);soldGear.delete(id);},grantHat:()=>{if(Object.hasOwn(gearQuantities,'santaHat'))changeGear('santaHat',1);soldGear.delete('santaHat');},message:msg=>X.notifyEvent(msg),itemRoom:(id,n)=>{const d=townBase.debug();return canStoreItem(ITEM_META[id]?.category||'other',id,n,d.food,d.bag);},openDesertShop:()=>A.sellOpen('nadir'),buyEraFood,dismount:()=>{activeMount=null;},dropGold:(amount,x,y)=>addGroundLoot({kind:'gold',amount,x,y,age:0,scene:currentGatherScene()}),monsterRecoil:applyMonsterRecoil,monsterRing:drawMonsterRing,monsterIndicator:drawMonsterIndicator,ctx,player:p,image:file=>images[file],shadow,text,toast,drawTreeFruit,lifeActors:()=>L?.actors()||[],lifeNodes:()=>M?.rift.active()?RYU_SCENERY.nodes:[],
+M=createMoonMeadow({appendReturnScroll,applyMonsterSleep,sleepRemaining,wakePlayer,placedCleared:map=>placedMonsters?.cleared(map)??true,journeyTown:id=>journey?.accessible(id),enterSeoulApartment:()=>{M.leave();return townBase.enterSeoulApartment();},drawRiverFireworks,playRetroArcade,openSeoulShop,openDuckDock,leaveDuckBoat,enterSeoulDungeon:()=>{M.leave();townBase.enterDungeon(1,'seoul');return true;},schoolBall:()=>online.schoolBall(),kickSchoolBall:()=>online.kickSchoolBall(),onlineNow:()=>online.now(),hour:()=>worldTime*24,loadSeoul:id=>Promise.allSettled(RYU_SEOUL.sceneFiles(id,false).map(loadImage)),worldVisible,imageRevision:()=>imageRevision,hasRabbit:()=>M.hasPet(),canTravel:fieldReady,monsterXP,sharedLife:kind=>online.sharedLife(kind),onlineActors:sceneActors,wearables:wearableTrade,combat:breakCarriedEggs,travelActors:()=>T?.actors()||[],grantIceGear:id=>{changeGear(id,1);soldGear.delete(id);},grantHat:()=>{if(Object.hasOwn(gearQuantities,'santaHat'))changeGear('santaHat',1);soldGear.delete('santaHat');},message:msg=>X.notifyEvent(msg),itemRoom:(id,n)=>{const d=townBase.debug();return canStoreItem(ITEM_META[id]?.category||'other',id,n,d.food,d.bag);},openDesertShop:()=>A.sellOpen('nadir'),buyEraFood,dismount:()=>{activeMount=null;},dropGold:(amount,x,y)=>addGroundLoot({kind:'gold',amount,x,y,age:0,scene:currentGatherScene()}),monsterRecoil:applyMonsterRecoil,monsterRing:drawMonsterRing,monsterIndicator:drawMonsterIndicator,drawFieldMonster:m=>m.kind==='mossSlime'?slime(m):M.drawMonster(m),ctx,player:p,image:file=>images[file],shadow,text,toast,drawTreeFruit,lifeActors:()=>L?.actors()||[],lifeNodes:()=>M?.rift.active()?RYU_SCENERY.nodes:[],
  indoor:()=>townBase.inside(),
  clear:(transition=false)=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;p.attack=0;skillMotion=0;pendingSkill=null;p.action='idle';if(transition){projectiles.length=0;groundLoot.length=0;}},
  stopWalk:()=>{autoRoute=null;},place:(x,y,dir)=>{autoTarget=null;autoGatherTarget=null;gatherSwing=null;autoRoute=null;cancelFieldPointer();RYU_TRANSIT.capture();p.x=x;p.y=y;p.dir=dir;cam.x=x;cam.y=y-35;},
@@ -3037,7 +3112,7 @@ petAssist=createPetAssist({
   return !!ok;
  }
 },saved?.petAssist);
-X.inside=()=>M.active()||townBase.inside();X.combat=()=>M.active()?(M.frontiers.region()==='seollal'?M.frontiers.seollal.combat():M.frontiers.region()==='ice'?M.frontiers.ice.combat():!['christmas','school'].includes(M.frontiers.region())&&!RYU_ERA_VILLAGES.has(M.frontiers.region())):townBase.combat();
+X.inside=()=>M.active()||townBase.inside();X.combat=()=>M.active()?(M.frontiers.region()==='seollal'?M.frontiers.seollal.combat():M.frontiers.region()==='ice'?M.frontiers.ice.combat():!['christmas','school','oasis'].includes(M.frontiers.region())&&!RYU_ERA_VILLAGES.has(M.frontiers.region())):townBase.combat();
 X.busy=()=>M.busy()||townBase.busy();X.gather=selected=>townBase.gather(selected);
 X.nearest=()=>M.active()?M.nearest():townBase.nearest();X.interact=()=>M.active()?M.interact():townBase.interact();
 X.inPlaza=()=>!M.active()&&townBase.inPlaza();X.nearCampfire=()=>!M.active()&&townBase.nearCampfire();
@@ -3048,7 +3123,7 @@ X.resetPosition=()=>M.active()?M.reset():townBase.resetPosition();
 X.debug=()=>({...townBase.debug(),...(M.active()?{scene:M.frontiers.region()||(M.rift.active()?'rift':'moon'),inPlaza:false,nearest:M.nearest()?.kind}:{} )});
 M.restore();
 
-function currentGateTown(){if(GW?.active())return null;if(!M.active())return townBase.sceneId()==='outdoor'?'village':null;const id=M.frontiers.region();if(id==='star'||['seoul','chinaTown','japanTown'].includes(id)||RYU_ERA_VILLAGES.has(id))return id;if(id==='christmas'&&!M.frontiers.christmas.inside())return id;if(id==='ice'&&M.frontiers.ice.scene()==='village')return id;if(id==='seollal'&&M.frontiers.seollal.scene()==='village')return id;return null;}
+function currentGateTown(){if(GW?.active())return null;if(!M.active())return townBase.sceneId()==='outdoor'?'village':null;const id=M.frontiers.region();if(id==='star'||['seoul','chinaTown','japanTown','oasis'].includes(id)||RYU_ERA_VILLAGES.has(id))return id;if(id==='christmas'&&!M.frontiers.christmas.inside())return id;if(id==='ice'&&M.frontiers.ice.scene()==='village')return id;if(id==='seollal'&&M.frontiers.seollal.scene()==='village')return id;return null;}
 function transferGate(id){const g=RYU_MAGIC_GATES.towns[id];if(!g||p.hp<=0)return false;autoTarget=null;autoGatherTarget=null;activeMount=null;if(id==='village'){if(M.active())M.leave();townBase.returnPlaza();}else{if(!M.frontiers.enter(id))return false;if(id==='ice')M.frontiers.ice.go('village',g.x,g.y+65,'S');}guildPlace(g.x,g.y+65,'S');p.invul=2;return true;}
 T=createTravelContent({appendReturnScroll,invitedMerchant:()=>journey?.invitedMerchant(),emblem:id=>mapEmblems[id]??0,closeInventory,canRecall:()=>townBase.debug().practiceEndAt<=Date.now()||!townBase.debug().practiceEndAt,recallTown:id=>{if(townBase.debug().practiceEndAt>Date.now())return false;if(GW?.active())GW.leave();if(townBase.inside())townBase.returnPlaza();return transferGate(id);},gateTown:currentGateTown,seollalScene:()=>M.frontiers.seollal.scene(),transferGate,openTrade:()=>{T.close();A.sellOpen('night');},ctx,player:p,text,shadow,toast,night:()=>worldTime<5/24||worldTime>=20/24,outdoor:()=>!M.active()&&townBase.sceneId()==='outdoor',stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;},coins:()=>coins,spend:n=>coins-=n,count:id=>lootBag[id]||0,add:(id,n)=>lootBag[id]=(lootBag[id]||0)+n,room:(id,n=1)=>{const d=townBase.debug();return canStoreItem('consume',id,n,d.food,d.bag);},save,recover:showRecovery,sleeping:()=>sleepRemaining()>0,wake:()=>{wakePlayer();updateSleepHud();},recall:()=>{if(townBase.debug().practiceEndAt>Date.now()){toast('연습 중에는 귀환할 수 없습니다.');return false;}if(GW?.active())GW.leave();if(M.active())M.leave();townBase.returnPlaza();closeInventory();return true;}},saved?.travel);
 const travelBase={...X};X.update=dt=>{travelBase.update(dt);T.update();};X.busy=()=>T.busy()||travelBase.busy();X.nearest=()=>T.nearest()||travelBase.nearest();X.interact=()=>T.nearest()?T.open():travelBase.interact();X.key=k=>{if(T.busy()&&k==='escape'){T.close();return true;}return travelBase.key(k);};X.hud=()=>{travelBase.hud();T.hud();};X.collision=(x,y)=>T.collision(x,y)||travelBase.collision(x,y);X.previewActors=()=>[...travelBase.previewActors(),...T.actors()];X.outdoorActors=()=>[...travelBase.outdoorActors(),...T.actors()];
@@ -3111,7 +3186,7 @@ function canTrade(who){if(who==='hunter')return !!TD?.near?.();if(who==='seoulMa
 function sellOwned(id,n){if(!canTrade(A.debug().merchant)||!Number.isInteger(n)||n<1)return false;const item=saleItems().find(e=>e.id===id);if(!item||item.locked||n>item.count)return false;const gold=Math.floor(item.base*n*.4);if(gold<1&&id!=='brokenEgg'&&id!=='returnCrystal')return false;
  if(ITEMS[id]){if(!changeGear(id,-n))return false;}else if(id==='potion')potions-=n;else if(Object.hasOwn(lootBag,id))lootBag[id]-=n;else if(!townBase.removeOwned(id,n))return false;coins+=gold;save();X.notifyEvent(`아이템을 판매했습니다. (${item.name} ${n}개 · ${gold} 골드)`);renderConsumeShortcuts();return true;}
 function dismissMerchant(){dialogOpen=false;$('#dialog').classList.add('hidden');M.close();T.close();townBase.close();}
-function fullMapPointsBase(view,iceScene){if(RYU_SEOUL.has(view))return M.frontiers.points(view);if(RYU_RETRO_SCHOOL.has(view))return M.frontiers.points(view);if(view==='seollal')return M.frontiers.seollal.points();if(view==='ice')return M.frontiers.ice.points(iceScene);if(view==='christmas')return M.frontiers.christmas.points();if(['desert','star','snow'].includes(view)||RYU_ERA_VILLAGES.has(view))return M.frontiers.points(view);if(view==='room'&&GW?.active())return GW.points();if(view==='rift')return M.rift.points();if(view==='moon')return[{...M.rift.entrance,name:'정체불명의 블랙홀',portal:true},{x:365,y:-100,name:'루나의 천막',note:'별 상인 루나 · 재료 교환·판매'},{x:1490,y:110,name:'마을 포탈',portal:true},{x:RYU_MOON_ART.northExit.x,y:RYU_MOON_ART.northExit.y,name:'별빛 마을',portal:true},{x:-1500,y:110,name:'서리 갈림길',portal:true},{x:-25,y:830,name:'미개방 길',portal:true}];if(view==='room'){const scene=townBase.sceneId();if(scene==='atelier')return [{x:0,y:190,name:'나가기',portal:true},...RYU_LIFESTYLE_LAYOUT.npcs.map(n=>({x:n.x,y:n.y,name:n.name}))];return[{x:0,y:190,name:'나가기',portal:true},...(scene==='home'?[{x:175,y:-65,name:'엘리베이터',portal:true}]:[]),...(['market','dungeon'].includes(scene)?[{x:0,y:-150,name:scene==='market'?'던전 입구':'다음 단계',portal:true}]:[]),...(scene==='dungeon'||scene==='myHome'||scene==='friendHome'?[]:[{x:-70,y:-25,name:'NPC'}])];}return [{x:RYU_LIFESTYLE_LAYOUT.bench.x,y:RYU_LIFESTYLE_LAYOUT.bench.y+50,name:'생활 공방',note:'채집·가공·제작'},{x:RYU_LIFESTYLE_LAYOUT.beds[1].x,y:RYU_LIFESTYLE_LAYOUT.beds[1].y+40,name:'개인 텃밭',note:'씨앗 심기·물주기·수확'},{x:RYU_BUILDINGS.guild.x,y:RYU_BUILDINGS.guild.y+55,name:'길드 회관',portal:true,facility:true,note:'관리인 하모니 · 길드영지·레이드'},...townBase.places.map(v=>({x:v.x,y:v.y+64,name:v.name,portal:!v.open,facility:true,note:v.open?'야외 광장':v.name+' 건물 입구'})),{x:455,y:400,name:'생활 목장',note:'공방 · 텃밭 · 양털 채집'},{x:1510,y:45,name:'노을 모래길',portal:true},{x:-1490,y:45,name:'초원 포탈',portal:true},{x:65,y:350,name:'소원의 분수대',note:'매일 운세 · 10골드'},{x:-485,y:245,name:'우물'},{x:1050,y:-290,name:'낚시터'}];}
+function fullMapPointsBase(view,iceScene){if(RYU_SEOUL.has(view))return M.frontiers.points(view);if(RYU_RETRO_SCHOOL.has(view))return M.frontiers.points(view);if(view==='seollal')return M.frontiers.seollal.points();if(view==='ice')return M.frontiers.ice.points(iceScene);if(view==='christmas')return M.frontiers.christmas.points();if(['grassland','desert','oasis','star','snow'].includes(view)||RYU_ERA_VILLAGES.has(view))return M.frontiers.points(view);if(view==='room'&&GW?.active())return GW.points();if(view==='rift')return M.rift.points();if(view==='moon')return[{...M.rift.entrance,name:'정체불명의 블랙홀',portal:true},{x:365,y:-100,name:'루나의 천막',note:'별 상인 루나 · 재료 교환·판매'},{x:1490,y:110,name:'마을 포탈',portal:true},{x:RYU_MOON_ART.northExit.x,y:RYU_MOON_ART.northExit.y,name:'별빛 마을',portal:true},{x:-1500,y:110,name:'서리 갈림길',portal:true},{x:-25,y:830,name:'미개방 길',portal:true}];if(view==='room'){const scene=townBase.sceneId();if(scene==='atelier')return [{x:0,y:190,name:'나가기',portal:true},...RYU_LIFESTYLE_LAYOUT.npcs.map(n=>({x:n.x,y:n.y,name:n.name}))];return[{x:0,y:190,name:'나가기',portal:true},...(scene==='home'?[{x:175,y:-65,name:'엘리베이터',portal:true}]:[]),...(['market','dungeon'].includes(scene)?[{x:0,y:-150,name:scene==='market'?'던전 입구':'다음 단계',portal:true}]:[]),...(scene==='dungeon'||scene==='myHome'||scene==='friendHome'?[]:[{x:-70,y:-25,name:'NPC'}])];}return [{x:RYU_LIFESTYLE_LAYOUT.bench.x,y:RYU_LIFESTYLE_LAYOUT.bench.y+50,name:'생활 공방',note:'채집·가공·제작'},{x:RYU_LIFESTYLE_LAYOUT.beds[1].x,y:RYU_LIFESTYLE_LAYOUT.beds[1].y+40,name:'개인 텃밭',note:'씨앗 심기·물주기·수확'},{x:RYU_BUILDINGS.guild.x,y:RYU_BUILDINGS.guild.y+55,name:'길드 회관',portal:true,facility:true,note:'관리인 하모니 · 길드영지·레이드'},...townBase.places.map(v=>({x:v.x,y:v.y+64,name:v.name,portal:!v.open,facility:true,note:v.open?'야외 광장':v.name+' 건물 입구'})),{x:455,y:400,name:'생활 목장',note:'공방 · 텃밭 · 양털 채집'},{x:1510,y:45,name:'노을 초원길',portal:true},{x:-1490,y:45,name:'초원 포탈',portal:true},{x:65,y:350,name:'소원의 분수대',note:'매일 운세 · 10골드'},{x:-485,y:245,name:'우물'},{x:1050,y:-290,name:'낚시터'}];}
 function currentAtlasMap(){
  const layout=currentMinimapLayout(),room=['guild','inn','couple','room'].includes(layout.view);
  return {view:room?'room':layout.view,scene:layout.scene,name:$('#region').textContent};
@@ -3139,7 +3214,7 @@ function fullMapPoints(view,iceScene){
  const points=fullMapPointsBase(view,iceScene),gate=T.mapPoint(view,iceScene);return gate?[...points,gate]:points;
 }
 function mapArt(c,view,iceScene){mapArtBase(c,view,iceScene);if(view==='star'||view==='seollal'&&M.frontiers.seollal.scene()==='village')RYU_WATER_SPOTS.draw(c,f=>images[f],view);T.drawMap(c,view,iceScene);}
-function mapArtBase(c,view,iceScene,staticOnly=false){if(RYU_SEOUL.has(view)){RYU_SEOUL.map(c,f=>images[f],view);return;}if(RYU_RETRO_SCHOOL.has(view)){RYU_RETRO_SCHOOL.map(c,f=>images[f],view,M.frontiers.school.night());return;}if(RYU_ERA_VILLAGES.has(view)){RYU_ERA_VILLAGES.map(c,f=>images[f],view);return;}if(view==='seollal'){M.frontiers.seollal.map(c);return;}if(view==='ice'){M.frontiers.ice.map(c,iceScene);return;}if(view==='christmas'){M.frontiers.christmas.map(c);return;}if(['desert','star','snow'].includes(view)){RYU_FRONTIER_ART.map(c,f=>images[f],view);return;}if(view==='room'&&GW?.active()){GW.map(c);return;}if(view==='rift'){M.rift.background(c);for(const n of RYU_SCENERY.nodes)RYU_SCENERY.drawPlant(c,n);return;}if(view==='moon'){RYU_MOON_ART.drawGround(c,f=>images[f]);for(const o of RYU_MOON_ART.objects) {RYU_MOON_ART.drawObject(c,f=>images[f],o);if(o.type==='tree')drawTreeFruit(o,c);}return;}if(view==='room'){atlasRoomGround(c);return;}drawPreviewTerrain(c);V?.drawMap(c,!staticOnly);const sprite=(id,x,y,w,h)=>{const z=townBase.landmarks[id]?.editorScale||1;w*=z;h*=z;const im=worldImage(id);if(im?.naturalWidth)c.drawImage(im,x-w/2,y-h,w,h);};for(const v of townBase.places)if(!v.open){const im=worldImage(v.id);if(im){const b=RYU_BUILDINGS.geometry(v,im);sprite(v.id,v.x,b.bottom,b.width,b.height);}}for(const o of [...villageTrees].sort((a,b)=>a.y-b.y)){const {w,h}=gatherBounds(o);sprite(o.id,o.x,o.y,w,h);drawTreeFruit(o,c);}for(const o of RYU_SCENERY.props)RYU_SCENERY.drawProp(c,o);sprite('well',townBase.landmarks.well.x,townBase.landmarks.well.y,96,100);sprite('campfire',townBase.landmarks.campfire.x,townBase.landmarks.campfire.y,86,75);sprite('exchangeBoard',townBase.landmarks.exchangeBoard.x,townBase.landmarks.exchangeBoard.y,104,109);const gh=images['guild/hall.webp'];if(gh?.naturalWidth){const o={id:'guild',...RYU_BUILDINGS.guild},b=RYU_BUILDINGS.geometry(o,gh);c.drawImage(gh,o.x-b.width/2,b.bottom-b.height,b.width,b.height);}}
+function mapArtBase(c,view,iceScene,staticOnly=false){if(RYU_SEOUL.has(view)){RYU_SEOUL.map(c,f=>images[f],view);return;}if(RYU_RETRO_SCHOOL.has(view)){RYU_RETRO_SCHOOL.map(c,f=>images[f],view,M.frontiers.school.night());return;}if(RYU_ERA_VILLAGES.has(view)){RYU_ERA_VILLAGES.map(c,f=>images[f],view);return;}if(view==='seollal'){M.frontiers.seollal.map(c);return;}if(view==='ice'){M.frontiers.ice.map(c,iceScene);return;}if(view==='christmas'){M.frontiers.christmas.map(c);return;}if(['grassland','desert','oasis','star','snow'].includes(view)){RYU_FRONTIER_ART.map(c,f=>images[f],view);return;}if(view==='room'&&GW?.active()){GW.map(c);return;}if(view==='rift'){M.rift.background(c);for(const n of RYU_SCENERY.nodes)RYU_SCENERY.drawPlant(c,n);return;}if(view==='moon'){RYU_MOON_ART.drawGround(c,f=>images[f]);for(const o of RYU_MOON_ART.objects) {RYU_MOON_ART.drawObject(c,f=>images[f],o);if(o.type==='tree')drawTreeFruit(o,c);}return;}if(view==='room'){atlasRoomGround(c);return;}drawPreviewTerrain(c);V?.drawMap(c,!staticOnly);const sprite=(id,x,y,w,h)=>{const z=townBase.landmarks[id]?.editorScale||1;w*=z;h*=z;const im=worldImage(id);if(im?.naturalWidth)c.drawImage(im,x-w/2,y-h,w,h);};for(const v of townBase.places)if(!v.open){const im=worldImage(v.id);if(im){const b=RYU_BUILDINGS.geometry(v,im);sprite(v.id,v.x,b.bottom,b.width,b.height);}}for(const o of [...villageTrees].sort((a,b)=>a.y-b.y)){const {w,h}=gatherBounds(o);sprite(o.id,o.x,o.y,w,h);drawTreeFruit(o,c);}for(const o of RYU_SCENERY.props)RYU_SCENERY.drawProp(c,o);sprite('well',townBase.landmarks.well.x,townBase.landmarks.well.y,96,100);sprite('campfire',townBase.landmarks.campfire.x,townBase.landmarks.campfire.y,86,75);sprite('exchangeBoard',townBase.landmarks.exchangeBoard.x,townBase.landmarks.exchangeBoard.y,104,109);const gh=images['guild/hall.webp'];if(gh?.naturalWidth){const o={id:'guild',...RYU_BUILDINGS.guild},b=RYU_BUILDINGS.geometry(o,gh);c.drawImage(gh,o.x-b.width/2,b.bottom-b.height,b.width,b.height);}}
 
 function drawPartyMini(c){
  if(!online.partyId())return;
@@ -3422,7 +3497,7 @@ function npcAppearance(id){
    ...(isSeoul?{storyKind:'region',storyId:'관리인 지우'}:{})};
  }
 }
-npcDialogue=createNpcDialogue({itemName:id=>ITEM_META[id]?.name||id,journeyChoices:id=>journey.choices(id),model:npcAffinity,nearby:id=>nearbyAffinityId()===id,ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!pendingStatTotal(),stop:stopNpcMotion,appearance:npcAppearance,affinity:(id,view,identity)=>affinityUI.open(id,view,identity),quest:npcWorldQuest,services:npcServices,cancelQuest:askCancelQuest});
+npcDialogue=createNpcDialogue({opened:id=>{if(id==='yujin')grantFirstJobPoints();},itemName:id=>ITEM_META[id]?.name||id,journeyChoices:id=>journey.choices(id),model:npcAffinity,nearby:id=>nearbyAffinityId()===id,ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!pendingStatTotal(),stop:stopNpcMotion,appearance:npcAppearance,affinity:(id,view,identity)=>affinityUI.open(id,view,identity),quest:npcWorldQuest,services:npcServices,cancelQuest:askCancelQuest});
 window.RYU_TALK_TO_RESIDENT=person=>npcDialogue.openResident(person);
 const npcInteractionKinds=new Set(['haesol','dasom','doran','narae','garam','serin','elya','bran','host','doyun','angler','luna','noah','riftNpc','nadir','astronomer','santa','rudolph','snowman','innkeeper','harmony','nightMerchant','atelier-hair','atelier-outfit']);
 X.interact=()=>{if(!bypassNpcDialogue&&!dialogOpen&&!X.busy()){const n=X.nearest(),id=nearbyAffinityId();if(n?.kind==='jobMentor'){
@@ -3549,7 +3624,7 @@ chatBoundsObserver.observe($('#plazaChat'));chatBoundsObserver.observe(quickTogg
 chatBoundsObserver.observe(heroInfo);
 fitQuickMenu();
 addEventListener('resize',fitQuickMenu);
-placedMonsters=createPlacedMonsters({applyMonsterSleep,types:DUNGEON_TYPES,ctx,player:p,currentMap:currentSpawnMap,
+placedMonsters=createPlacedMonsters({applyMonsterSleep,monsterXP,types:DUNGEON_TYPES,ctx,player:p,currentMap:currentSpawnMap,
  blocked:(x,y)=>blocked(x,y)||!RYU_CHAMPIONS.allowed(currentSpawnMap(),x,y),
  damage:(base,magic)=>GW.active()?guildDamage(base,magic):M.damagePlayer(base,magic),xp:gainHuntXP,
  drop:(item,x,y)=>addGroundLoot({kind:'item',item,x,y,age:0}),gold:(amount,x,y)=>addGroundLoot({kind:'gold',amount,x,y,age:0}),
@@ -3837,7 +3912,7 @@ document.addEventListener('keydown',e=>{
 function drawMonsterIndicator(m,name,height){monsterHeights.set(m,height);prepareMonsterVoice(m);if(m.dead||m.hp<=0)return;const champion=!!(m.champion||m.king),selected=monsterMarked(m),y=m.y-height-12;if(!selected){if(champion)text('👑',m.x,y,16,'#ffe3a0');return;}ctx.save();const label=champion?(m.championTitle||Object.values(RYU_TITLES)[0].name)+' '+name:name;text(label,m.x,y-9,10,champion?'#ffe3a0':'#fff4d5');if(champion)text('👑',m.x,y-25,15,'#ffe3a0');ctx.fillStyle='#261d27';ctx.fillRect(m.x-30,y,60,5);ctx.fillStyle='#e76c74';ctx.fillRect(m.x-30,y,60*Math.max(0,m.hp/m.max),5);ctx.restore();}
 
 function monsterMarked(m){return !m.dead&&m.hp>0&&(autoTarget===m||m.combatMarkUntil>Date.now());}
-function drawMonsterRing(m){if(!monsterMarked(m))return;const champion=!!(m.champion||m.king),radius=m.school?24:m.moon?MOON_TYPES[m.kind].height*.28:m.boss?30:22,scale=champion?CHAMPION_RULES.sizeMultiplier:1,rx=radius*scale,ry=radius*.34*scale,cy=m.y-1,fill=champion?'#ffd257':'#ff5b45',edge='#2b0f08';ctx.save();
+function drawMonsterRing(m){if(!monsterMarked(m))return;const champion=!!(m.champion||m.king),radius=m.school?24:m.moon&&MOON_TYPES[m.kind]?MOON_TYPES[m.kind].height*.28:m.boss?30:22,scale=champion?CHAMPION_RULES.sizeMultiplier:1,rx=radius*scale,ry=radius*.34*scale,cy=m.y-1,fill=champion?'#ffd257':'#ff5b45',edge='#2b0f08';ctx.save();
  // Selected target: a firm double ring plus four arrows (10, 2, 4 and 8 o'clock) pointing at the monster.
  ctx.globalAlpha=.55;ctx.strokeStyle=edge;ctx.lineWidth=4.2;ctx.beginPath();ctx.ellipse(m.x,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
  ctx.globalAlpha=.95;ctx.strokeStyle=fill;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();
@@ -3946,7 +4021,7 @@ addEventListener('ryu-enter-couple-home',()=>CH.enter());
    if(M.active()){const r=M.frontiers.region();if(['ice','seollal','christmas'].includes(r)&&M.frontiers[r]?.inside?.())return 'inside';return ['retro','school','seoul','chinaTown'].includes(currentQuestArea())?'hard':'soft';}
    return RYU_VILLAGE_GROUND.groundAt(villageLayout(),p.x,p.y);},
   beforeDig:()=>{if(riding()){activeMount=null;mountDemo=false;nextProfileCheck=0;}autoRoute=null;},
-  effect:(x,y,hit)=>beep(hit?660:150),area:()=>currentQuestArea(),ctx:()=>ctx,shadow:(x,y)=>shadow(x,y,17,7),label:(t,x,y)=>text(t,x,y,10,'#f3dca3'),
+  effect:(x,y,hit)=>beep(hit?660:150),area:()=>currentQuestArea(),ctx:()=>ctx,hudFit:(cx,top,w,h)=>hudFitBox(cx,top,w,h),shadow:(x,y)=>shadow(x,y,17,7),label:(t,x,y)=>text(t,x,y,10,'#f3dca3'),
   indoor:area=>{const fr=M?.frontiers;return area==='christmas'&&!!fr?.christmas?.inside?.()||area==='seollal'&&!!fr?.seollal?.scene&&fr.seollal.scene()!=='village';},hostSpot:area=>{const town=RYU_JOURNEY.towns.find(t=>t.id===area),side={christmas:'santa',seollal:'풍물꾼 가람'}[area];if(!town&&!side)return null;const host=town?.host||side,name=RYU_NPC_AFFINITY.byId[host]?.name||host,spot=lastLabelSpots.get(name);return spot?{x:spot.x,y:spot.y+96}:null;}},saved?.treasure);
  const treasureBase={...X};
  X.update=dt=>{treasureBase.update(dt);TD.tick(dt);};

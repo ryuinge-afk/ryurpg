@@ -3,14 +3,16 @@ window.RYU_JOURNAL = (() => {
  const regions={
   christmas:['크리스마스 마을',2,0,0],snow:['서리 갈림길',12,1,0],blizzard:['눈보라 갈림길',16,1,-1],ice:['얼음 마을',3,1,-2],
   moon:['초원갈림길',10,2,0],star:['별빛 마을',1,2,-1],rift:['???',13,1.7,1],
-  village:['달빛 마을',0,3,0],seollal:['해오름 마을',4,3,-1],desert:['노을 모래길',11,4,0],
-  joseon:['솔바람 고을',5,5,0],retro:['추억 골목',6,6,0],school:['은빛중학교',14,6,-1],
-  schoolNight:['야간 학교',18,6,-2],schoolAnnex:['미지의 숲',17,7,-2],
-  seoul:['서울 2026',7,7,0],chinaTown:['청등 수향 마을',8,8,0],japanTown:['벚꽃 신사 마을',9,9,0]
+  village:['달빛 마을',0,3,0],seollal:['해오름 마을',4,3,-1],grassland:['노을 초원길',0,3.5,0],desert:['노을 모래길',11,4,0],
+  oasis:['오아시스타운',11,5,0],joseon:['솔바람 고을',5,6,0],retro:['추억 골목',6,7,0],school:['은빛중학교',14,7,-1],
+  schoolNight:['야간 학교',18,7,-2],schoolAnnex:['미지의 숲',17,8,-2],
+  seoul:['서울 2026',7,8,0],chinaTown:['청등 수향 마을',8,9,0],japanTown:['벚꽃 신사 마을',9,10,0]
  };
+ // Hunting roads drawn as a blue dot on the world map instead of a crest.
+ const fieldDots=new Set(['grassland','desert']);
  const mapColors={facility:'#ffda57',portal:'#be98ff',self:'#ffffff',party:'#ff72c8',outline:'#221b32'};
  for(const [kind,color] of Object.entries(mapColors))document.documentElement.style.setProperty('--map-'+kind,color);
- const edges=[['village','moon'],['moon','star'],['moon','snow'],['moon','rift'],['snow','christmas'],['snow','blizzard'],['blizzard','ice'],['village','seollal'],['village','desert'],['desert','joseon'],['joseon','retro'],['retro','school'],['school','schoolAnnex'],['school','schoolNight'],['retro','seoul'],['seoul','chinaTown'],['chinaTown','japanTown']];
+ const edges=[['village','moon'],['moon','star'],['moon','snow'],['moon','rift'],['snow','christmas'],['snow','blizzard'],['blizzard','ice'],['village','seollal'],['village','grassland'],['grassland','desert'],['desert','oasis'],['oasis','joseon'],['joseon','retro'],['retro','school'],['school','schoolAnnex'],['school','schoolNight'],['retro','seoul'],['seoul','chinaTown'],['chinaTown','japanTown']];
  const element=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
  function crest(id){const n=regions[id]?.[1]||0;const el=element('i','crest entry-art');el.style.backgroundPosition=(n%5*25)+'% '+(Math.floor(n/5)*100/3)+'%';el.setAttribute('aria-hidden','true');return el}
  function rootRegion(scene,ice,from){if(scene==='ice'&&ice==='blizzard')return 'blizzard';if(regions[scene])return scene;if(scene==='retroArcade')return 'retro';return /seoul/i.test(scene+' '+from)?'seoul':'village'}
@@ -40,7 +42,7 @@ window.RYU_JOURNAL = (() => {
  function world(body,from,initial,openRegion){
   const board=element('div','board');board.setAttribute('aria-label','월드맵');body.replaceChildren(board);
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 1000 400');svg.setAttribute('preserveAspectRatio','none');board.append(svg);
-  const coords=id=>{const row=regions[id];return [45+row[2]*910/9,56+(row[3]+2)*96];};
+  const coords=id=>{const row=regions[id];return [45+row[2]*91,56+(row[3]+2)*96];};
   for(const [a,b] of edges){
    const line=document.createElementNS(svg.namespaceURI,'line'),[x1,y1]=coords(a),[x2,y2]=coords(b);
    for(const [k,v] of Object.entries({x1,y1,x2,y2}))line.setAttribute(k,v);
@@ -50,7 +52,7 @@ window.RYU_JOURNAL = (() => {
   const label=mapLabel(board);
   for(const [id,[name]] of Object.entries(regions)){
    const b=element('button','node'),[x,y]=coords(id);b.type='button';b.dataset.region=id;b.style.left=x/10+'%';b.style.top=y/4+'%';
-   b.classList.toggle('here',id===from);b.setAttribute('aria-label',name+(id===from?' · 현재 위치':''));b.append(crest(id));
+   b.classList.toggle('here',id===from);b.setAttribute('aria-label',name+(id===from?' · 현재 위치':''));b.append(fieldDots.has(id)?element('i','field-dot'):crest(id));b.classList.toggle('field-node',fieldDots.has(id));
    if(Object.hasOwn(RYU_MAGIC_GATES.towns,id)){const caption=element('b','town-caption',name);b.append(caption);}
    b.onclick=()=>label.select(b,name,()=>openRegion(id==='blizzard'?'ice':id,id==='blizzard'?'blizzard':'village'));board.append(b);
   }

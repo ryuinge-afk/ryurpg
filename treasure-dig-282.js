@@ -87,7 +87,7 @@ window.createTreasureDig=(api,old={})=>{
   // Outside the band the progress bar drains; 15% gentler than before (2.4 → 2.04) for every shovel.
   else{d.dwell=Math.max(0,d.dwell-dt*2.04);if(!d.entered&&d.age>DIG.giveUp){stopDig('힘을 주지 않아 발굴을 멈췄습니다.');return;}}
   if(d.dwell<pace().need)return;
-  digging=null;readyAt=performance.now()+600;state.digs++;
+  digging=null;readyAt=performance.now()+600;state.digs++;window.RYU_LIFE_XP?.('dig');
   const used=state.shovel;if(used&&state.wear[used]>0)state.wear[used]--;
   const hit=roll();let text='아무것도 나오지 않았습니다.',found=false;
   if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했습니다.';found=true;}
@@ -104,23 +104,55 @@ window.createTreasureDig=(api,old={})=>{
  }
  // The dig gauge floats above the character's head while digging.
  function drawGauge(){
-  const d=digging;if(!d)return;const ctx=api.ctx(),p=api.player(),x=Math.round(p.x),y=Math.round(p.y-150);
-  // Wide enough that the band and marker read clearly on a phone.
-  const W=236,H=52,left=x-W/2,top=y-H/2,bar={x:left+48,y:top+14,w:174,h:14};
-  const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
-  ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.fillStyle='#1b2a28e6';ctx.fillRect(left,top,W,H);ctx.strokeStyle=inZone?'#9fe0a8':'#e8d49a';ctx.lineWidth=1.5;ctx.strokeRect(left+.5,top+.5,W-1,H-1);
-  const art=shovelArt[state.shovel];
-  if(art?.naturalWidth){ctx.save();ctx.translate(left+24,top+H/2);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-16,-16,32,32);ctx.restore();}
-  ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y,bar.w,bar.h);
-  ctx.fillStyle=inZone?'#6fd38a':'#4f9c66';ctx.fillRect(bar.x+bar.w*DIG.zone[0],bar.y,bar.w*(DIG.zone[1]-DIG.zone[0]),bar.h);
-  ctx.fillStyle='#fff6d8';ctx.fillRect(Math.round(bar.x+bar.w*d.value)-2,bar.y-4,4,bar.h+8);
-  ctx.fillStyle='#3b4a45';ctx.fillRect(bar.x,bar.y+bar.h+6,bar.w,5);
-  ctx.fillStyle='#f3dca3';ctx.fillRect(bar.x,bar.y+bar.h+6,bar.w*Math.min(1,d.dwell/pace().need),5);
-  // Durability left, top right of the gauge; red from 10% down.
+  const d=digging;if(!d)return;const ctx=api.ctx(),p=api.player(),x=Math.round(p.x),y=Math.round(p.y-152);
+  // A rounded panel: a toothed badge with the shovel on the left, the strength gauge (keep the marker in the green
+  // band) with a pointer above it, the dig progress under it, and the shovel's durability (left / most) inside the
+  // frame at the bottom right. On a narrow phone it shrinks and moves left so the quest tracker never covers it.
+  const W=252,H=70,fit=api.hudFit?.(x,y-H/2,W,H)||{left:x-W/2,scale:1},sc=fit.scale,left=fit.left,top=y-H*sc/2;
+  const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1],progress=Math.min(1,d.dwell/pace().need);
   const durab=state.wear[state.shovel]||0,max=ITEMS[state.shovel]?.durability||1;
-  ctx.font='700 12px "Noto Sans KR",sans-serif';ctx.textAlign='right';ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='#0f1d19e8';ctx.strokeText(String(durab),left+W-2,top-6);ctx.fillStyle=durab<=max*.1?'#ff5a4f':'#f3dca3';ctx.fillText(String(durab),left+W-2,top-6);
-  ctx.restore();api.label('발굴 중',x,top-6);
+  const round=(x0,y0,w,h,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,w,h,r);else ctx.rect(x0,y0,w,h);};
+  ctx.save();ctx.translate(left,top);ctx.scale(sc,sc);
+  // frame
+  ctx.shadowColor='#0009';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2c443c');bg.addColorStop(1,'#15221e');
+  round(0,0,W,H,14);ctx.fillStyle=bg;ctx.fill();ctx.shadowColor='transparent';
+  ctx.lineWidth=2;ctx.strokeStyle=inZone?'#a9e6b2':'#d9b968';ctx.stroke();
+  round(3,3,W-6,H-6,11);ctx.lineWidth=1;ctx.strokeStyle='#ffffff1f';ctx.stroke();
+  // badge: a toothed ring that turns with the strength, the shovel inside
+  const cx=36,cy=H/2,spin=d.age*(d.heat?2.4:.8);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(spin);ctx.fillStyle='#c9a85a';
+  for(let k=0;k<10;k++){ctx.rotate(Math.PI/5);ctx.fillRect(-4,-27,8,7);}
+  ctx.restore();
+  ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle='#d9b968';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);const inner=ctx.createRadialGradient(cx-6,cy-8,2,cx,cy,20);inner.addColorStop(0,inZone?'#5f9e73':'#4a6a5e');inner.addColorStop(1,'#1d302a');ctx.fillStyle=inner;ctx.fill();
+  const art=shovelArt[state.shovel];
+  if(art?.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-15,-15,30,30);ctx.restore();}
+  // strength gauge
+  const bx=70,bw=W-84,by=24,bh=15;
+  ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.textBaseline='alphabetic';
+  ctx.textAlign='left';ctx.fillStyle='#e9d9ab';ctx.fillText('힘',bx,16);
+  ctx.textAlign='right';ctx.fillStyle=inZone?'#b8f0c2':'#e9d9ab';ctx.fillText('깊이 '+Math.round(progress*100)+'%',bx+bw,16);
+  round(bx,by,bw,bh,7);ctx.fillStyle='#0f1916';ctx.fill();
+  ctx.save();round(bx,by,bw,bh,7);ctx.clip();
+  const track=ctx.createLinearGradient(0,by,0,by+bh);track.addColorStop(0,'#34453f');track.addColorStop(1,'#4a5d55');ctx.fillStyle=track;ctx.fillRect(bx,by,bw,bh);
+  const zx=bx+bw*DIG.zone[0],zw=bw*(DIG.zone[1]-DIG.zone[0]),zone=ctx.createLinearGradient(0,by,0,by+bh);
+  zone.addColorStop(0,inZone?'#9ff0b0':'#7cc98f');zone.addColorStop(1,inZone?'#3fae62':'#3c8a56');ctx.fillStyle=zone;ctx.fillRect(zx,by,zw,bh);
+  ctx.fillStyle='#ffffff26';ctx.fillRect(bx,by+1,bw,4);
+  ctx.restore();
+  round(bx,by,bw,bh,7);ctx.lineWidth=1.5;ctx.strokeStyle='#0b1210';ctx.stroke();
+  // pointer above the gauge and a bright line through it
+  const mx=Math.round(bx+bw*d.value);
+  ctx.fillStyle='#fff6d8';ctx.fillRect(mx-1.5,by-1,3,bh+2);
+  ctx.beginPath();ctx.moveTo(mx-6,by-8);ctx.lineTo(mx+6,by-8);ctx.lineTo(mx,by-1);ctx.closePath();ctx.fillStyle=inZone?'#b8f0c2':'#ffd36a';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#2a1d08';ctx.stroke();
+  // dig progress
+  const py=by+bh+7,ph=6;
+  round(bx,py,bw,ph,3);ctx.fillStyle='#0f1916';ctx.fill();
+  if(progress>0){const fill=ctx.createLinearGradient(bx,0,bx+bw,0);fill.addColorStop(0,'#f6d77f');fill.addColorStop(1,'#f0a14c');round(bx,py,Math.max(6,bw*progress),ph,3);ctx.fillStyle=fill;ctx.fill();}
+  // durability, inside the frame at the bottom right; red from 10% down
+  ctx.font='700 10.5px "Noto Sans KR",sans-serif';ctx.textAlign='right';ctx.fillStyle=durab<=max*.1?'#ff6a5e':'#cfe9f7';ctx.fillText(durab+'/'+max,bx+bw,H-7);
+  ctx.textAlign='left';ctx.fillStyle='#9fb7ad';ctx.fillText('내구도',bx,H-7);
+  ctx.restore();api.label('발굴 중',left+W*sc/2,top-6);
  }
  function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;
   if(!state.owned.includes('starterShovel')){state.owned.push('starterShovel');state.wear.starterShovel=ITEMS.starterShovel.durability;}state.shovel=state.shovel||'starterShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}

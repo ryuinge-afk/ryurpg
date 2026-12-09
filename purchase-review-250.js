@@ -74,16 +74,17 @@ function showMonsterCard(panel,card){
  const spread=make('div','monster-card-spread'),figure=make('figure','monster-card-face'),top=make('div','monster-card-badges');
  panel.dataset.monsterCard=card.id;
  const habitat=RYU_MONSTER_CARDS.primaryHabitat(card);
- const hp=make('b','monster-card-hp',card.hpText);hp.setAttribute('aria-label','HP '+card.hpText);top.append(hp);
+ const no=make('b','monster-card-no','No.'+card.no);no.setAttribute('aria-label','몬스터 번호 '+card.no);top.append(no);
  if(habitat.emblem!==null){
   const crest=make('i','monster-card-crest');crest.setAttribute('role','img');crest.setAttribute('aria-label',habitat.label);
   crest.style.backgroundPosition=(habitat.emblem%5)*25+'% '+Math.floor(habitat.emblem/5)*100/3+'%';top.append(crest);
  }
  const portrait=make('img','monster-card-portrait');portrait.src=RYU_MONSTER_CARD_ART.portraits[card.id];portrait.alt=card.baseName;
  figure.append(portrait,top,make('figcaption','',card.baseName));
- const info=make('section','monster-card-info'),title=make('h2','',card.monsterName),stats=make('dl');
+ const info=make('section','monster-card-info'),title=make('h2','',card.monsterName+' '),stats=make('dl');
+ title.append(make('span','monster-card-number','No.'+card.no));
  stats.id='purchaseDescription';
- for(const [label,value] of [['HP',card.hpText],['공격방식',card.attackType],['서식지',habitat.label]]){
+ for(const [label,value] of [['가위바위보',card.sign],['설명',card.description]]){
   const row=make('div');row.append(make('dt','',label),make('dd','',value));stats.append(row);
  }
  info.append(title,stats);spread.append(figure,info);heading.replaceWith(spread);

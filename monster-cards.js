@@ -9,6 +9,41 @@ window.RYU_MONSTER_CARDS=(()=>{
   schoolAnnex:['미지의 숲',17],schoolNight:['밤의 은빛중학교',18]
  };
  const raidRooms=['전주실','공명 회랑','침묵의 무대'];
+ // Each card's rock-paper-scissors sign and its description: [sign, text].
+ const traits={
+  mossSlime:['보','달빛 마을 숲에 사는 온순한 슬라임. 등에 자란 이끼와 고사리로 풀숲에 몸을 숨긴다.'],
+  scorpion:['가위','노을 모래길의 뜨거운 모래 속에 숨어 사는 전갈. 단단한 집게로 지나가는 상단을 위협한다.'],
+  slime:['보','별빛을 머금은 물방울이 모여 태어난 슬라임. 밤이 되면 몸속의 별가루가 반짝인다.'],
+  rabbit:['가위','달빛 아래 초원을 뛰노는 토끼. 겁이 많아 사람을 보면 재빨리 달아난다.'],
+  spirit:['보','반딧불이 모여 생긴 작은 정령. 멀리서 빛 구슬을 날려 다가오는 이를 쫓아낸다.'],
+  mushroom:['보','늘 졸린 얼굴을 한 버섯. 가까이 다가가면 잠이 쏟아지는 포자를 퍼뜨린다.'],
+  golem:['바위','하늘에서 떨어진 유성 조각이 모여 움직이는 골렘. 무거운 몸으로 초원을 천천히 떠돈다.'],
+  snowFox:['가위','눈보라 길을 누비는 하얀 여우. 날랜 몸놀림으로 눈 속에서 갑자기 튀어나온다.'],
+  iceCrab:['바위','얼음 등딱지를 짊어진 게. 느리지만 웬만한 공격은 등딱지로 받아 낸다.'],
+  caveFox:['가위','얼음동굴 깊은 곳에 적응한 눈여우. 바깥의 눈여우보다 훨씬 사납고 질기다.'],
+  caveCrab:['바위','얼음동굴의 냉기를 먹고 자란 등딱지. 바위처럼 두꺼워진 등딱지를 자랑한다.'],
+  frostWisp:['보','얼음동굴에 맴도는 차가운 노랫소리가 모습을 갖춘 것. 서리 구슬을 멀리서 날린다.'],
+  glacierGuard:['바위','얼음동굴 가장 깊은 곳을 지키는 수호자. 빙하처럼 거대한 몸에서 얼음 마법을 뿜어낸다.'],
+  pouchImp:['보','복주머니에 숨어 사는 장난꾸러기 도깨비. 주머니 속 물건을 몰래 바꿔 놓곤 한다.'],
+  riceSpirit:['바위','들녘의 쌀알에 깃든 작은 정령. 작고 단단한 몸으로 이리저리 굴러다닌다.'],
+  drumGoblin:['가위','장구를 둘러멘 도깨비. 장구채를 휘두르며 흥에 겨워 덤벼든다.'],
+  rootBeast:['가위','미지의 숲 땅속 뿌리가 엉겨 생겨난 맹수. 날카로운 뿌리 발톱으로 할퀸다.'],
+  sporeWraith:['보','숲을 떠도는 포자가 모여 만들어진 망령. 흐릿한 몸으로 마법 포자를 흩뿌린다.'],
+  mossGuardian:['바위','오래된 이끼가 바위를 덮어 깨어난 골렘. 미지의 숲 깊은 곳을 묵묵히 지킨다.'],
+  girl:['보','밤의 학교 복도를 서성이는 여학생 귀신. 누군가 자기 이름을 불러 주기를 기다린다.'],
+  shade:['가위','출석부에서 빠져나온 그림자. 이름이 지워진 학생들의 원망이 서려 있다.'],
+  echo:['보','마지막 교실에 남은 목소리가 귀신이 되었다. 교실 가득 울리는 메아리로 공격한다.'],
+  metronome:['바위','낙원 던전의 박자를 지키는 메트로놈. 흔들리는 추로 일정한 박자에 맞춰 공격한다.'],
+  note:['가위','악보에서 뛰쳐나온 음표. 리듬에 맞춰 춤추듯 통통 튀어 다닌다.'],
+  speaker:['보','어긋난 소리를 쏟아 내는 스피커. 귀를 찢는 불협화음으로 주변을 흔든다.'],
+  guitarGhost:['가위','줄이 끊어진 기타에 깃든 유령. 마지막 연주를 끝내지 못한 미련이 남아 있다.'],
+  drum:['바위','멈추지 않고 두들겨 대는 드럼. 폭주하는 박자로 무대를 쿵쿵 울린다.'],
+  microphone:['보','저주가 걸린 마이크. 노래하려는 이의 목소리를 빼앗아 간다.'],
+  piano:['바위','심연 속에서 울리는 피아노. 낮고 무거운 건반 소리가 무대를 짓누른다.'],
+  conductor:['가위','낙원 던전의 연주자들을 이끄는 지휘자. 지휘봉 끝에서 모든 소리가 멎는다.'],
+  conductorBoss:['가위','낙원 던전 마지막 무대에 선 침묵의 지휘자. 지휘봉을 한 번 휘두르면 모든 연주자가 덤벼든다.'],
+  raidConductor:['가위','잊힌 합주당을 지배하는 침묵의 지휘자. 무대 전체에 침묵의 파동을 퍼뜨린다.']
+ };
  function location(map){
   const [area,scene,stage]=map.split(':');
   if(area==='dungeon')return ['낙원 던전 '+scene+'단계',15];
@@ -27,7 +62,7 @@ window.RYU_MONSTER_CARDS=(()=>{
   const baseHp=values[0];
   const display=monsterName+(qualifier?' · '+qualifier:'');
   const record=freeze({
-   id,item,name:display+' 카드',monsterName:display,baseName:monsterName,
+   id,item,no:bySpecies.size+1,sign:traits[id]?.[0]||'',description:traits[id]?.[1]||'',name:display+' 카드',monsterName:display,baseName:monsterName,
    maxHp:baseHp,hpText:baseHp.toLocaleString('ko-KR'),
    hpValues:freeze(values),attackType,attackNote,
    get habitat(){return primaryHabitat(this).label;},get emblem(){return primaryHabitat(this).emblem;},
@@ -39,12 +74,13 @@ window.RYU_MONSTER_CARDS=(()=>{
   if(records.length)return records;
   const moon=window.MOON_TYPES,cave=window.RYU_ICE_CAVE_STATS,school=window.RYU_RETRO_SCHOOL.mobs;
   const single=(id,data,map,options)=>add(id,data.name,[profile(map,data.hp)],options);
+  // Card numbers (No.1, No.2 …) follow this order, which is the journey route: 달빛 마을, 노을 모래길, 초원갈림길 …
   single('mossSlime',{name:'이끼 슬라임',hp:55},'village');
+  single('scorpion',{name:'모래 전갈',hp:96},'desert');
   for(const id of ['slime','rabbit','spirit','mushroom','golem']){
    const options=id==='spirit'?{attackType:'원거리'}:id==='rabbit'?{attackNote:'일반 달토끼는 도망칩니다. 챔피언은 가까이에서 공격합니다.'}:id==='mushroom'?{attackNote:'가까운 거리에서 수면 포자를 퍼뜨립니다.'}:undefined;
    single(id,moon[id],'moon',options);
   }
-  single('scorpion',{name:'모래 전갈',hp:96},'desert');
   for(const id of ['snowFox','iceCrab'])single(id,moon[id],'ice:blizzard');
   for(const [id,kind,stages,qualifier,attackType]of [
    ['caveFox','snowFox',[1,2,3],'얼음동굴','근거리'],['caveCrab','iceCrab',[1,2,3],'얼음동굴','근거리'],

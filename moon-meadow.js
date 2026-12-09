@@ -3,7 +3,7 @@ window.createMoonMeadow=function(api,old={}){
  const $=s=>document.querySelector(s),ctx=api.ctx,p=api.player;
  const state={active:!!old?.active,wishUntil:Math.max(0,Number(old?.wishUntil)||0),pet:Math.max(0,Math.floor(Number(old?.pet)||0)),moonMic:!!old?.moonMic};
  const R=createStarRift(api,old?.rift||{});
- const N=createFrontiers(api,old?.frontiers||{},{activate:()=>{state.active=true;api.wakePlayer();},returnTo:id=>{state.active=!['desert','seollal'].includes(id);portalLock=2;api.place(...(id==='seollal'?[-300,155,'S']:id==='desert'?[1490,45,'W']:id==='star'?[art.northExit.x,art.northExit.returnY,'S']:[-1470,110,'E']));api.toast(['desert','seollal'].includes(id)?'달빛 마을':'초원갈림길');}});
+ const N=createFrontiers(api,old?.frontiers||{},{activate:()=>{state.active=true;api.wakePlayer();},returnTo:id=>{state.active=!['grassland','desert','seollal'].includes(id);portalLock=2;api.place(...(id==='seollal'?[-300,155,'S']:id==='grassland'||id==='desert'?[1490,45,'W']:id==='star'?[art.northExit.x,art.northExit.returnY,'S']:[-1470,110,'E']));api.toast(['grassland','desert','seollal'].includes(id)?'달빛 마을':'초원갈림길');}});
  const luna={x:370,y:-45},enemies=[],orbs=[],stars=[];
  let elapsed=0,nextStar=20+Math.random()*20,portalLock=2,notice=0,shop=false;
  const art=RYU_MOON_ART,objects=art.objects;
@@ -34,7 +34,7 @@ window.createMoonMeadow=function(api,old={}){
   const target=roll&&!point?.deleted&&RYU_CHAMPIONS.pickSpawn('moon',point||golemCenter,{id:899,kind:'golem',champion:true});
   const pos=target||spot();stars.push({t:0,total:1.6,x:pos.x,y:pos.y,spawn:!!target});
  }
- function update(dt){if(N.active()){N.update(dt);return;}if(state.active){const was=R.active();R.update(dt);if(was||R.active())return;}portalLock=Math.max(0,portalLock-dt);notice=Math.max(0,notice-dt);if(!state.active){if(!api.canTravel())return;if(!api.indoor()&&portalLock===0&&p.x>1540&&Math.abs(p.y-45)<95){N.enter('desert');return;}if(!api.indoor()&&portalLock===0&&p.x< -1540&&Math.abs(p.y-45)<75)enter();return;}
+ function update(dt){if(N.active()){N.update(dt);return;}if(state.active){const was=R.active();R.update(dt);if(was||R.active())return;}portalLock=Math.max(0,portalLock-dt);notice=Math.max(0,notice-dt);if(!state.active){if(!api.canTravel())return;if(!api.indoor()&&portalLock===0&&p.x>1540&&Math.abs(p.y-45)<95){N.enter('grassland');return;}if(!api.indoor()&&portalLock===0&&p.x< -1540&&Math.abs(p.y-45)<75)enter();return;}
   elapsed+=dt;if(api.canTravel()){
   if(portalLock===0&&p.x>1540&&Math.abs(p.y-110)<110){leave();return;}
   if(portalLock===0&&p.y<=art.northExit.y+21&&Math.abs(p.x-art.northExit.x)<=art.northExit.halfWidth){N.enter('star');return;}if(portalLock===0&&p.x<-1540&&Math.abs(p.y-110)<100){N.enter('snow');return;}if(p.y>850&&notice<=0){api.toast('아직 길이 이어지지 않았습니다.');notice=4;}}
@@ -58,7 +58,7 @@ window.createMoonMeadow=function(api,old={}){
   }
   for(let i=orbs.length-1;i>=0;i--){const o=orbs[i];o.life-=dt;o.x+=o.dx*dt;o.y+=o.dy*dt;if(!o.spore&&!road(p.x,p.y)&&Math.hypot(o.x-p.x,o.y-(p.y-25))<24){api.damage(o.damage,true);o.life=0;}if(o.life<=0)orbs.splice(i,1);}
  }
- function defeated(m){if(m.frontier)return N.defeated(m);m.dead=MOON_TYPES[m.kind].respawn||1.5;api.drop(MOON_TYPES[m.kind].drop,m.x,m.y);api.xp(api.monsterXP(m));}
+ function defeated(m){if(m.frontier)return N.defeated(m);m.dead=MOON_TYPES[m.kind].respawn||1.5;api.drop(MOON_TYPES[m.kind].drop,m.x,m.y);api.xp(api.monsterXP(m),false,m);}
  function sprite(id,x,y,height,flip=false){const im=api.image('moon/'+id+'.png');if(!im)return;const b=window.MOON_BOUNDS?.[id]||[0,0,im.width,im.height],w=height*b[2]/b[3];ctx.save();ctx.translate(x,y);ctx.scale(flip?-1:1,1);ctx.drawImage(im,...b,-w/2,-height,w,height);ctx.restore();}
  function monster(m){const t=MOON_TYPES[m.kind];if(m.dead&&!m.deathAnim)return;ctx.save();if(m.dead){const k=m.deathAnim/.72;ctx.globalAlpha=k;ctx.translate(m.x,m.y);ctx.scale(1,.5+.5*k);ctx.translate(-m.x,-m.y);}const bob=m.kind==='slime'||m.kind==='rabbit'?Math.max(0,Math.sin(m.t*5))*7:m.kind==='spirit'?6+Math.sin(m.t*3)*5:Math.sin(m.t*3)*1.5;api.monsterRing(m);api.shadow(m.x,m.y,t.height*.3,6);ctx.save();api.monsterRecoil(ctx,m);RYU_CHAMPIONS.palette(ctx,m);const height=t.height*RYU_CHAMPIONS.scale(m);sprite(m.kind,m.x,m.y-bob,height,m.flip);ctx.restore();api.monsterIndicator(m,t.name,height);ctx.restore();}
  function draw(hero){if(N.active())return N.draw(hero);if(R.active())return R.draw(hero);art.drawGround(ctx,api.image);R.drawEntrance();RYU_TRANSIT.portal(ctx,1540,110,100);RYU_TRANSIT.portal(ctx,art.northExit.x,art.northExit.y,90);RYU_TRANSIT.portal(ctx,-1540,110,90);const list=enemies.map(m=>({y:m.y,draw:()=>monster(m)}));list.push(...(api.onlineActors?.()||[]));list.push({y:luna.y,draw:()=>{api.shadow(luna.x,luna.y,20,7);sprite('luna',luna.x,luna.y,api.heroHeight());api.text('별 상인 루나',luna.x,luna.y-api.heroHeight()-12,10,'#d9ffab');}},{y:p.y,draw:hero});

@@ -23,7 +23,7 @@ window.createRegionalFishing=function(api){
  let active=null;
  function region(){const r=api.region();return r==='star'||r==='seollal'&&api.scene()==='village'?r:null;}
  function nearest(){const id=region(),s=RYU_WATER_SPOTS.spots[id],p=api.player();return s&&(RYU_WATER_SPOTS.onDock(s,p.x,p.y)||Math.hypot(p.x-s.x,(p.y-s.y)*1.35)<85)?{kind:'regionalFish',label:'낚시하기',point:s,region:id}:null;}
- function open(){const n=nearest();if(!n||!api.ready()||RYU_FISHING.active())return false;api.stop();active=n.region;api.player().dir='E';const ok=RYU_FISHING.open({mode:active,valid:()=>region()===active&&!!nearest(),roll:()=>RYU_ANGLING_DATA.roll(RYU_ANGLING.view(active).rows),catch:f=>{if(!api.receive(f.id))return{ok:false,detail:'기타 아이템 가방이 가득 찼습니다. 빈칸을 만든 뒤 다시 낚아야 합니다.'};api.xp(6);api.message('아이템을 획득했습니다. ('+f.name+' 1개)');api.save();return{ok:true,detail:'기타 아이템에 보관했습니다. · EXP 6'};},onClose:()=>{active=null;api.stop();}});if(!ok)active=null;return ok;}
+ function open(){const n=nearest();if(!n||!api.ready()||RYU_FISHING.active())return false;api.stop();active=n.region;api.player().dir='E';const ok=RYU_FISHING.open({mode:active,valid:()=>region()===active&&!!nearest(),roll:()=>RYU_ANGLING_DATA.roll(RYU_ANGLING.view(active).rows),catch:f=>{if(!api.receive(f.id))return{ok:false,detail:'기타 아이템 가방이 가득 찼습니다. 빈칸을 만든 뒤 다시 낚아야 합니다.'};const lx=window.RYU_LIFE_XP?.('fish')||0;api.message('아이템을 획득했습니다. ('+f.name+' 1개)');api.save();return{ok:true,detail:'기타 아이템에 보관했습니다. · 경험치 '+lx};},onClose:()=>{active=null;api.stop();}});if(!ok)active=null;return ok;}
  return {nearest,open,busy:()=>!!active,close:()=>{if(active)RYU_FISHING.close();},debug:()=>({region:region(),active,nearest:nearest()?.region})};
 };
 

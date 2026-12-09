@@ -143,3 +143,8 @@
  #questPanel #storyBook .story-right .story-stage button{min-width:0;max-width:100%;padding:4px}
  #questPanel #storyBook .story-page{font-size:10px}
 }
+
+/* 노을 초원길 and 노을 모래길: hunting roads shown as a blue dot. */
+.world-atlas .node .field-dot{display:block;width:14px;height:14px;margin:7px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:#3d8bff;box-shadow:0 0 0 1px #1d4f99,0 1px 3px #0005}
+.world-atlas .node[aria-pressed=true] .field-dot{outline:2px solid #875522;outline-offset:2px}
+@media(max-width:560px){.world-atlas .node .field-dot{width:10px;height:10px;margin:5px;border-width:1.5px}}

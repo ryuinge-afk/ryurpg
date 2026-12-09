@@ -13,7 +13,7 @@ window.RYU_CHAMPIONS=(()=>{
  }
  function bounds(map){
   if(map==='village')return RYU_BUILDINGS.bounds;
-  if(map==='moon'||map==='desert')return {left:-1600,right:1600,top:-900,bottom:900};
+  if(map==='moon'||map==='desert'||map==='grassland')return {left:-1600,right:1600,top:-900,bottom:900};
   if(window.RYU_RETRO_SCHOOL?.has(map))return RYU_RETRO_SCHOOL.limits(map);
   if(window.RYU_SEOUL?.has(map))return RYU_SEOUL.limits(map);
   if(map?.startsWith('ice:'))return RYU_ICE_ART.bounds(map.split(':')[1]);

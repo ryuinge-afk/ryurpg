@@ -26,16 +26,17 @@ window.RYU_GATHER_RESOURCES=(()=>{
  art.draw=(c,id,x,y,s=24)=>items[id]?draw(c,items[id].cell,x,y+s/2,s):oldDraw(c,id,x,y,s);
  RYU_LIFE_ART.fill=(el,cell)=>cell>=20?fill(el,cell):lifeFill(el,cell);
  RYU_LIFE_ART.draw=(c,cell,...args)=>cell>=20?draw(c,cell,...args):lifeDraw(c,cell,...args);
- const nodes=[],trees={desert:[],star:[],snow:[],christmas:[]};
+ const nodes=[],trees={desert:[],star:[],snow:[],christmas:[],grassland:[],oasis:[]};
  function tree(o,scene,kind){o.type='tree';o.fruit=kind==='tree';o.harvestId??=(scene==='village'?'':scene+':tree:')+o.x+','+o.y;
   o.resourceDrops=kind==='palm'?[['palmDate',1],['palmFiber',.65]]:kind==='blossom'?[['starPetal',1],['treeResin',.25]]:kind==='tree'?[['treeResin',.4]]:[['pineCone',.75],['treeResin',.2]];
   if(trees[scene])trees[scene].push(o);
  }
  function plant(o,scene,item,cell){const n={id:scene+':plant:'+o.x+','+o.y,item,cell:items[item]?.cell,scene,x:o.x,y:o.y,w:o.w,h:o.h||o.w*.7,external:true,source:o,amount:2,seconds:1.5,respawn:90000,approach:{x:o.x,y:o.y+(o.ry||0)+14}};nodes.push(n);return n;}
  for(const[scene,list]of Object.entries(RYU_FRONTIER_ART.objects))for(const o of list){
-  if(o.sheet==='world'){o.id=o.cell;tree(o,scene,o.cell);continue;}
+  if(o.sheet==='world'){if(o.cell==='rock')continue;o.id=o.cell;tree(o,scene,o.cell);continue;}
   const r=RYU_FRONTIER_ASSETS[o.sheet]?.rects[o.cell];if(r)o.h=o.w*r[3]/r[2];
-  if(scene==='desert'){if(o.cell===3)tree(o,scene,'palm');else if([4,5,10].includes(o.cell))plant(o,scene,o.cell===10?'wildPetal':'cactusFruit');}
+  if(scene==='grassland'&&o.cell===10)plant(o,scene,'wildPetal');
+  if(scene==='desert'||scene==='oasis'){if(o.cell===3)tree(o,scene,'palm');else if([4,5,10].includes(o.cell))plant(o,scene,o.cell===10?'wildPetal':'cactusFruit');}
   if(scene==='star'){if([6,7].includes(o.cell))tree(o,scene,o.cell===6?'blossom':'pine');else if(o.cell===10)plant(o,scene,'starPetal');}
   if(scene==='snow'){if([0,1].includes(o.cell))tree(o,scene,'pine');else if([8,9].includes(o.cell))plant(o,scene,'frostMint');}
  }

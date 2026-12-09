@@ -261,7 +261,7 @@ window.RYU_RETRO_SCHOOL=(()=>{
    m.dead=80;m.deathAnim=.72;m.wind=0;m.aggro=false;
    api.dropGold(d.gold+Math.floor(Math.random()*9),m.x,m.y+7);
    if(Math.random()<.25)api.drop('score',m.x+20,m.y+12);
-   api.xp(d.xp);api.save();
+   api.xp(api.monsterXP?.(m)??d.xp,false,m);api.save();
   }
   function drawMob(m){
    if(m.dead&&!m.deathAnim)return;

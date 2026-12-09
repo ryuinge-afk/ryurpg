@@ -20,7 +20,7 @@ window.RYU_LP=(()=>{
  ];
  const items=Object.fromEntries(Object.entries(fragments).map(([id,f])=>[id,{name:f.name,category:'other',price:0,desc:f.region+'의 희귀 발견과 LP 탐험 의뢰로 얻는다. LP 수집에서 복원 재료로 사용한다.'}]));
  const byId=Object.fromEntries(records.map(r=>[r.id,r]));
- const regions={outdoor:'달빛 마을',moon:'초원 갈림길',rift:'???',star:'별빛 마을',desert:'노을 모래길',snow:'서쪽 눈길',christmas:'크리스마스 마을',ice:'얼음 지역',seollal:'해오름 마을',dungeon:'낙원 던전'};
+ const regions={outdoor:'달빛 마을',moon:'초원 갈림길',rift:'???',star:'별빛 마을',grassland:'노을 초원길',desert:'노을 모래길',oasis:'오아시스타운',snow:'서쪽 눈길',christmas:'크리스마스 마을',ice:'얼음 지역',seollal:'해오름 마을',dungeon:'낙원 던전'};
  const regionKey=r=>Object.hasOwn(regions,r)?r:String(r||'').startsWith('ice')?'ice':String(r||'').startsWith('seollal')?'seollal':null;
  function fragmentFor(region){region=regionKey(region);return ['moon','rift','star'].includes(region)?'lpStar':['snow','christmas','ice'].includes(region)?'lpFrost':['desert','seollal'].includes(region)?'lpDawn':region?'lpEcho':null;}
  function normalize(old={}){old=old&&typeof old==='object'?old:{};const unique=(v,ok)=>Array.isArray(v)?[...new Set(v.filter(ok))]:[];return {version:1,starter:!!old.starter,owned:unique(old.owned,v=>Object.hasOwn(byId,v)),claimed:unique(old.claimed,v=>typeof v==='string').slice(0,80),explored:Object.fromEntries(Object.keys(regions).map(k=>[k,Math.max(0,Math.min(1e6,Number(old.explored?.[k])||0))])),kills:Math.max(0,Math.min(1e9,Math.floor(Number(old.kills)||0))),dungeonClears:Math.max(0,Math.min(1e6,Math.floor(Number(old.dungeonClears)||0))),selected:Object.hasOwn(byId,old.selected)?old.selected:'scar'};}

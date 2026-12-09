@@ -5,7 +5,7 @@ window.RYU_JOURNEY = (() => {
  const deliver = (cost, text) => ({cost, text});
  const towns = [
   {id:'village', name:'달빛 마을', level:1, xp:[1,6],xpParts:17, host:'seoyeon', festival:{title:'마을 모두가 함께하는 축제',chain:['doyoon','manager','yujin','minseo','hangyeol','jongsu','eunwoo','ian','soeun','harmony','ruby']}, native:[], bonds:['seoyeon','doyoon','hangyeol','manager','yujin','minseo','jongsu','eunwoo','ian','soeun','harmony','nightMerchant'],
-   letter:'오아시스 상단에 보내는 축제 소식', path:'달빛 마을 동쪽 길을 지나 노을 모래길로 가야 합니다. 오아시스 남쪽 상단에 나디르가 있습니다.',
+   letter:'오아시스 상단에 보내는 축제 소식', path:'달빛 마을 동쪽 길로 노을 초원길을 지나 노을 모래길로 가야 합니다. 오아시스 남쪽 상단에 나디르가 있습니다.',
    // After the festival and the first job, 서연 calls the player back and sends them to the desert.
    call:{title:'모래길에서 온 부름',goal:'노을 모래길의 대상인 나디르 만나기',detail:'전직까지 마치셨군요! 마침 노을 모래길 오아시스 상단의 대상인 나디르에게서 편지가 왔어요. 축제 소식을 듣고 당신을 꼭 만나고 싶대요. 모래길에 가서 나디르를 찾아가 보실래요? 가는 김에 우리 축제 이야기도 전해 주세요.'}},
   {id:'desert', name:'노을 모래길', level:25, xp:[23,26], host:'nadir', native:['scorpions'], bonds:['nadir'],
@@ -17,7 +17,7 @@ window.RYU_JOURNEY = (() => {
    local:{title:'별자리 광장의 밤하늘', request:'관측경의 별무늬를 되살릴 재료가 필요해요. 초원에서 별가루 네 개와 빛나는 날개 한 개를 구해 주세요.',steps:[deliver({stardust:4,lightWing:1},'별가루 4개와 빛나는 날개 1개를 세라에게 전달')]},
    letter:'눈길을 밝힐 별자리표', path:'초원갈림길 서쪽의 서리 갈림길에서 북쪽 눈보라 길을 따라 얼음 마을로 가야 합니다.'},
   {id:'ice', name:'얼음 마을', level:60, xp:[20,23], host:'serin', native:['snowPath','bell'], bonds:['serin','elya','bran'],
-   letter:'솔바람 장터에 전할 종소리', path:'달빛 마을로 돌아가 동쪽 길로 노을 모래길을 지난 뒤, 동쪽 문에서 솔바람 고을로 들어가 관아 앞의 서리 율을 찾아야 합니다.'},
+   letter:'솔바람 장터에 전할 종소리', path:'달빛 마을로 돌아가 동쪽 길로 노을 초원길과 노을 모래길, 오아시스타운을 지난 뒤, 동쪽 문에서 솔바람 고을로 들어가 관아 앞의 서리 율을 찾아야 합니다.'},
   {id:'joseon', name:'솔바람 고을', level:70, xp:[26,29], host:'서리 율', native:['oldBeat'],
    local:{title:'장날에 부를 후렴', request:'이번 장날엔 주막과 옹기 공방의 노래를 이어 부르고 싶소. 분옥과 도암에게 어울리는 후렴을 받아 오시오.',steps:[visit('주모 분옥','장터 주막의 분옥에게 후렴 듣기'),visit('옹기장이 도암','옹기 공방의 도암에게 끝장단 듣기')]},
    letter:'은희의 공책에 닿을 가락', path:'고을 동쪽 문을 지나 추억 골목의 문방구로 가야 합니다.'},
@@ -56,12 +56,14 @@ window.RYU_JOURNEY = (() => {
   chinaTown:['서울에서 건너온 선율이라니, 차를 우리는 동안 함께 듣고 싶어요.','강변의 선율 들려주기'],
   japanTown:['샤오위가 여관 연주회에 등을 보냈군요. 벚꽃길 손님들을 이 빛으로 맞이할게요.','등불 건네기']
  };
- const xpAt = level => 56 * level * (level-1) / 2;
+ // Total experience from Lv.1 to the start of a level; the same table as the game's (22.5 × level + 37.5 × level²).
+ const needAt=lv=>Math.round(22.5*lv+37.5*lv*lv),xpAt=level=>{let total=0;for(let k=1;k<level;k++)total+=needAt(k);return total;};
  function xpFor(id,kind){
   const town=byId[id];
   if(!town)return 0;
-  // Rewards follow each town's original experience span, not its recommended level, so hunting keeps its share.
-  const [from,to]=town.xp||[town.level,towns[town.index+1]?.level||44];
+  // A town's quests together are worth 3 levels at the town's recommended level (달빛 마을: Lv.1 to 6), so rewards
+  // grow with the level of the town.
+  const from=town.level,to=from+(from===1?5:3);
   const span=xpAt(to)-xpAt(from);
   if(kind==='letter')return Math.ceil(span*.23);
   const parts=town.xpParts||(town.local?3:0)+(town.native?.length||0)*2+(town.bonds?.length||0);
@@ -288,10 +290,8 @@ window.RYU_JOURNEY = (() => {
   // A town with a call waits for the first job, then for its host to hand over the request.
   const ro=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;if(c<0||c>11171)return w+'(으)로';const b=c%28;return w+(b===0||b===8?'로':'으로');};
   const callReady=t=>!t.call||!!api.firstJob?.()&&!!state.called[t.id];
-  function letterReward(t){
-   const next=t.xp?.[1]||towns[state.town+1]?.level||44;
-   return Math.max(xpFor(t.id,'letter'),Math.ceil(xpAt(next)-xpAt(api.level())-api.xp()));
-  }
+  // The letter pays its share only; topping the player up to a level would hand out whole levels now.
+  function letterReward(t){return xpFor(t.id,'letter');}
   function takeLocal(t,npc){
    if(npc!==t.host||!api.near(npc)||localStatus(t)!=='available')return false;
    state.locals[t.id]={status:'active',step:0,count:0};api.save();return true;
@@ -315,7 +315,7 @@ window.RYU_JOURNEY = (() => {
    const amount=letterReward(t);state.town++;api.reward(amount);api.save();return true;
   }
   // Inviting every guest finishes the festival: a one-time reward worth half of the Lv.15 bar (56 x 15 x 0.5).
-  const FESTIVAL_BONUS=Math.round(56*15*.5);
+  const FESTIVAL_BONUS=Math.round(needAt(15)*.5);
   function festivalFinish(){
    const t=towns.find(town=>town.festival);
    if(!t||state.festivalPaid||!state.festival||!t.festival.chain.every(stepDone))return 0;
