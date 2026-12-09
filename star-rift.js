@@ -30,5 +30,7 @@ window.createStarRift=function(api,old={}){
  function serialize(){return{...state,position:state.active?{x:p.x,y:p.y}:null};}
  function restore(){if(state.active){const pos=old.position;api.place(pos&&!blocked(pos.x,pos.y)?pos.x:0,pos&&!blocked(pos.x,pos.y)?pos.y:245,'S');lock=2;}}
  function blocked(x,y){return !Number.isFinite(x)||!Number.isFinite(y)||(x/1130)**2+((y-130)/620)**2>1;}
- return{active:()=>state.active,update,draw,hud,mini,nearest,interact,enter,leave,close,busy:()=>dialog,blocked,quest,log,serialize,restore,entrance,exit,background,drawEntrance:()=>hole(c,entrance.x,entrance.y),reset:()=>{api.place(0,245,'S');lock=2;return '??? 귀환 블랙홀 앞';},points:()=>[{...exit,name:'귀환 블랙홀',portal:true},{...npc,name:'관측자 노아'},...beacons.map((o,i)=>({...o,name:'별의 울림 '+(i+1)}))],debug:()=>({...serialize(),armed,lock,dialog,beacons,npc})};
+ // 퀘스트 취소: the stars found so far are forgotten and 노아 offers the request again.
+ function cancelQuest(){if(state.status!==1)return false;state.status=0;state.mask=0;return true;}
+ return{active:()=>state.active,update,draw,hud,mini,nearest,interact,enter,leave,close,busy:()=>dialog,blocked,quest,cancelQuest,log,serialize,restore,entrance,exit,background,drawEntrance:()=>hole(c,entrance.x,entrance.y),reset:()=>{api.place(0,245,'S');lock=2;return '??? 귀환 블랙홀 앞';},points:()=>[{...exit,name:'귀환 블랙홀',portal:true},{...npc,name:'관측자 노아'},...beacons.map((o,i)=>({...o,name:'별의 울림 '+(i+1)}))],debug:()=>({...serialize(),armed,lock,dialog,beacons,npc})};
 };

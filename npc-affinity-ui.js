@@ -34,13 +34,17 @@ window.createNpcAffinityUI = function(api) {
       const asking = !v.questAccepted && guide?.askLine ? guide.askLine(selected) : '';
       const speech = asking ? '<blockquote class="affinity-speech">' + esc(asking) + '</blockquote>' : v.questAccepted && guide ? '<blockquote class="affinity-speech">' + esc(acceptedNow===selected ? guide.acceptLine(selected,npc.quest) : (entries.every(([id,n])=>have(id)>=n) && goals.every(g=>g.done) ? '다 모았군요! 건네주시면 바로 받을게요.' : guide.acceptLine(selected,npc.quest))) + '</blockquote>' : '';
       const contents = speech + '<section class="affinity-section"><h3>' + esc(npc.quest.name) + '</h3>' +
-        '<div class="quest-part"><h4>설명</h4><p>' + esc(npc.quest.desc) + '</p></div>' +
+        // When the NPC explains the request in their own words, 설명 and the how-to lines would only repeat it.
+        (speech ? '' : '<div class="quest-part"><h4>설명</h4><p>' + esc(npc.quest.desc) + '</p></div>') +
         '<div class="quest-part" data-part="목표"><h4>목표</h4><div class="affinity-cost">' + goals.map(g => '<span class="'+(g.done?'':'missing')+'">'+(g.done?'✓ ':'')+esc(g.label)+(g.need?' '+Math.min(g.have,g.need)+' / '+g.need:'')+'</span>').join('') + entries.map(([id,n]) => '<span data-item="'+esc(id)+'" class="'+(have(id)<n?'missing':'')+'">'+item(id)+' '+Math.min(have(id),n)+' / '+n+'</span>').join('') + '</div>' +
-        (hints.length ? '<ul class="quest-hints">' + hints.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : '') + '</div>' +
-        (gain||xp?'<div class="quest-part" data-part="보상"><h4>보상</h4><p>'+[gain?'친밀도 +'+gain:'',xp?'경험치 '+xp:''].filter(Boolean).join(' · ')+'</p></div>':'')+'<button data-action="quest" '+(disabled?'disabled':'')+'>' + (v.questAccepted?'재료 건네기':'퀘스트 수락') + '</button></section>';
+        (hints.length && !speech ? '<ul class="quest-hints">' + hints.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : '') + '</div>' +
+        (gain||xp?'<div class="quest-part" data-part="보상"><h4>보상</h4><p>'+[gain?'친밀도 +'+gain:'',xp?'경험치 '+xp:''].filter(Boolean).join(' · ')+'</p></div>':'')+'<div class="affinity-quest-actions">'+(v.questAccepted&&api.cancelQuest?'<button data-action="cancelQuest" class="quest-cancel-entry">퀘스트 취소</button>':'')+'<button data-action="quest" '+(disabled?'disabled':'')+'>' + (v.questAccepted?'재료 건네기':'퀘스트 수락') + '</button></div></section>';
     detail.insertAdjacentHTML('beforeend',contents);
+    // 퀘스트 취소: after confirming, the request goes back to this NPC and the window shows it again.
+    const cancelBtn = detail.querySelector('[data-action=cancelQuest]');
+    if (cancelBtn) cancelBtn.onclick = () => { const id = selected; api.cancelQuest('bond:' + id, npc.quest.name, () => { if (acceptedNow === id) acceptedNow = ''; if (opened && selected === id) render(); }); };
     const quest = detail.querySelector('[data-action=quest]');
-    if (quest) quest.onclick = () => act(() => { if (v.questAccepted) { const id = selected, r = model.completeQuest(id); const line = r?.ok && window.RYU_QUEST_GUIDE?.doneLine?.(id); if (line) api.toast?.(npc.name + ': ' + line); return r; } const r = model.acceptQuest(selected); if (r?.ok) { acceptedNow = selected; r.message = ''; } return r; });
+    if (quest) quest.onclick = () => act(() => { if (v.questAccepted) { const id = selected, r = model.completeQuest(id); const line = r?.ok && window.RYU_QUEST_GUIDE?.doneLine?.(id); if (r?.ok && api.questFinished?.(id, npc.quest.name, [npc.name + ': ' + (line || '고마워요! 덕분에 살았어요.')])) return r; if (line) api.toast?.(npc.name + ': ' + line); return r; } const r = model.acceptQuest(selected); if (r?.ok) { acceptedNow = selected; r.message = ''; } return r; });
     const selector = key?'[data-action="'+key+'"]':null;
     if (selector) {
       const next=detail.querySelector(selector);
@@ -73,7 +77,7 @@ window.createNpcAffinityUI = function(api) {
   panel.querySelector('.panel-close').onclick=close;
   panel.onclick=e=>{if(e.target===panel)close();};
   window.addEventListener('keydown',e=>{
-    if(!opened)return;
+    if(!opened||window.RYU_CONFIRM?.isOpen())return; // the yes/no window answers its own keys
     e.stopImmediatePropagation();
     if(e.key==='Escape'){e.preventDefault();close();}
     if(e.key==='Tab'){

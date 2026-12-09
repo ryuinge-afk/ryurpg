@@ -196,8 +196,10 @@
       api.questReward?.(id);
       return commit(id,'부탁을 들어주었어요.'+(gained?' 친밀도 +'+gained:''),gained);
     }); }
+    // 퀘스트 취소 works from anywhere (quest log too): the request goes back to the NPC, who offers it again.
+    function cancelQuest(id){const s=state[id];if(!s||!s.questAccepted||s.questDone)return false;s.questAccepted=false;try{api.save?.();}catch{}try{api.changed?.(id);}catch{}return true;}
     const progress=id=>state[id]&&{questAccepted:!!state[id].questAccepted,questDone:!!state[id].questDone};
-    return {serialize,view,questState,progress,welcome,meet,chat,acceptQuest,completeQuest};
+    return {serialize,view,questState,progress,welcome,meet,chat,acceptQuest,completeQuest,cancelQuest};
   }
   window.RYU_NPC_AFFINITY = Object.freeze({npcs,byId,stages,rewards,findByName,create,groups,
     count:(count,id)=>groups[id]?groups[id].items().reduce((n,x)=>n+(count(x)||0),0):count(id),

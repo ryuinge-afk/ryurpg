@@ -176,7 +176,7 @@ window.RYU_JOURNEY = (() => {
    const ready=items&&items.total>0&&items.done>=items.total;
    return {title:npc.quest.name,area:town?.id||(['santa','rudolph','popo','noel'].includes(id)?'christmas':'seollal'),state:s,where:npc.location+' · '+npc.name,
     note:s==='complete'?'':s==='active'?(ready?npc.name+'에게 '+(npc.quest.goals?'보고하기':'전달하기'):items.text+(npc.quest.goals?'':' 모으기')):npc.quest.desc+(reward?' · EXP '+reward:''),
-    progress:items&&items.total?[items.done,items.total]:null,ready:!!ready};
+    progress:items&&items.total?[items.done,items.total]:null,ready:!!ready,...(s==='active'?{cancelKey:'bond:'+id}:{})};
   }
   function festivalCount(t){const chain=t.festival.chain;return [(state.festival?1:0)+chain.filter(stepDone).length,chain.length+1];}
   function mainInfo(t,index){
@@ -357,9 +357,10 @@ window.RYU_JOURNEY = (() => {
      choice.disabled=!!step?.cost&&Object.entries(step.cost).some(([id,n])=>api.count(id)<n);
      choice.run=()=>doLocal(town,npc);
     }
+    if(row.state==='active')choice.cancelKey='local:'+town.id;
     options.push(choice);
    }
-   options.push(...sideChoices(npc));
+   options.push(...sideChoices(npc).map(c=>{const q=SIDE.find(v=>c.id.startsWith('side-'+v.id+'-'));return q&&sideStep(q.id)>=1&&!sideDoneQ(q)?{...c,cancelKey:'side:'+q.id}:c;}));
    return options;
   }
   function killed(area){
@@ -370,9 +371,17 @@ window.RYU_JOURNEY = (() => {
    if(++progress.count>=step.count){progress.step++;progress.count=0;}
   }
   // Step 2 → 3 of a delivery: called once the player has stepped outside the receiver's building.
+  // 퀘스트 취소 for a sub quest: progress goes back to the start. A crate still being carried is handed back.
+  function cancelSide(id){
+   const q=SIDE.find(v=>v.id===id),step=sideStep(id);if(!q||step<1||step>=doneAt(q))return false;
+   if(q.kind==='deliver'&&step===1&&(api.count(q.item)||0)>0&&!api.exchange({[q.item]:1},{}))return false;
+   delete state.side[id];api.save();return true;
+  }
+  // 퀘스트 취소 for a town request: the steps start over and the host offers it again.
+  function cancelLocal(id){const t=towns.find(v=>v.id===id);if(!t?.local||localStatus(t)!=='active')return false;delete state.locals[id];api.save();return true;}
   function sideOutside(id){const q=SIDE.find(v=>v.id===id);if(q?.kind==='deliver'&&sideStep(id)===2){state.side[id]=3;api.save();return true;}return false;}
-  return {sideRows:()=>SIDE.map(sideInfo),sideDone:id=>{const q=SIDE.find(v=>v.id===id);return !!q&&sideDoneQ(q);},sideStep,sideOutside,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
-   mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(localInfo),
+  return {cancelSide,cancelLocal,sideRows:()=>SIDE.map(q=>{const r=sideInfo(q);return r.state==='active'?{...r,cancelKey:'side:'+q.id}:r;}),sideDone:id=>{const q=SIDE.find(v=>v.id===id);return !!q&&sideDoneQ(q);},sideStep,sideOutside,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
+   mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(t=>{const r=localInfo(t);return r.state==='active'?{...r,cancelKey:'local:'+t.id}:r;}),
    invitedMerchant:()=>!!state.goodwill.village&&!api.bond('nightMerchant')?.questDone,
    bondXP:festivalStepXP};
  }

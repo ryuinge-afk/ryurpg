@@ -2080,7 +2080,39 @@ function renderQuestLog(){
  $('#questLogTabs').hidden=questLogKind==='chapter';$('#questLog').hidden=reading;$('#chapterPage').hidden=!reading;
  if(reading){S?.showInJournal(questLogKind,questLogTab);return;}
  S?.leaveJournal();
- RYU_JOURNAL.log($('#questLog'),questRecords().side,questLogTab,{trackButton:q=>A.trackButton(questTrackingRow(q))});
+ RYU_JOURNAL.log($('#questLog'),questRecords().side,questLogTab,{trackButton:q=>A.trackButton(questTrackingRow(q)),cancelButton:q=>questCancelButton(q,renderQuestLog)});
+}
+// 퀘스트 취소 (내 퀘스트 창 · NPC 대화의 각 퀘스트). Every quest in progress can be dropped except the
+// 중요 퀘스트 (town journey, first job): its progress goes back to the start and the NPC offers it again.
+// Rewards already given and materials already spent stay as they are.
+const SONG_SINGERS=['서리 율','옹기장이 도암','문방구 은희','음반점 태식'];
+function cancelQuestNow(key){
+ const cut=String(key).indexOf(':'),kind=key.slice(0,cut),id=key.slice(cut+1),fr=M?.frontiers;let ok=false;
+ if(kind==='native'){
+  if(id==='noah')ok=M.rift.cancelQuest();
+  else if(id==='nadir')ok=fr.cancelQuest('nadir');
+  else if(SONG_SINGERS.includes(id))ok=fr.cancelQuest('song');
+  else if(id==='serin'||id==='elya')ok=fr.ice.cancelQuest(id);
+  else if(id==='haesol')ok=fr.seollal.cancelQuest();
+  else if(['santa','rudolph','popo'].includes(id))ok=fr.christmas.cancelQuest(id);
+  else if(id==='treasure:ruby')ok=!!TD?.cancelQuest();
+ }
+ else if(kind==='side')ok=journey.cancelSide(id);
+ else if(kind==='local')ok=journey.cancelLocal(id);
+ else if(kind==='bond'){ok=npcAffinity.cancelQuest(id);if(ok&&id==='yujin')goalHunt=0;}
+ if(!ok)return false;
+ questCache=null;save();return true;
+}
+function askCancelQuest(key,name,after){
+ RYU_CONFIRM.ask({title:'퀘스트 취소',text:'「'+name+'」 퀘스트를 취소할까요?',note:'진행 상황은 처음으로 돌아가고, 같은 NPC에게 다시 받을 수 있습니다.',yes:'퀘스트 취소',no:'계속 진행'}).then(yes=>{
+  if(!yes)return;
+  if(!cancelQuestNow(key)){toast('지금은 이 퀘스트를 취소할 수 없습니다.',3);return;}
+  toast('「'+name+'」 퀘스트를 취소했습니다.',3);after?.();
+ });
+}
+function questCancelButton(q,after){
+ const b=document.createElement('button');b.type='button';b.className='quest-cancel-entry';b.textContent='퀘스트 취소';
+ b.onclick=()=>askCancelQuest(q.cancelKey,q.title,after);return b;
 }
 function questTrackingRow(q){
  return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active',category:/^(journey|main):/.test(q.key||'')?'main':'side'};
@@ -2106,7 +2138,7 @@ function questRecords(){
   if(done)side.push({...base,state:'complete',note:repeat?'누적 완료 '+Number(done)+'회':''});
   if(done&&!repeat||unavailable)return;
   const state=q.waiting?'locked':q.active?'active':journey.accessible(area)?'available':'locked';
-  const row=state==='locked'?{title:q.name,state}:{...base,state,note:q.detail,progress:q.active&&q.total?[q.done,q.total]:null};
+  const row=state==='locked'?{title:q.name,state}:{...base,state,note:q.detail,progress:q.active&&q.total?[q.done,q.total]:null,...(state==='active'?{cancelKey:'native:'+id}:{})};
   native.push({id,row});side.push(row);
  }
  const rift=M.rift.quest();
@@ -3318,7 +3350,7 @@ function trackGoalHunt(){const v=npcAffinity?.questState('yujin');if(v?.questAcc
 npcAffinity=RYU_NPC_AFFINITY.create(saved?.affinity,{questAccepted:id=>{RYU_TRANSIT.sound('quest-accept');if(id==='hangyeol')giveFishingJournal();},goalsDone:id=>questGoals(id).every(g=>g.done),questAllowed:id=>!!journey?.accessible(journey?.bondTown(id)?.id)&&journey.bondTurn(id)!==false,questReward:id=>{const xp=journey?.bondXP(id);if(xp)gainXP(xp);},nearby:id=>nearbyAffinityId()===id,count:lifeCount,exchange:affinityExchange,now:Date.now,save,changed:()=>{renderConsumeShortcuts();}});
 let npcDialogue=null,bypassNpcDialogue=false;
 function stopNpcMotion(){setQuickMenu(false);cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;autoGatherTarget=null;p.action='idle';}
-const affinityUI=createNpcAffinityUI({goals:questGoals,toast:m=>toast(m,6),questXP:id=>journey?.bondXP(id)||0,model:npcAffinity,nearby:id=>nearbyAffinityId()===id,count:lifeCount,itemName:id=>bankCatalog[id]?.name||id,
+const affinityUI=createNpcAffinityUI({cancelQuest:askCancelQuest,questFinished:(id,title,lines)=>!!npcDialogue?.finishQuest(id,title,lines),goals:questGoals,toast:m=>toast(m,6),questXP:id=>journey?.bondXP(id)||0,model:npcAffinity,nearby:id=>nearbyAffinityId()===id,count:lifeCount,itemName:id=>bankCatalog[id]?.name||id,
  ready:id=>started&&!paused&&!!id&&nearbyAffinityId()===id&&!pendingStatTotal()&&!!npcDialogue?.authorized(id),
  openModal:()=>{stopNpcMotion();dialogOpen=true;},closeModal:()=>{dialogOpen=false;stopNpcMotion();}
 });
@@ -3347,7 +3379,7 @@ function npcWorldQuest(id){
   else if(!RYU_NPC_AFFINITY.byId[id])M.frontiers.openSong(id);
   else openNativeNpc();
  }
- return {name:row.title,detail:row.note,active:row.state==='active',run};
+ return {name:row.title,detail:row.note,active:row.state==='active',progress:row.progress||null,cancelKey:row.cancelKey||null,run};
 }
 function journeyNear(id){
  if(RYU_NPC_AFFINITY.byId[id])return nearbyAffinityId()===id;
@@ -3376,7 +3408,7 @@ function npcAppearance(id){
    ...(isSeoul?{storyKind:'region',storyId:'관리인 지우'}:{})};
  }
 }
-npcDialogue=createNpcDialogue({itemName:id=>ITEM_META[id]?.name||id,journeyChoices:id=>journey.choices(id),model:npcAffinity,nearby:id=>nearbyAffinityId()===id,ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!pendingStatTotal(),stop:stopNpcMotion,appearance:npcAppearance,affinity:(id,view,identity)=>affinityUI.open(id,view,identity),quest:npcWorldQuest,services:npcServices});
+npcDialogue=createNpcDialogue({itemName:id=>ITEM_META[id]?.name||id,journeyChoices:id=>journey.choices(id),model:npcAffinity,nearby:id=>nearbyAffinityId()===id,ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!pendingStatTotal(),stop:stopNpcMotion,appearance:npcAppearance,affinity:(id,view,identity)=>affinityUI.open(id,view,identity),quest:npcWorldQuest,services:npcServices,cancelQuest:askCancelQuest});
 window.RYU_TALK_TO_RESIDENT=person=>npcDialogue.openResident(person);
 const npcInteractionKinds=new Set(['haesol','dasom','doran','narae','garam','serin','elya','bran','host','doyun','angler','luna','noah','riftNpc','nadir','astronomer','santa','rudolph','snowman','innkeeper','harmony','nightMerchant','atelier-hair','atelier-outfit']);
 X.interact=()=>{if(!bypassNpcDialogue&&!dialogOpen&&!X.busy()){const n=X.nearest(),id=nearbyAffinityId();if(n?.kind==='jobMentor'){

@@ -138,8 +138,8 @@ function locationSpeech(person) {
   panel.setAttribute('aria-labelledby', 'npcDialogueName');
   // Visual-novel layout: a large portrait on the left, the speech bubble and choices on the right.
   panel.innerHTML = '<div class="dialog-card npc-dialogue-card npc-vn">' +
-    '<button class="panel-close" type="button" aria-label="대화 닫기">×</button>' +
     '<div class="npc-figure"><div class="npc-avatar" hidden></div></div><div class="npc-main">' +
+    '<button class="panel-close" type="button" aria-label="대화 닫기">×</button>' +
     '<div class="npc-speaker"><div class="npc-speaker-text">' +
     '<small class="npc-place"></small><h2 id="npcDialogueName" tabindex="-1"></h2><span class="npc-bond"></span></div></div>' +
     '<div class="npc-dialogue-body"><section class="npc-conversation"><h3 class="npc-topic"></h3>' +
@@ -157,6 +157,9 @@ function locationSpeech(person) {
   let person = null, opened = false, page = 'home', replied = false, day = null;
   let authorizing = false, returnFocus = null, midnightTimer = null, request = 0, failed = false;
   let giftLine = '', message = '', queued = false, selectedQuest = '';
+  // 퀘스트 완료 page: the NPC's thank-you in the speech bubble, rewards in the 완료 box, then 대화 종료 / 돌아가기.
+  let resultView = null, capture = null, fitDone = false;
+  const SPEECH = /^[^:\n]{1,24}: /;
   const visible = el => el && !el.classList.contains('hidden');
   const bondView = () => person?.kind === 'bond' ? api.model.view(person.id) : null;
   function dayNumber() { return Math.floor((Date.now() + 9 * 3600000) / 86400000); }
@@ -191,12 +194,16 @@ function locationSpeech(person) {
   }
   function talkNotice(text) {
     const host = talkWindow();
-    if (!host || !text) return false;
+    // 칭호 획득 is not part of the conversation: it keeps its own notice outside the window.
+    if (!host || !text || /^칭호 획득/.test(String(text))) return false;
+    if (capture) capture.push(String(text));
+    // On the 완료 page the NPC's own words are in the speech bubble, so they are not repeated in the box.
+    if (opened && page === 'result' && SPEECH.test(String(text))) return true;
     noticeLines = [...noticeLines.filter(l => l !== String(text)), String(text)].slice(-4);
     let box = host.querySelector(':scope > .npc-talk-notice');
     if (!box) {
       box = document.createElement('div'); box.className = 'npc-talk-notice'; box.setAttribute('role', 'status');
-      const anchor = host.querySelector(':scope > [data-npc-return]') || host.querySelector(':scope > .ml-window-head');
+      const anchor = host.querySelector(':scope > .ml-window-head, :scope > .affinity-heading');
       host.insertBefore(box, anchor ? anchor.nextSibling : host.firstChild);
     }
     const done = noticeLines.some(l => /완료|클리어|보상|고마워|들어주었|EXP|경험치|획득|Level/.test(l));
@@ -248,6 +255,32 @@ function locationSpeech(person) {
     if (focusId && get('[data-npc-choice="' + focusId + '"]')) get('[data-npc-choice="' + focusId + '"]').focus({preventScroll:true});
     else focusFirst();
   }
+  // The window takes the height of this NPC's first page (greeting and choices), at most the 루비 quest page size,
+  // and keeps it for the whole conversation and its quest windows; longer pages scroll inside.
+  function fitHeight() {
+    if (!opened) return;
+    card.classList.add('npc-measure');
+    const h = get('.npc-main').offsetHeight;
+    card.classList.remove('npc-measure');
+    // A floor keeps quest pages readable for NPCs whose first page is short (phones 360px, PC 330px).
+    const floor = matchMedia('(max-width:560px)').matches ? 360 : 330;
+    if (h > 0) document.documentElement.style.setProperty('--npc-fit', Math.max(floor, Math.ceil(h)) + 'px');
+  }
+  function showResult(title, lines) {
+    resultView = {title, lines: [...lines]};
+    noticeLines = noticeLines.filter(l => !SPEECH.test(l));
+    document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove());
+    showPage('result');
+    const rest = noticeLines.slice(); noticeLines = [];
+    for (const l of rest) talkNotice(l);
+  }
+  function finishQuest(id, title, lines) {
+    if (person?.id !== id) return false;
+    const next = person;
+    for (const cid of childIds) { const pane = document.getElementById(cid); if (visible(pane)) pane.querySelector('.panel-close')?.click(); }
+    clearLinks(); if (!begin(next, true)) return false;
+    showResult(title, lines); return true;
+  }
   function goBack() {
     if (page === 'answer' || page === 'about' || page === 'memory' || page === 'gift') showPage('talk', page === 'answer' ? 'reply' : 'about');
     else if(page==='journey')showPage('quests');
@@ -294,24 +327,49 @@ function locationSpeech(person) {
     }
     section.append(heading, list); parent.append(section);
   }
+  // Only the upper body is shown: from the head down to just above the wrists (48% of a standing figure).
+  // Pictures that are not a standing person keep a bit more of themselves.
+  const BUST_CUT = {'assets/moon/lunaPortrait.png':1,'assets/treasure-v1/ruby.svg':1,'assets/christmas/santa.png':.58,'assets/christmas/rudolph.png':.64,'assets/christmas/snowman.png':.66,'assets/christmas/innkeeper.png':.52};
+  function trimmed(c) {
+    try {
+      const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+      let x0 = w, x1 = -1, y0 = h;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; }
+      if (x1 < 0) return c;
+      const pad = Math.round(w * .03); x0 = Math.max(0, x0 - pad); x1 = Math.min(w - 1, x1 + pad); y0 = Math.max(0, y0 - pad);
+      if (x0 === 0 && x1 === w - 1 && y0 === 0) return c;
+      const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = h - y0;
+      out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height); return out;
+    } catch { return c; }
+  }
   function showPortrait(art) {
     avatar.hidden = !art;
     if (!art) return;
+    const src = typeof art === 'string' ? art : art.src;
     const key = typeof art === 'string' ? art : art.src + '#' + (art.rect ? art.rect.join(',') : art.index);
     if (avatar.dataset.src === key) return;
     avatar.dataset.src = key; avatar.replaceChildren();
     const img = new Image(); img.alt = ''; img.draggable = false;
-    if (typeof art === 'string') { img.src = art; avatar.append(img); return; }
     img.onload = () => {
       if (avatar.dataset.src !== key) return;
-      const r = art.rect || [art.index * (art.columns ? img.naturalWidth / art.columns : art.cellWidth), 0,
+      const r = typeof art === 'string' ? [0, 0, img.naturalWidth, img.naturalHeight] : art.rect || [art.index * (art.columns ? img.naturalWidth / art.columns : art.cellWidth), 0,
         art.columns ? img.naturalWidth / art.columns : art.cellWidth, art.columns ? img.naturalHeight : art.cellHeight];
-      const cell = document.createElement('canvas'); cell.width = Math.round(r[2]); cell.height = Math.round(r[3]);
-      cell.setAttribute('aria-hidden','true');
-      cell.getContext('2d').drawImage(img,r[0],r[1],r[2],r[3],0,0,cell.width,cell.height);
-      avatar.replaceChildren(cell);
+      // Vector pictures are drawn large so they stay sharp; empty margins around the figure are trimmed.
+      // A vector picture is first drawn whole at a large size (cropping an SVG directly draws nothing in some browsers).
+      let source = img, scale = 1;
+      if (/\.svg(\?|$)/.test(src)) {
+        scale = 900 / r[3]; source = document.createElement('canvas');
+        source.width = Math.round(img.naturalWidth * scale); source.height = Math.round(img.naturalHeight * scale);
+        source.getContext('2d').drawImage(img, 0, 0, source.width, source.height);
+      }
+      const cut = BUST_CUT[src] ?? .48, sh = r[3] * cut;
+      const cell = document.createElement('canvas'); cell.width = Math.round(r[2] * scale); cell.height = Math.max(1, Math.round(sh * scale));
+      cell.getContext('2d').drawImage(source, r[0] * scale, r[1] * scale, r[2] * scale, sh * scale, 0, 0, cell.width, cell.height);
+      const bust = trimmed(cell); bust.setAttribute('aria-hidden','true');
+      avatar.replaceChildren(bust);
+      for (const pane of document.querySelectorAll('.modal.npc-vn-host:not(.hidden)')) figureFor(pane);
     };
-    img.src = art.src;
+    img.src = src;
   }
   function render() {
     if (!opened || !person) return;
@@ -336,6 +394,7 @@ function locationSpeech(person) {
     const facts=get('.npc-quest-facts');
     facts.replaceChildren();replyBox.replaceChildren(); options.replaceChildren();
     panel.dataset.page=page;
+    if (!fitDone && page === 'home') { fitDone = true; requestAnimationFrame(fitHeight); }
     get('.npc-conversation-status').textContent = answer || page==='gift' ? message : '';
     const act = (id, label, run) => choice(replyBox, id, label, run);
     const backChoice = () => choice(options, 'back', '돌아가기', goBack);
@@ -343,7 +402,23 @@ function locationSpeech(person) {
     const world=api.quest(person.id),npc=registry.byId[person.id];
     const bondQuest=view&&!view.questDone&&(view.questUnlocked||view.questAccepted);
     const hasQuests=!!(world||local.length||bondQuest);
-    if(page==='journey'){
+    // 퀘스트 취소 sits under the quest's own buttons, in a quieter style.
+    const cancelChoice=(key,name)=>{if(!key||!api.cancelQuest)return;const c=choice(options,'cancelQuest','퀘스트 취소',()=>api.cancelQuest(key,name,()=>{if(opened)showPage('quests');}));c.classList.add('npc-choice-cancel');};
+    if(page==='result'){
+      const lines=resultView?.lines||[],speech=lines.filter(l=>SPEECH.test(l)).map(l=>l.replace(SPEECH,''));
+      topic.hidden=false;topic.textContent=resultView?.title||'퀘스트 완료';
+      greeting.hidden=false;greeting.textContent=speech.join(' ')||'고마워요!';
+      choice(options,'endTalk','대화 종료',()=>close());
+      choice(options,'back','돌아가기',()=>{resultView=null;showPage('home');});
+    } else if(page==='journey'&&selectedQuest==='nativeQuest'){
+      // A regional quest in progress: its goal and progress, then carry on in the town's own window or cancel it.
+      if(!world?.active){showPage('quests');return;}
+      topic.textContent=world.name;greeting.hidden=true;
+      questFacts(facts,'목표',[world.detail+(world.progress?' · '+world.progress[0]+' / '+world.progress[1]:'')],'npc-quest-objectives');
+      choice(options,'nativeContinue','이어서 하기',()=>launch(world.run,'nativeQuest'));
+      cancelChoice(world.cancelKey,world.name);
+      backChoice();
+    } else if(page==='journey'){
       const item=local.find(v=>v.id===selectedQuest&&!v.locked);
       if(!item){showPage('quests');return;}
       topic.textContent=item.title;greeting.hidden=!item.detail;greeting.textContent=item.detail||'';
@@ -353,14 +428,17 @@ function locationSpeech(person) {
         const b=choice(options,'journeyAction',item.action,()=>{
           if(!near())return close();
           const current=api.journeyChoices(person.id).find(v=>v.id===selectedQuest&&!v.disabled&&!v.locked);
-          if(current?.run?.()===false){render();return;}
+          capture=[];let ok;try{ok=current?.run?.();}finally{var said=capture;capture=null;}
+          if(ok===false){render();return;}
+          if(current?.action!=='퀘스트 수락'&&said.some(l=>SPEECH.test(l))){showResult(item.title,said);return;}
           showPage('quests');
         });
         b.disabled=!!item.disabled;
       }
+      cancelChoice(item.cancelKey,item.title);
       backChoice();
     } else if (quests) {
-      if (world) choice(options,'nativeQuest',world.name,()=>launch(world.run,'nativeQuest'),(world.active?'진행 중 · ':'진행 가능 · ')+world.detail);
+      if (world) choice(options,'nativeQuest',world.name,()=>{if(world.active&&world.cancelKey){selectedQuest='nativeQuest';showPage('journey');}else launch(world.run,'nativeQuest');},(world.active?'진행 중 · ':'진행 가능 · ')+world.detail);
       for(const item of local)choice(options,item.id,item.title,()=>{selectedQuest=item.id;showPage('journey');},(item.action==='퀘스트 수락'?'진행 가능 · ':'진행 중 · ')+(item.summary||item.detail||''));
       if(bondQuest)choice(options,'affinityQuest',npc.quest.name,()=>launch(()=>api.affinity(person.id,'quest',person)),(view.questAccepted?'진행 중 · ':'진행 가능 · ')+npc.quest.desc);
       if(!hasQuests){showPage('home');return;}
@@ -392,6 +470,7 @@ function locationSpeech(person) {
   function begin(next, returning = false) {
     if (!next?.nearby() || !api.ready()) return false;
     if (!returning && !opened) { returnFocus = document.activeElement; window.RYU_TRANSIT?.sound('npc-open'); }
+    if (!returning) { fitDone = false; document.documentElement.style.removeProperty('--npc-fit'); }
     person = next; page = 'home'; opened = true; replied = false; failed = false; message = ''; day = today();
     api.stop(); clearLinks(); panel.classList.remove('hidden'); body.scrollTop = 0;
     if (window[books[person.storyKind || person.kind].key]) { failed = !dailyStory(person, day); render(); } else load();
@@ -428,18 +507,20 @@ function locationSpeech(person) {
       }
       hostQuest(pane);
       const inner = pane.querySelector(':scope > :not(.npc-vn-figure)');
-      if (!inner || inner.querySelector('[data-npc-return]')) continue;
+      if (!inner) continue;
+      const old = inner.querySelector(':scope > [data-npc-return]');
+      if (old) { if (inner.lastElementChild !== old) inner.append(old); continue; }
       const b = document.createElement('button');
-      b.type = 'button'; b.dataset.npcReturn = ''; b.className = 'npc-return'; b.textContent = '대화로 돌아가기'; b.onclick = back;
-      const head = inner.querySelector(':scope > .ml-window-head, :scope > .affinity-heading');
-      inner.insertBefore(b, head ? head.nextSibling : inner.firstChild);
+      // 돌아가기 sits at the very bottom of every window opened from a conversation.
+      b.type = 'button'; b.dataset.npcReturn = ''; b.className = 'npc-return'; b.textContent = '돌아가기'; b.onclick = back;
+      inner.append(b);
     }
     if (!active.length && !authorizing) { person = null; clearLinks(); noticeLines = []; document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove()); }
   }
   get('.panel-close').onclick = () => close();
   panel.onclick = e => { if (e.target === panel) close(); };
   window.addEventListener('keydown', e => {
-    if (!opened) return;
+    if (!opened || window.RYU_CONFIRM?.isOpen()) return; // the yes/no window answers its own keys
     if (e.key === 'Escape') {
       e.preventDefault(); e.stopImmediatePropagation();
       if (page === 'home') close(); else goBack();
@@ -451,6 +532,6 @@ function locationSpeech(person) {
       }
     }
   }, true);
-  return {open,openResident,close,busy:()=>opened,authorized:id=>authorizing && person?.id===id,
+  return {open,openResident,close,finishQuest,busy:()=>opened,authorized:id=>authorizing && person?.id===id,
     debug:()=>({person:person?.id ?? null,opened,page})};
 };

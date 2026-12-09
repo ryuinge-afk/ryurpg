@@ -93,7 +93,8 @@ window.createTreasureDig=(api,old={})=>{
   if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했습니다.';found=true;}
   else if(hit==='stone'){if(api.give('stone',1)){text='작은 돌을 캐냈습니다.';found=true;}else text='가방이 가득 차서 돌을 두고 왔습니다.';}
   else if(hit==='gem'){const id=pickGem();if(api.give(id,1)){text=ITEMS[id].name+'을(를) 발견했습니다.';found=true;}else text='가방이 가득 차서 '+ITEMS[id].name+'을(를) 두고 왔습니다.';}
-  if(found&&state.quest===1)state.found=Math.min(QUEST.need,state.found+1);
+  // 루비 퀘스트: every successful dig counts, whatever comes out of the ground.
+  if(state.quest===1){state.found=Math.min(QUEST.need,state.found+1);text+=' (발굴 성공 '+state.found+' / '+QUEST.need+')';}
   if(used&&state.wear[used]<=0&&state.spare[used]>0){state.spare[used]--;if(!state.spare[used])delete state.spare[used];state.wear[used]=ITEMS[used].durability;
    text+=' · '+josa(ITEMS[used].name,'이','가')+' 다 닳아 부서졌습니다. 예비 '+josa(ITEMS[used].name,'을','를')+' 꺼냈습니다.'+(state.spare[used]?' (남은 예비 '+state.spare[used]+'개)':' (예비 없음)');}
   else if(used&&state.wear[used]<=0){state.owned=state.owned.filter(id=>id!==used);delete state.wear[used];state.shovel=state.owned.slice().sort((a,b)=>ITEMS[b].price-ITEMS[a].price)[0]||null;
@@ -130,15 +131,15 @@ window.createTreasureDig=(api,old={})=>{
   const rewards=['500 골드','경험치 '+api.rewardXP(),'나무 삽'];
   if(state.quest===0){const locked=api.level()<QUEST.level;return[{id:'treasureQuest',title:QUEST.title,locked,
    detail:'반가워요, 저는 보물을 찾아 떠도는 트레저헌터예요. 축제요? 가고 싶지만 오늘 캐야 할 땅이 산더미라서… 제 삽을 빌려드릴 테니 같이 원석을 찾아 주면 일찍 끝낼 수 있을 거예요.',
-   summary:'중요 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 발굴 시작','버튼을 눌렀다 떼며 머리 위 표시를 초록 칸에 맞추기','무엇이든 '+QUEST.need+'번 발견하기'],rewards,action:'퀘스트 수락',run:accept}];}
-  if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:'공격 버튼을 2초간 꾹 누르면 발굴이 시작됩니다. 누르고 있으면 힘이 세지고, 떼면 약해집니다. 머리 위 표시를 초록 칸에 맞추면 땅이 파집니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발견 '+state.found+' / '+QUEST.need,
-   objectives:['발견 '+state.found+' / '+QUEST.need],rewards,action:'완료 보고',disabled:state.found<QUEST.need,run:report}];
+   summary:'중요 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 발굴 시작','버튼을 눌렀다 떼며 머리 위 표시를 초록 칸에 맞추기','발굴 '+QUEST.need+'회 성공하기'],rewards,action:'퀘스트 수락',run:accept}];}
+  if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:'공격 버튼을 2초간 꾹 누르면 발굴이 시작됩니다. 누르고 있으면 힘이 세지고, 떼면 약해집니다. 머리 위 표시를 초록 칸에 맞추면 땅이 파집니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발굴 성공 '+state.found+' / '+QUEST.need,
+   objectives:['발굴 '+QUEST.need+'회 성공하기 · '+state.found+' / '+QUEST.need],rewards,action:'완료 보고',disabled:state.found<QUEST.need,run:report,cancelKey:'native:treasure:ruby'}];
   return[];
  }
  function questRow(){
   if(state.quest===2)return {name:QUEST.title,owner:ruby.name,done:true};
   return {name:QUEST.title,owner:ruby.name,active:state.quest===1,waiting:api.level()<QUEST.level,
-   detail:state.quest===1?(state.found>=QUEST.need?'트레저헌터에게 보고':'공격 버튼을 2초간 꾹 눌러 땅 파기 · 발견'):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
+   detail:state.quest===1?(state.found>=QUEST.need?'트레저헌터에게 보고':'공격 버튼을 2초간 꾹 눌러 발굴 '+QUEST.need+'회 성공하기'):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
    done:state.found,total:QUEST.need};
  }
  // Same outfit for the whole family: only the brown clothes and hair take the member's gem colour.
@@ -176,7 +177,9 @@ window.createTreasureDig=(api,old={})=>{
   if(!state.shovel)state.shovel=id;api.save();
   api.toast(v.name+' '+n+'개를 구매했습니다. (보유 '+countOf(id)+'개)'+(state.shovel===id&&countOf(id)===n?' 바로 장착했습니다.':''));return{ok:true};
  }
- return {ruby,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0,count:countOf(id),spare:state.spare[id]||0}),digging:()=>!!digging,
+ // 퀘스트 취소: the found count resets; the quest shovel stays with the player.
+ function cancelQuest(){if(state.quest!==1)return false;state.quest=0;state.found=0;api.save();return true;}
+ return {ruby,cancelQuest,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0,count:countOf(id),spare:state.spare[id]||0}),digging:()=>!!digging,
   owned:()=>[...state.owned],equipped:()=>state.shovel,equip:id=>{if(id!==null&&!state.owned.includes(id))return false;state.shovel=id;api.save();return true;},
   serialize:()=>({...state,owned:[...state.owned],wear:{...state.wear},spare:{...state.spare}}),debug:()=>({...state,digging})};
 };

@@ -92,7 +92,8 @@ window.RYU_JOURNAL = (() => {
    const part=(label,text)=>{if(!text)return;const p=element('p','entry-note entry-part');p.append(element('span','entry-label',label),document.createTextNode(text));copy.append(p);};
    part('설명',about);part('진행 방식',how.join(' '));part('보상',reward);}
   if(q.progress){const [n,max]=q.progress;const info=element('div','entry-note'),meter=element('progress');meter.max=Math.max(max,1);meter.value=n;meter.setAttribute('aria-label','목표 진행도');info.append(meter,element('span','',n+' / '+max));copy.append(info)}
-  if(!stamp&&['active','available'].includes(q.state)&&options.trackButton)copy.append(options.trackButton(q));row.append(crest(q.area),copy);if(stamp)row.append(element('span','seal','완료'));return row
+  // Track and 퀘스트 취소 sit side by side; only quests in progress that can be dropped get the cancel button.
+  if(!stamp&&['active','available'].includes(q.state)&&options.trackButton){const acts=element('div','entry-actions');acts.append(options.trackButton(q));if(q.state==='active'&&q.cancelKey&&options.cancelButton)acts.append(options.cancelButton(q));copy.append(acts);}row.append(crest(q.area),copy);if(stamp)row.append(element('span','seal','완료'));return row
  }
  const folds={available:true,locked:false};
  function log(root,records,tab,options={}){

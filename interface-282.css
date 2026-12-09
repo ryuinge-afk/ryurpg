@@ -221,3 +221,70 @@ body.moonlight-game .modal.npc-vn-host :is(.christmas-heading,.ice-heading,.seol
 .npc-talk-notice[data-kind=info] b{background:#b98a2e}
 @keyframes npc-notice-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #fishingJournal .fj-best{font-size:13px;color:#2f5546}
+/* v306: 퀘스트 취소 — quest log card buttons, NPC dialogue choice, bond quest window and the yes/no window. */
+.entry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+#questPanel .entry-actions .quest-track-entry,.entry-actions .quest-track-entry{margin:0}
+.quest-cancel-entry{padding:5px 9px;background:#fbf3e3;color:#8a3b2c;border:1px solid #d4a99a;border-radius:4px;font:600 12px/1.4 'Malgun Gothic',sans-serif;cursor:pointer}
+.quest-cancel-entry:hover{border-color:#a95c48}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>[data-npc-choice="journeyAction"],body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>[data-npc-choice="nativeContinue"]{order:2}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>[data-npc-choice="nativeContinue"]{align-items:center;width:auto;min-width:7.5em;min-height:42px;padding-inline:16px;background:#315d50;color:#fff6de;border-color:#294e43}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>.npc-choice-cancel{order:1;align-items:center;width:auto;min-height:42px;padding-inline:14px;color:#8a3b2c;background:#fbf3e3;border-color:#d4a99a}
+body.moonlight-game #affinityPanel .affinity-body button.quest-cancel-entry{min-height:40px;color:#8a3b2c;background:#fbf3e3;border-color:#d4a99a;font-size:13px}
+body .ryu-confirm{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;background:#061a1c99}
+body .ryu-confirm-card{width:min(100%,360px);padding:20px 20px 16px;border:1px solid #c9b07a;border-radius:12px;background:linear-gradient(#fbf6e8,#f2e8cf);box-shadow:0 14px 40px #000a;color:#4f4330;text-align:center}
+body .ryu-confirm-card h3{margin:0 0 10px;color:#23483e;font:700 17px/1.4 'Malgun Gothic',sans-serif}
+body .ryu-confirm-text{margin:0;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+body .ryu-confirm-note{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#6d604b;word-break:keep-all}
+body .ryu-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+body .ryu-confirm-actions button{min-height:44px;padding:0 10px;border-radius:8px;font:700 14px/1.3 'Malgun Gothic',sans-serif;cursor:pointer}
+body .ryu-confirm-no{color:#3c4f47;background:#faf3df;border:1px solid #bba882}
+body .ryu-confirm-yes{color:#fff4e6;background:#9b4a35;border:1px solid #7d3a29}
+/* v307 NPC dialogue: one window size for the whole conversation — the height of the NPC's first page, at most
+   the 루비 quest page size; anything longer scrolls inside.
+   The character shows only its upper body (down to just above the wrists), standing at the window's
+   bottom-left with its lower edge on the window's bottom line. Choices and buttons sit at the bottom of
+   the window, and 돌아가기 is always the last button. Quest windows opened from a conversation match it.
+   Sizes are divided by the PC interface zoom so nothing runs off the screen. */
+body.moonlight-game #npcDialogue>.dialog-card.npc-vn{--npc-h:min(475px,calc(100vh / var(--game-ui-zoom,1) - 40px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:min(380px,var(--npc-h));height:var(--npc-use);max-height:none;align-items:end;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+#npcDialogue .npc-vn .npc-figure{align-self:end;height:var(--bust-h);pointer-events:none}
+#npcDialogue .npc-vn .npc-avatar{width:100%;height:100%}
+#npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){object-fit:contain;object-position:center bottom;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+#npcDialogue .npc-vn .npc-main{position:relative;align-self:end;height:var(--npc-use);max-height:none}
+/* While measuring the first page, the window takes its natural height. */
+body.moonlight-game #npcDialogue>.dialog-card.npc-vn.npc-measure,body.moonlight-game #npcDialogue>.dialog-card.npc-vn.npc-measure .npc-main{height:auto!important}
+#npcDialogue .npc-vn.npc-measure .npc-dialogue-body{flex:none;overflow:visible}
+#npcDialogue .npc-vn .npc-dialogue-body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto}
+#npcDialogue .npc-vn .npc-dialogue-options{margin-top:auto}
+/* Quest and 완료 pages: the content scrolls, the button rows stay on the window's bottom line. */
+body.moonlight-game #npcDialogue:is([data-page="journey"],[data-page="result"]) .npc-vn .npc-dialogue-options{position:sticky;bottom:-16px;z-index:2;padding:8px 0 4px;background:linear-gradient(transparent,#efe4c8 8px)}
+/* Quest list: the quests from the top, 돌아가기 on the bottom line. */
+body.moonlight-game #npcDialogue[data-page="quests"] .npc-vn .npc-dialogue-options{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;margin-top:0!important}
+body.moonlight-game #npcDialogue[data-page="quests"] .npc-vn .npc-dialogue-options>button[data-npc-choice="back"]{flex:none;margin-top:auto!important}
+/* Bond quest window: 퀘스트 취소 and the quest button stay just above 돌아가기 while the request text scrolls. */
+body.moonlight-game #affinityPanel .affinity-quest-actions{position:sticky;bottom:52px;z-index:2;display:flex;gap:8px;margin-top:10px;padding:8px 0 2px;background:#efe5cc;box-shadow:0 -6px 8px -4px #efe5cc}
+body.moonlight-game #affinityPanel .affinity-quest-actions>button{flex:1 1 0;margin:0!important}
+body.moonlight-game .modal.npc-vn-host{--vn-w:min(820px,calc(100vw / var(--game-ui-zoom,1) - 20px));--npc-h:min(475px,calc(100vh / var(--game-ui-zoom,1) - 40px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:min(380px,var(--npc-h))}
+body.moonlight-game .modal.npc-vn-host:not(.hidden){display:grid;grid-template-columns:calc(var(--vn-w)*var(--npc-l)) calc(var(--vn-w)*(1 - var(--npc-l)));align-content:center;justify-content:center;align-items:end}
+body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{width:100%;height:var(--bust-h)}
+body.moonlight-game .modal.npc-vn-host:not(.hidden)>:is(.dialog-card,.town-panel){width:100%!important;height:var(--npc-use)!important;min-height:0!important;max-height:none!important;align-self:end}
+/* 돌아가기: a real button, full width, at the very bottom of every conversation page and quest window. */
+body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="back"],body.moonlight-game .modal .npc-return{order:9;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;flex-basis:100%;min-height:40px;margin:4px 0 0!important;padding:0 12px;color:#3c4f47!important;background:#efe5cc!important;border:1px solid #bba882!important;border-radius:8px;box-shadow:none!important;font:700 14px/1.3 'Malgun Gothic',sans-serif;text-decoration:none!important;cursor:pointer}
+body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="back"],body.moonlight-game .modal .npc-return{width:100%!important;min-height:40px!important;text-align:center!important;grid-column:1/-1}
+body.moonlight-game #npcDialogue .npc-vn .npc-dialogue-options{margin-top:auto!important}
+/* In a quest window that scrolls, 돌아가기 stays on the bottom line with a band of the window colour behind it. */
+body.moonlight-game .modal .npc-return{position:sticky;bottom:0;z-index:2;margin-top:12px!important;box-shadow:0 0 0 10px #efe5cc!important}
+body.moonlight-game #affinityPanel .npc-return{width:calc(100% - 30px)!important;margin:12px 15px 12px!important}
+@media (max-width:560px){
+ body.moonlight-game #npcDialogue>.dialog-card.npc-vn{--npc-h:min(554px,calc(100vh - 150px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:250px;grid-template-columns:minmax(0,35%) minmax(0,1fr)}
+ body.moonlight-game .modal.npc-vn-host{--npc-h:min(554px,calc(100vh - 150px));--npc-use:min(var(--npc-fit,var(--npc-h)),var(--npc-h));--bust-h:250px;--npc-l:.35}
+ /* The narrow left column: the upper body is allowed 15px past each side (the window covers the right edge). */
+ #npcDialogue .npc-vn .npc-figure{z-index:0}
+ #npcDialogue .npc-vn .npc-avatar :is(img,canvas),body.moonlight-game .modal.npc-vn-host>.npc-vn-figure>:is(img,canvas){position:absolute;left:-15px;right:auto;bottom:0;top:auto;width:calc(100% + 30px);height:100%;max-width:none}
+ body.moonlight-game .modal.npc-vn-host>.npc-vn-figure{position:relative;z-index:0}
+ body.moonlight-game .modal.npc-vn-host:not(.hidden)>:is(.dialog-card,.town-panel){position:relative;z-index:1}
+}
+/* Quest page buttons: 퀘스트 취소 and the quest's own button share a line; 돌아가기 goes under them. */
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options{flex-wrap:wrap;justify-content:flex-end}
+body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>button:not([data-npc-choice="back"]){white-space:nowrap;flex:0 1 auto}
+@media (max-width:560px){body.moonlight-game #npcDialogue[data-page="journey"] .npc-dialogue-options>button:not([data-npc-choice="back"]){flex:1 1 auto}}
+body.moonlight-game #npcDialogue .npc-dialogue-options>button[data-npc-choice="endTalk"]{grid-column:1/-1}

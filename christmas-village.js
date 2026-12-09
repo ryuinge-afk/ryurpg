@@ -3,7 +3,7 @@ window.createChristmasVillage=function(api,old={},travel){
  const art=RYU_CHRISTMAS_ART,c=api.ctx,p=api.player,$=s=>document.querySelector(s);
  const innHost={x:185,y:-30};
  const integer=(v,max=999)=>Math.max(0,Math.min(max,Math.floor(Number(v)||0)));
- const state={inn:!!old.inn,santaAccepted:!!old.santaAccepted,stamps:[...new Set((old.stamps||[]).filter(s=>/^\d{4}-\d\d-\d\d$/.test(s)))].sort().slice(0,7),hat:!!old.hat,rudolphAccepted:!!old.rudolphAccepted,parcelDay:old.parcelDay||'',parcelIds:(old.parcelIds||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<6),rudolphDays:(old.rudolphDays||[]).filter(s=>typeof s==='string'),snowAccepted:!!old.snowAccepted,snowRewarded:!!old.snowRewarded,builds:Array.from({length:3},(_,i)=>integer(old.builds?.[i],3)),snowReady:{...old.snowReady},fishCaught:integer(old.fishCaught,999999)};
+ const state={inn:!!old.inn,santaAccepted:!!old.santaAccepted,stamps:[...new Set((old.stamps||[]).filter(s=>/^\d{4}-\d\d-\d\d$/.test(s)))].sort().slice(0,7),hat:!!old.hat,rudolphAccepted:!!old.rudolphAccepted,parcelDay:old.parcelDay||'',parcelIds:(old.parcelIds||[]).filter(n=>Number.isInteger(n)&&n>=0&&n<6),rudolphDays:(old.rudolphDays||[]).filter(s=>typeof s==='string'),lastStamp:/^\d{4}-\d\d-\d\d$/.test(old.lastStamp||'')?old.lastStamp:'',snowAccepted:!!old.snowAccepted,snowRewarded:!!old.snowRewarded,builds:Array.from({length:3},(_,i)=>integer(old.builds?.[i],3)),snowReady:{...old.snowReady},fishCaught:integer(old.fishCaught,999999)};
  let t=0,lock=2,dialog=null,action=null,heal=0,fish=null,snowTipShown=false;
  document.body.insertAdjacentHTML('beforeend',`<section id="christmasDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="christmasTitle"><div class="dialog-card christmas-card"><button class="panel-close" aria-label="닫기">×</button><div class="christmas-heading"><img id="christmasPortrait" alt=""><div><small>눈꽃과 선물의 마을</small><h2 id="christmasTitle"></h2></div></div><p id="christmasSpeech"></p><div id="christmasDetails"></div><div id="christmasActions"></div></div></section><div id="christmasProgress" class="hidden" role="status"><b></b><progress max="1" value="0"></progress></div>`);
  const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
@@ -40,9 +40,9 @@ window.createChristmasVillage=function(api,old={},travel){
   if(!state.santaAccepted){RYU_QUEST_PARTS(box,{want:['한국 시간으로 하루 한 번, 산타에게 준비 재료 전달','서로 다른 7일을 채우면 됩니다. 연속으로 오지 않아도 진행도는 유지됩니다.'],reward});button('퀘스트 수락',()=>{if(!near(art.npcs[0]))return;state.santaAccepted=true;api.notice();api.save();santa();});return;}
   const stamps=document.createElement('div');stamps.className='xmas-stamps';for(let i=0;i<7;i++){const e=document.createElement('span');e.textContent=i<state.stamps.length?'★':String(i+1);e.className=i<state.stamps.length?'done':'';stamps.append(e);}
   const progress=[para(`준비 완료 ${state.stamps.length} / 7일`,'xmas-progress-copy'),stamps];
-  if(state.stamps.length<7){const cost=dailyCost(),done=state.stamps.at(-1)>=today();
+  if(state.stamps.length<7){const cost=dailyCost(),done=stampedToday();
    RYU_QUEST_PARTS(box,{want:done?[para('오늘의 준비는 끝났습니다. 다음 한국 시간 날짜에 다시 와야 합니다.')]:[para('오늘의 선물 꾸러미 재료'),...costNodes(cost)],progress,reward});
-   button(done?'오늘 준비 완료':'오늘의 재료 전달',()=>{if(!active()||!near(art.npcs[0])||state.stamps.at(-1)>=today()||state.stamps.length>=7||!pay(dailyCost()))return;state.stamps.push(today());api.reward(40,35);api.notice();api.save();santa();},done||!enough(cost));}
+   button(done?'오늘 준비 완료':'오늘의 재료 전달',()=>{if(!active()||!near(art.npcs[0])||stampedToday()||state.stamps.length>=7||!pay(dailyCost()))return;state.stamps.push(today());state.lastStamp=today();api.reward(40,35);api.notice();api.save();santa();},done||!enough(cost));}
   else{const cost={winterStar:10,iceSmelt:4,rainbow:2};RYU_QUEST_PARTS(box,{want:[para('마지막 바느질 · 친구들의 별장식과 눈꽃 빙어, 무지개송어'),...costNodes(cost)],progress,reward:reward.slice(1)});button('산타모자 완성하기',()=>{if(!active()||!near(art.npcs[0])||state.hat||state.stamps.length<7)return;if(!api.gearRoom()){api.toast('장비 칸을 한 칸 비워야 합니다.');return;}if(!pay(cost))return;state.hat=true;api.grantHat();api.reward(300,250);api.notice();api.save();close();api.toast('별장식 산타모자를 얻었습니다! 인벤토리에서 장착할 수 있습니다.');},!enough(cost));}
  }
  function rudolph(){syncDay();const done=state.rudolphDays.includes(today());shell('rudolph','루돌프 · 흩어진 여섯 선물',done?'오늘 선물은 모두 무사히 도착했어요. 내일도 함께 달려요!':'썰매를 돌리다가 선물 여섯 개를 떨어뜨렸어요. 마을 눈길에서 찾아 줄래요?');
@@ -108,10 +108,18 @@ window.createChristmasVillage=function(api,old={},travel){
  function costText(cost){return Object.entries(cost).map(([id,n])=>name(id)+' '+Math.min(count(id),n)+'/'+n).join(' · ');}
  function santaDetail(){const days=state.stamps.length;
   if(days>=7)return '최종 재료 '+costText({winterStar:10,iceSmelt:4,rainbow:2})+' → 산타에게';
-  if(state.stamps.at(-1)>=today())return '오늘 준비 완료 · 내일 다시 산타에게 · 준비 '+days+'/7일';
+  if(stampedToday())return '오늘 준비 완료 · 내일 다시 산타에게 · 준비 '+days+'/7일';
   const cost=dailyCost();return (enough(cost)?'산타에게 오늘의 재료 전달':'오늘 재료 '+costText(cost))+' · 준비 '+days+'/7일';}
  function quests(){syncDay();return[{name:'일곱 날의 온기',owner:'산타',active:state.santaAccepted&&!state.hat,detail:santaDetail(),done:state.stamps.length,total:7},{name:'흩어진 여섯 선물',owner:'루돌프',active:state.rudolphAccepted&&!state.rudolphDays.includes(today()),detail:state.parcelIds.length>=6?'찾은 선물을 루돌프에게 전달':'마을 눈길에 흩어진 선물 찾기',done:state.parcelIds.length,total:6},{name:'겨울 합창단',owner:'포포',active:state.snowAccepted&&!state.snowRewarded,detail:state.builds.every(n=>n===3)?'포포에게 합창단 완성 보고':'눈뭉치를 모아 만들기 자리 3곳에서 제작',done:state.builds.filter(n=>n===3).length,total:3}];}
  function log(root,tab){const done=[state.hat,state.rudolphDays.length>0,state.snowRewarded];quests().forEach((q,i)=>{if(tab==='complete'?!done[i]:i===1&&state.rudolphDays.includes(today())||i!==1&&done[i]||(tab==='active')!==q.active)return;root.querySelector('.quest-log-empty')?.remove();const e=document.createElement('article');e.className='quest-log-item'+(tab==='complete'?' complete':'');const h=document.createElement('strong'),d=document.createElement('p');h.textContent=q.name+' · '+q.owner;d.textContent=tab==='complete'?i===1?`완료 ${state.rudolphDays.length}회 · 하루 1회 반복`:'크리스마스 마을의 부탁을 완료했습니다.':q.active?q.detail+` (${q.done}/${q.total})`:i===2?'크리스마스 마을의 눈사람 만들기 자리에서 바로 시작해야 합니다.':'크리스마스 마을에서 '+q.owner+'와 대화해야 합니다.';e.append(h,d);if(tab==='complete'){const s=document.createElement('div');s.className='quest-complete-stamp';s.textContent='완료';e.append(s);}root.append(e);});}
- return{innHost,editorFurniture:furniture,onlineBuilds:()=>state.builds,entered,update,draw,hud,mini,nearest,interact,openClothes,close,reset,blocked,points,log,quests,busy:()=>!!dialog||!!action||!!fish,inside:()=>state.inn,ownsHat:()=>state.hat,serialize:()=>({...state}),debug:()=>({...state,dialog,action,fish,points:points()}),map:(ctx)=>art.map(ctx,api.image)};
+ function stampedToday(){const last=[state.lastStamp||'',state.stamps.at(-1)||''].sort().at(-1);return last>=today();}
+ // 퀘스트 취소: 산타 and 루돌프 start over (today's delivery day stays used); 포포's snowmen stay standing in the village.
+ function cancelQuest(id){
+  if(id==='santa'){if(!state.santaAccepted||state.hat)return false;state.lastStamp=[state.lastStamp||'',state.stamps.at(-1)||''].sort().at(-1);state.santaAccepted=false;state.stamps=[];return true;}
+  if(id==='rudolph'){if(!state.rudolphAccepted||state.rudolphDays.includes(today()))return false;state.rudolphAccepted=false;state.parcelIds=[];return true;}
+  if(id==='popo'){if(!state.snowAccepted||state.snowRewarded)return false;state.snowAccepted=false;return true;}
+  return false;
+ }
+ return{cancelQuest,innHost,editorFurniture:furniture,onlineBuilds:()=>state.builds,entered,update,draw,hud,mini,nearest,interact,openClothes,close,reset,blocked,points,log,quests,busy:()=>!!dialog||!!action||!!fish,inside:()=>state.inn,ownsHat:()=>state.hat,serialize:()=>({...state}),debug:()=>({...state,dialog,action,fish,points:points()}),map:(ctx)=>art.map(ctx,api.image)};
 };
 
