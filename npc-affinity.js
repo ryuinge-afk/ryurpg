@@ -28,7 +28,7 @@
       memory:'서연은 자신도 처음에는 마을 길을 자주 잃었다며 웃었다. 그래서 누구에게나 돌아오는 길을 알려주고 싶었다고 했다.',quest:{name:'길가에 놓을 작은 꽃',cost:{moonflower:3},desc:'처음 온 여행자도 광장을 찾도록 달빛꽃 3개를 가져다 주세요.'}},
     {id:'doyoon',name:'친구 도윤',aliases:['도윤','doyun'],location:'달빛 마을 · 모닥불 광장',portrait:'assets/interiors/npc-2.png',favorites:['baked','berryTea'],
       greetingByStage:['안녕, 여기 모닥불이 꽤 따뜻해.','다시 만났네. 잠깐 앉았다 갈래?','네 발걸음 소리도 이제 알아듣겠어.','오늘은 우리 둘이 아는 노래를 부를까?','네가 곁에 있으면 아무 말 없이도 즐거워.'],
-      memory:'도윤과 모닥불 곁에서 서툰 콧노래를 주고받았다. 박자가 몇 번이나 어긋났지만 둘은 끝까지 같은 노래를 불렀다.',quest:{name:'같이 나눌 간식',cost:{apple:3},desc:'광장의 작은 모임에 나눌 사과 3개를 가져다 주세요.'}},
+      memory:'도윤과 모닥불 곁에서 서툰 콧노래를 주고받았다. 박자가 몇 번이나 어긋났지만 둘은 끝까지 같은 노래를 불렀다.',quest:{name:'같이 나눌 간식',cost:{apple:3},desc:'축제 때 다 같이 나눠 먹을 사과 3개를 가져다 주세요.'}},
     {id:'hangyeol',name:'낚시꾼 한결',aliases:['한결','angler'],location:'달빛 마을 · 낚시터',portrait:'assets/interiors/npc-1.png',favorites:['crucian','grilled'],
       greetingByStage:['물가에서는 잠깐 발소리를 낮춰 줘.','왔군. 오늘 물결은 잔잔해.','좋은 자리를 비워 뒀어. 곁에 앉아.','친구와 기다리면 입질이 없어도 괜찮지.','너와 함께한 하루가 가장 오래 기억에 남는 조과야.'],
       memory:'한결은 한 마리도 낚지 못한 날의 수첩을 보여 주었다. 그날 기록에는 물고기 대신 함께 웃은 친구들의 이름이 적혀 있었다.',quest:{name:'연못의 안부',cost:{anyFish:5},desc:'연못의 물고기를 살펴볼 수 있도록 아무 물고기나 5마리를 가져다 주세요.'}},

@@ -25,8 +25,7 @@ window.createAdventureUI=function(api){
  paintTracking();
  const panel=$('#adventurePanel'),body=$('#adventureBody');let stopAtlas=null;function resetAtlas(){stopAtlas?.();stopAtlas=null;panel.querySelector('.dialog-card').classList.remove('travel-journal','world-card','region-card')}function close(){resetAtlas();cart={buy:{},sell:{}};mode=null;merchant=null;atlasParty=null;panel.classList.add('hidden');api.stop();}panel.querySelector('.panel-close').onclick=close;panel.onclick=e=>{if(e.target===panel)close();};
  const trackKey=q=>q.key||q.name;
- // A quest marked auto (the festival's current step) always shows, right after the 중요 퀘스트.
- const pins=()=>{const list=(requestedTracks?requestedTracks.map(q=>trackedQuests.find(live=>trackKey(live)===trackKey(q))).filter(Boolean):trackedQuests.filter(q=>q.active&&!q.auto)).filter(q=>!q.auto);for(const q of trackedQuests.filter(q=>q.auto))list.splice(list.filter(r=>r.category==='main').length,0,q);return list.slice(0,3);};
+ const pins=()=>requestedTracks?requestedTracks.map(q=>trackedQuests.find(live=>trackKey(live)===trackKey(q))).filter(Boolean).slice(0,3):trackedQuests.filter(q=>q.active).slice(0,3);
  const pinned=key=>pins().some(q=>trackKey(q)===key);
  const guided=()=>{if(guideKey==='none')return null;const list=pins();return list.find(q=>trackKey(q)===guideKey)||list[0]||null;};
  function setGuide(key){guideKey=key;try{localStorage.setItem(trackingKey+':guide',key);}catch{}questKey='';quests(trackedQuests);api.trackChanged?.();}

@@ -139,7 +139,8 @@ window.RYU_JOURNEY = (() => {
   const chainOf=t=>t?.festival?.chain||t?.bonds||[];
   const nextBond=t=>chainOf(t).find(id=>!stepDone(id))||null;
   const bondTurn=id=>{const t=bondTown(id),v=raw(id);if(!t||v?.questAccepted||v?.questDone)return true;
-   if(t.festival){if(!t.festival.chain.includes(id))return true;if(!state.festival)return false;}
+   // The festival: 서연's own request (the flowers) comes first; after it every resident's request opens at once, in any order.
+   if(t.festival){if(!t.festival.chain.includes(id))return true;if(!state.festival)return false;return id===t.host||stepDone(t.host);}
    return nextBond(t)===id;};
   const groupCount=id=>window.RYU_NPC_AFFINITY?RYU_NPC_AFFINITY.count(api.count,id):api.count(id);
   const groupName=id=>window.RYU_NPC_AFFINITY?RYU_NPC_AFFINITY.name(api.itemName||(x=>x),id):id;
@@ -189,15 +190,13 @@ window.RYU_JOURNEY = (() => {
    if(index<state.town)return {key:'journey:'+t.id,title,area:next?.id||t.id,state:'complete',where:next?.name||t.name};
    const missing=remaining(t);
    if(t.festival&&missing.length){
-    const host=personName(t.host),guest=nextBond(t),row=guest&&!external(guest)&&bondInfo(guest);
+    const host=personName(t.host),hostRow=bondInfo(t.host),guests=t.festival.chain.filter(id=>id!==t.host),invited=guests.filter(stepDone).length;
     let note,where=t.name+' · '+host;
     const forest=(t.native||[]).find(key=>!nativeDone(key));
     if(forest)note=api.nativeHint?.(forest)||nativeNames[forest];
     else if(!state.festival)note=host+'에게 축제 이야기 듣기';
-    else if(external(guest)){const tr=api.treasure?.().row;where='달빛 광장 · 트레저헌터 루비';note=api.level()<8?'Lv.8이 되면 트레저헌터 루비 찾아가기':tr?.active?tr.detail:'트레저헌터 루비에게 축제 초대하기';}
-    else if(guest===t.host&&row&&row.state!=='locked'){where=row.where;note=row.state==='active'?row.note:personName(guest)+'의 부탁 듣기';}
-    else if(row&&row.state!=='locked'){where=row.where;note=row.state==='active'?row.note:personName(guest)+'에게 축제 초대하기';}
-    else{const npc=api.bondDefinition(guest);where=npc.location+' · '+npc.name;note=npc.name+'에게 축제 초대하기';}
+    else if(!stepDone(t.host)){where=hostRow.where||where;note=hostRow.state==='active'?hostRow.note:host+'의 부탁 듣기';}
+    else{where=t.name;note='마을 사람들에게 축제 참여 물어보기 '+invited+' / '+guests.length;}
     return {key:'journey:'+t.id,title:t.festival.title,area:t.id,state:'active',where,note,progress:festivalCount(t)};
    }
    if(missing.length){
@@ -235,8 +234,10 @@ window.RYU_JOURNEY = (() => {
   function festivalStepXP(id){
    const t=towns.find(town=>town.festival?.chain.includes(id));
    if(!t)return xpFor(bondTown(id)?.id,'bond');
+   // 서연's flowers come first; after that each yes pays a little more than the one before, whoever it comes from.
    const chain=t.festival.chain,per=xpFor(t.id,'bond'),step=Math.max(1,Math.round(per*.05));
-   return Math.max(1,Math.round(per+step*(chain.indexOf(id)-(chain.length-1)/2)));
+   const order=id===t.host?0:chain.filter(v=>v!==id&&stepDone(v)).length;
+   return Math.max(1,Math.round(per+step*(order-(chain.length-1)/2)));
   }
   function currentMain(){const t=towns[state.town];return t?mainInfo(t,state.town):null;}
   const sideStep=id=>state.side[id]||0;
@@ -318,25 +319,36 @@ window.RYU_JOURNEY = (() => {
    if(!t||npc!==target.host||!api.near(npc)||remaining(t).length||!callReady(t))return false;
    const amount=letterReward(t);state.town++;api.reward(amount);api.save();return true;
   }
-  // Inviting every guest finishes the festival: a one-time reward worth half of the Lv.15 bar (56 x 15 x 0.5).
+  // Inviting every guest finishes the festival: a one-time reward worth half of the Lv.15 bar.
   const FESTIVAL_BONUS=Math.round(needAt(15)*.5);
   function festivalFinish(){
    const t=towns.find(town=>town.festival);
    if(!t||state.festivalPaid||!state.festival||!t.festival.chain.every(stepDone))return 0;
    state.festivalPaid=true;api.reward(FESTIVAL_BONUS);api.save();return FESTIVAL_BONUS;
   }
+  // 서연's festival talk: a welcome and the festival, then her own request (flowers along the road) which starts with it,
+  // then, once the flowers are in, asking the villagers whether they will come (their requests are 서브 퀘스트, any order).
   function festivalChoice(t,npc){
-   const [done,total]=festivalCount(t),guest=nextBond(t),first=api.bondDefinition(t.festival.chain[0]);
-   const rows=[[personName(t.host),state.festival,''],...t.festival.chain.map(id=>[stepName(id),stepDone(id),id])];
-   const choice={id:'journeyFestival',title:t.festival.title,rewards:['경험치 '+FESTIVAL_BONUS.toLocaleString('ko-KR')],
-    objectives:rows.map(([who,ok,id],i)=>(ok?'✓ ':'')+(i===0?who+'에게 축제 이야기 듣기':id===t.host?who+'의 부탁 들어주기':who+' 초대하기'))};
+   const hostNpc=api.bondDefinition(t.host),hostState=raw(t.host)||{},guests=t.festival.chain.filter(id=>id!==t.host);
+   const choice={id:'journeyFestival',title:t.festival.title,rewards:hostState.questDone?['경험치 '+FESTIVAL_BONUS.toLocaleString('ko-KR')]:['경험치 '+festivalStepXP(t.host).toLocaleString('ko-KR'),'친밀도 +30']};
    if(!state.festival){
-    choice.detail=t.festival.chain[0]===t.host?'곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 아, 초대하러 가기 전에 제 부탁이 하나 있어요. 그것부터 들어주세요.':'곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 먼저 '+first.location.split(' · ').pop()+'의 '+first.name+'부터 만나 보세요.';
-    choice.summary='중요 퀘스트 · 축제 초대';choice.action='퀘스트 수락';
-    choice.run=()=>{if(!api.near(npc))return false;state.festival=true;api.welcome([...new Set([t.host,...t.festival.chain.filter(id=>!external(id))])]);state.goodwill[t.id]=true;api.save();return true;};
+    choice.detail='처음 오셨군요? 달빛 마을에 오신 걸 환영해요! 마침 곧 우리 마을에서 축제가 열려요. 혹시 준비를 조금 도와주실 수 있을까요? 축제 날 처음 오는 손님도 광장을 쉽게 찾도록 길가에 꽃을 놓아 두고 싶어요. 달빛꽃 3개만 가져다주세요.';
+    choice.objectives=['길가에 놓을 달빛꽃 3개 가져다주기','마을 사람들에게 축제에 올 수 있는지 물어보기'];
+    choice.summary='중요 퀘스트 · 축제 준비';choice.action='퀘스트 수락';
+    choice.run=()=>{if(!api.near(npc))return false;state.festival=true;api.welcome([...new Set([t.host,...guests.filter(id=>!external(id))])]);state.goodwill[t.id]=true;api.acceptBond?.(t.host);api.save();return true;};
+   }else if(!hostState.questDone){
+    const items=costProgress(hostNpc.quest.cost),ready=items.done>=items.total;
+    choice.detail='축제 날 처음 오는 손님도 광장을 쉽게 찾도록 길가에 놓을 달빛꽃 3개를 가져다주세요.';
+    choice.objectives=[items.text];choice.summary='중요 퀘스트 · '+items.text;
+    if(!hostState.questAccepted){choice.action='부탁 듣기';choice.run=()=>{if(!api.near(npc))return false;api.acceptBond?.(t.host);api.save();return true;};}
+    else{choice.action='재료 전달';choice.disabled=!ready;
+     choice.run=()=>{if(!api.near(npc))return false;const r=api.completeBond?.(t.host);if(!r?.ok){if(r?.message)api.say(r.message);return false;}
+      api.say(personName(t.host)+': 고마워요! 이제 저는 축제 준비를 해야 해서요. 마을 사람들에게 축제에 올 수 있는지 물어봐 주실래요? 다들 바쁜 일이 있겠지만, 도와주면 기꺼이 올 거예요.');return true;};}
    }else{
-    choice.detail=guest===t.host?'마을 사람들을 초대하러 가기 전에 제 부탁부터 들어주세요.':'마을 사람들을 한 명씩 만나 축제에 초대해 주세요. 다들 바쁜 일이 있으니 도와주면 기꺼이 올 거예요.'+(guest?' 다음은 '+stepName(guest)+' 차례예요.':' 모두 초대했어요!');
-    choice.summary='중요 퀘스트 · 초대 '+done+' / '+total+(guest?' · 다음: '+stepName(guest)+(guest===t.host?'의 부탁':''):'');
+    const invited=guests.filter(stepDone).length;
+    choice.detail='마을 사람들에게 축제에 올 수 있는지 물어봐 주세요. 다들 바쁜 일이 있겠지만, 도와주면 기꺼이 올 거예요.';
+    choice.objectives=guests.map(id=>(stepDone(id)?'✓ ':'')+stepName(id));
+    choice.summary='중요 퀘스트 · 참여 '+invited+' / '+guests.length;
    }
    return choice;
   }
@@ -393,7 +405,7 @@ window.RYU_JOURNEY = (() => {
   return {cancelSide,cancelLocal,sideRows:()=>SIDE.map(q=>{const r=sideInfo(q);return r.state==='active'?{...r,cancelKey:'side:'+q.id}:r;}),sideDone:id=>{const q=SIDE.find(v=>v.id===id);return !!q&&sideDoneQ(q);},sideStep,sideOutside,festivalFinish,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
    mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(t=>{const r=localInfo(t);return r.state==='active'?{...r,cancelKey:'local:'+t.id}:r;}),
    invitedMerchant:()=>!!state.goodwill.village&&!api.bond('nightMerchant')?.questDone,
-   bondXP:festivalStepXP,festivalStep:()=>{const t=towns.find(town=>town.festival);return t&&state.festival&&towns.indexOf(t)===state.town?nextBond(t):null;}};
+   bondXP:festivalStepXP,festivalDone:()=>{const t=towns.find(town=>town.festival);return !!t&&state.festival&&t.festival.chain.every(stepDone);},festivalStep:()=>{const t=towns.find(town=>town.festival);return t&&state.festival&&towns.indexOf(t)===state.town?nextBond(t):null;}};
  }
  return {towns,create,xpFor};
 })();

@@ -407,7 +407,8 @@ function locationSpeech(person) {
     const backChoice = () => choice(options, 'back', '돌아가기', goBack);
     const local=(api.journeyChoices?.(person.id)||[]).filter(q=>!q.locked);
     const world=api.quest(person.id),npc=registry.byId[person.id];
-    const bondQuest=view&&!view.questDone&&(view.questUnlocked||view.questAccepted);
+    // 서연's flowers are part of the festival (her own 중요 퀘스트 entry), so they are not listed again here.
+    const bondQuest=view&&!view.questDone&&(view.questUnlocked||view.questAccepted)&&!api.festivalOwns?.(person.id);
     const hasQuests=!!(world||local.length||bondQuest);
     // 퀘스트 취소 sits under the quest's own buttons, in a quieter style.
     const cancelChoice=(key,name)=>{if(!key||!api.cancelQuest)return;const c=choice(options,'cancelQuest','퀘스트 취소',()=>api.cancelQuest(key,name,()=>{if(opened)showPage('quests');}));c.classList.add('npc-choice-cancel');};

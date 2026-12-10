@@ -26,7 +26,7 @@ window.RYU_QUEST_GUIDE=(()=>{
  };
  const accept={
   seoyeon:'고마워요! 광장 길가가 조금 쓸쓸했거든요. 달빛꽃 세 송이면 처음 온 여행자도 길을 찾을 수 있을 거예요.',
-  doyoon:'좋아! 사과 세 개면 모임 사람들이랑 나눠 먹기 딱이야. 나무를 톡톡 두드리면 잘 익은 게 떨어져.',
+  doyoon:'좋아! 사과 세 개면 축제 때 다 같이 나눠 먹기 딱이야. 나무를 톡톡 두드리면 잘 익은 게 떨어져.',
   hangyeol:'부탁할게. 어떤 물고기든 다섯 마리면 연못이 건강한지 살필 수 있어. 아, 이것도 챙겨 가. 잡은 물고기의 크기랑 날짜, 장소를 적어 두는 낚시 도감이야. 미끼가 떨어지면 나한테 오고.',
   manager:'고마워요! 마을 곳곳의 바위를 두드리면 작은 돌이 떨어져요. 세 개만 모아다 주세요.',
   yujin:'좋아요, 기본기부터! 레벨이 오르면 받는 스탯 포인트를 먼저 찍고, 스킬창에서 스킬을 단축키에 등록해 보세요. 그다음 동쪽 숲에서 몬스터 세 마리만 쓰러뜨리고 오세요.',
@@ -44,7 +44,7 @@ window.RYU_QUEST_GUIDE=(()=>{
  function acceptLine(id,quest){return accept[id]||'부탁을 들어줘서 고마워요. '+(quest?.desc||'');}
  // Village festival: each resident wants to come but is busy, asks for help, then points to the next guest.
  const ask={
-  doyoon:'축제? 당연히 가고 싶지! 근데 오늘 모임 간식을 내가 맡았거든. 사과 세 개만 구해 주면 금방 준비하고 갈게.',
+  doyoon:'축제? 당연히 가고 싶지! 근데 축제 때 다 같이 나눠 먹을 간식을 내가 맡았거든. 사과 세 개만 구해 주면 금방 준비하고 갈게.',
   yujin:'축제요? 무대에 설 사람이라면 몸부터 풀어야죠! 오늘 연습생 평가가 남아서 바쁜데… 기본기 연습을 같이 해 주면 일찍 끝낼 수 있을 거예요.',
   minseo:'축제 무대라니 저도 가고 싶어요! 그런데 오늘 첫 무대에 서는 친구 꽃다발을 아직 못 만들었어요. 달빛꽃 세 송이만 구해 주실래요?',
   hangyeol:'축제라… 가 보고 싶긴 한데 연못 조사가 밀려 있어. 물고기 다섯 마리만 잡아다 주면 조사를 끝내고 갈 수 있을 것 같아.',
@@ -66,10 +66,10 @@ window.RYU_QUEST_GUIDE=(()=>{
  function askLine(id){return festivalOf(id)?ask[id]||'':'';}
  function doneLine(id){
   const town=festivalOf(id);if(!town)return '';
-  const chain=town.festival.chain,next=chain[chain.indexOf(id)+1],npc=next==='ruby'?{name:'트레저헌터 루비',location:'달빛 광장 우물 옆'}:next&&window.RYU_NPC_AFFINITY?.byId[next];
-  const casual=['doyoon','hangyeol','jongsu','nightMerchant'].includes(id),place=npc&&npc.location.split(' · ').pop();
-  if(casual)return (done[id]||'고마워!')+' 일 얼른 끝내고 축제장으로 갈게.'+(npc?' 아, '+npc.name+'도 초대하면 재미있을 거야. '+place+'에 있어.':' 이제 마을 사람들이 다 모이겠네. 안내인 서연에게 알려 줘!');
-  return (done[id]||'고마워요!')+' 일 얼른 끝내고 축제장으로 갈게요.'+(npc?' 아, '+npc.name+'도 초대하면 재미있을 거예요. '+place+'에 있어요.':' 이제 마을 사람들이 다 모이겠네요. 안내인 서연에게 알려 주세요!');
+  // Residents answer in any order, so nobody points to a 'next' guest.
+  const casual=['doyoon','hangyeol','jongsu','nightMerchant'].includes(id);
+  if(casual)return (done[id]||'고마워!')+' 일 얼른 끝내고 축제장으로 갈게.';
+  return (done[id]||'고마워요!')+' 일 얼른 끝내고 축제장으로 갈게요.';
  }
  return {hints,hint,lines,acceptLine,askLine,doneLine};
 })();

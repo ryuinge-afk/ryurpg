@@ -2203,7 +2203,7 @@ function questCancelButton(q,after){
  b.onclick=()=>askCancelQuest(q.cancelKey,q.title,after);return b;
 }
 function questTrackingRow(q){
- return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active'||!!q.auto,auto:!!q.auto,category:/^(journey|main):/.test(q.key||'')?'main':'side'};
+ return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active',category:/^(journey|main):/.test(q.key||'')?'main':'side'};
 }
 // Taking the first job quest (talking to 보컬 코치 유진 at Lv.20 before the job change) gives 3 skill points once,
 // so 보이스 웨이브 10, 산뜻한 바람 10 and 튼튼한 몸 5 can all be finished before the job change (19 + 3 = 22).
@@ -2248,13 +2248,10 @@ function questRecords(){
  add(rudolph,'rudolph','christmas','크리스마스 마을',christmas.rudolphDays.length,true,christmas.rudolphDays.includes(day));
  add(popo,'popo','christmas','크리스마스 마을',christmas.snowRewarded);
  if(TD){const t=TD.questRow();add(t,'treasure:ruby','village','달빛 광장',t.done===true);}
- side.push(...journey.localRows(),...(journey.sideRows?.()||[]),...RYU_NPC_AFFINITY.npcs.map(npc=>journey.bondInfo(npc.id)));
- // The festival's current step (서연's own request first, then each guest's request) is a quest of its own and always
- // shows in the tracker, from the moment it is that person's turn.
- const stepId=journey.festivalStep?.();
- if(stepId){const title=stepId==='ruby'?TD?.questRow()?.name:RYU_NPC_AFFINITY.byId[stepId]?.quest.name,npcName=stepId==='ruby'?'트레저헌터 루비':RYU_NPC_AFFINITY.byId[stepId]?.name;
-  const i=side.findIndex(q=>q.title===title&&(q.state==='available'||q.state==='active'));
-  if(i>=0)side[i]={...side[i],auto:true,...(side[i].state==='available'?{note:npcName+'에게 부탁 듣기'}:{})};}
+ // 서연's flowers are the first part of the festival (a 중요 퀘스트), so they stay out of the 서브 퀘스트 list;
+ // the villagers' festival requests are 서브 퀘스트.
+ const festivalHost=RYU_JOURNEY.towns.find(t=>t.festival)?.host;
+ side.push(...journey.localRows(),...(journey.sideRows?.()||[]),...RYU_NPC_AFFINITY.npcs.filter(npc=>npc.id!==festivalHost).map(npc=>journey.bondInfo(npc.id)));
  const pinned=side.filter(q=>q.state==='available'||q.state==='active').map(questTrackingRow);
  // 중요 퀘스트 first: the town journey, then the first job (its own quest), each only while active.
  const lead=[journey.currentMain(),firstJobRow()].filter(q=>q?.state==='active').map(questTrackingRow);
@@ -3496,7 +3493,7 @@ function journeyNear(id){
  return !!M.frontiers.active()&&M.frontiers.nearest()?.point?.name===id;
 }
 journey=RYU_JOURNEY.create(saved?.journey,{
- say:t=>toast(t,5),grant:out=>grantItems(out),firstJob:()=>job!=='vocalist',level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
+ say:t=>toast(t,5),acceptBond:id=>npcAffinity.acceptQuest(id),completeBond:id=>npcAffinity.completeQuest(id),grant:out=>grantItems(out),firstJob:()=>job!=='vocalist',level:()=>level,xp:()=>xp,near:journeyNear,save,reward:gainXP,count:lifeCount,itemName:id=>ITEM_META[id]?.name||bankCatalog[id]?.name||id,
  exchange:(cost,out)=>{if(lifeExchange(cost,out,null,1,true))return true;toast('재료와 인벤토리 공간을 확인해야 합니다.');return false;},
  treasure:()=>TD?{done:TD.debug().quest===2,row:TD.questRow()}:{done:false,row:null},goals:id=>questGoals(id),
  nativeDone:key=>key==='forest'?quest===2:key==='echo'?M.rift.quest().status===2:M.frontiers.nativeDone(key),
@@ -3518,7 +3515,7 @@ function npcAppearance(id){
    ...(isSeoul?{storyKind:'region',storyId:'관리인 지우'}:{})};
  }
 }
-npcDialogue=createNpcDialogue({opened:id=>{if(id==='yujin')grantFirstJobPoints();},itemName:id=>ITEM_META[id]?.name||id,journeyChoices:id=>journey.choices(id),model:npcAffinity,nearby:id=>nearbyAffinityId()===id,ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!pendingStatTotal(),stop:stopNpcMotion,appearance:npcAppearance,affinity:(id,view,identity)=>affinityUI.open(id,view,identity),quest:npcWorldQuest,services:npcServices,cancelQuest:askCancelQuest});
+npcDialogue=createNpcDialogue({festivalOwns:id=>id===RYU_JOURNEY.towns.find(t=>t.festival)?.host,opened:id=>{if(id==='yujin')grantFirstJobPoints();},itemName:id=>ITEM_META[id]?.name||id,journeyChoices:id=>journey.choices(id),model:npcAffinity,nearby:id=>nearbyAffinityId()===id,ready:()=>started&&!paused&&!dialogOpen&&!X.busy()&&!pendingStatTotal(),stop:stopNpcMotion,appearance:npcAppearance,affinity:(id,view,identity)=>affinityUI.open(id,view,identity),quest:npcWorldQuest,services:npcServices,cancelQuest:askCancelQuest});
 window.RYU_TALK_TO_RESIDENT=person=>npcDialogue.openResident(person);
 const npcInteractionKinds=new Set(['haesol','dasom','doran','narae','garam','serin','elya','bran','host','doyun','angler','luna','noah','riftNpc','nadir','astronomer','santa','rudolph','snowman','innkeeper','harmony','nightMerchant','atelier-hair','atelier-outfit']);
 X.interact=()=>{if(!bypassNpcDialogue&&!dialogOpen&&!X.busy()){const n=X.nearest(),id=nearbyAffinityId();if(n?.kind==='jobMentor'){
@@ -4035,7 +4032,7 @@ addEventListener('ryu-enter-couple-home',()=>CH.enter());
  const giveItem=(id,n)=>{const cat=ITEM_META[id]?.category||'other',d=townBase.debug(),counts=townBase.itemCounts();if(!canStoreItem(cat,id,n,d.food,d.bag))return false;
   if(Object.hasOwn(counts.food,id)||Object.hasOwn(counts.bag,id))townBase.adjustOwned(id,n);else lootBag[id]=(lootBag[id]||0)+n;renderConsumeShortcuts();X.notifyEvent('아이템을 획득했습니다. ('+(ITEM_META[id]?.name||RYU_ITEM_ART.names[id]||id)+' '+n+'개)');return true;};
  TD=createTreasureDig({player:()=>p,toast,level:()=>level,save,villageOutdoor,give:giveItem,
-  gold:n=>{coins+=n;},spend:n=>{if(coins<n)return false;coins-=n;return true;},xp:n=>{gainXP(n);festivalCheck();},rewardXP:()=>journey?.bondXP('ruby')||0,
+  gold:n=>{coins+=n;},spend:n=>{if(coins<n)return false;coins-=n;return true;},xp:n=>{gainXP(n);festivalCheck();},rewardXP:()=>journey?.bondXP('ruby')||0,questOpen:()=>{if(!journey)return false;if((journey.serialize().town||0)>0)return true;const host=RYU_JOURNEY.towns.find(t=>t.festival)?.host;return !!journey.festivalStarted?.()&&!!npcAffinity?.questState(host)?.questDone;},
   festival:true,
   // Ground under the player: inside a building nothing can be dug; a wooden shovel only bites soft ground.
   ground:()=>{if(!started||townBase.inside()||GW.active()||CH?.active())return 'inside';

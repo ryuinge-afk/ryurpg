@@ -1,6 +1,6 @@
 'use strict';
 // v282: treasure digging. Hold the attack button for 2 seconds with a shovel equipped to dig where you stand.
-// Each town has a treasure hunter named after a gem; 루비 of 달빛 마을 starts the Lv.8 important quest.
+// Each town has a treasure hunter named after a gem; 루비 of 달빛 마을 gives the Lv.5 festival request 금은보화를 찾아서.
 // Ten famous gems come out of the ground as rough stones; a gem cutter will use them later. Each sells for 250 gold.
 const RYU_GEMS=[['gemRuby','루비',350,.72],['gemSapphire','사파이어',220,.72],['gemEmerald','에메랄드',145,.62],['gemDiamond','다이아몬드',195,.25],
  ['gemAmethyst','자수정',275,.55],['gemTopaz','토파즈',40,.85],['gemGarnet','가넷',5,.65],['gemOpal','오팔',300,.3],['gemAquamarine','아쿠아마린',185,.55],['gemPeridot','페리도트',85,.6]];
@@ -30,11 +30,13 @@ window.RYU_TREASURE_HUNTERS=Object.freeze({
 });
 window.createTreasureDig=(api,old={})=>{
  const ITEMS=RYU_TREASURE_ITEMS,shovels=Object.keys(ITEMS).filter(id=>ITEMS[id].category==='shovel'),gems=Object.keys(ITEMS).filter(id=>id.startsWith('gem'));
- const QUEST={title:'금은보화를 찾아서',level:8,need:3};
+ const QUEST={title:'금은보화를 찾아서',level:5,need:3};
  const nameOf=gem=>'트레저헌터 '+gem;
  const hunters=Object.fromEntries(Object.entries(RYU_TREASURE_HUNTERS).map(([area,v])=>[area,{...v,area,name:nameOf(v.gem)}]));
  const ruby=Object.assign(hunters.village,{x:-365,y:205});
  const isHunter=name=>Object.values(hunters).some(h=>h.name===name);
+ // 금은보화를 찾아서 is 루비's answer to the festival invitation: she offers it once the villagers are being asked.
+ const questOpen=()=>api.questOpen?api.questOpen():true;
  const state={owned:Array.isArray(old?.owned)?old.owned.filter(id=>shovels.includes(id)):[],shovel:shovels.includes(old?.shovel)?old.shovel:null,
   quest:[0,1,2].includes(old?.quest)?old.quest:0,found:Math.max(0,Math.floor(Number(old?.found)||0)),digs:Math.max(0,Math.floor(Number(old?.digs)||0))};
  if(state.shovel&&!state.owned.includes(state.shovel))state.shovel=null;
@@ -56,7 +58,7 @@ window.createTreasureDig=(api,old={})=>{
  function canDig(){return !!state.shovel&&!digging;}
  // Digging plays like boiling in the kitchen: holding the attack button pushes the shovel harder, letting go eases off.
  // Keep the marker inside the green band for 2.6 seconds to break the ground. Leaving the band after reaching it ends the dig.
- const DIG={zone:[.43,.69],rise:.36,fall:.24,need:2.6,giveUp:10};
+ const DIG={zone:[.43,.69],rise:.36,fall:.24,need:2.6,giveUp:10,ease:7};
  // The shovel sets both speeds. Gauge: a better shovel moves it more slowly, so it is easier to hold in the band
  // (강철 삽 x3 of the first version, the cheaper 나무 삽 x3.6, better shovels later below x3).
  // Fill: a better shovel fills the progress bar faster (나무 삽 3.0 s in the band, 강철 삽 2.4 s).
@@ -80,12 +82,15 @@ window.createTreasureDig=(api,old={})=>{
   if(Math.hypot(p.x-d.x,p.y-d.y)>14){digging=null;api.toast('발굴을 멈췄습니다.');return;}
   d.age+=dt;d.soundIn=(d.soundIn??0)-dt;
   if(d.soundIn<=0){window.RYU_TRANSIT?.sound('dig','vocalist',-1,{gain:.7+Math.random()*.45,rate:.84+Math.random()*.36,cooldown:0});d.soundIn=d.heat?.44+Math.random()*.12:.62+Math.random()*.16;}
-  const sp=pace().speed;d.value=Math.max(0,Math.min(1,d.value+dt*sp*(d.heat?DIG.rise:-DIG.fall)));
+  // The marker speeds up and slows down (no sudden switch between rising and falling), so it glides.
+  const sp=pace().speed,target=sp*(d.heat?DIG.rise:-DIG.fall);d.vel=(d.vel||0)+(target-(d.vel||0))*Math.min(1,dt*DIG.ease);
+  d.value+=d.vel*dt;if(d.value<=0){d.value=0;if(d.vel<0)d.vel=0;}else if(d.value>=1){d.value=1;if(d.vel>0)d.vel=0;}
   const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1];
   // Outside the band the dig keeps going; only the progress underneath drains, and quickly.
   if(inZone){d.entered=true;d.dwell+=dt;}
   // Outside the band the progress bar drains; 15% gentler than before (2.4 → 2.04) for every shovel.
   else{d.dwell=Math.max(0,d.dwell-dt*2.04);if(!d.entered&&d.age>DIG.giveUp){stopDig('힘을 주지 않아 발굴을 멈췄습니다.');return;}}
+  d.shown=(d.shown||0)+(Math.min(1,d.dwell/pace().need)-(d.shown||0))*Math.min(1,dt*10);
   if(d.dwell<pace().need)return;
   digging=null;readyAt=performance.now()+600;state.digs++;window.RYU_LIFE_XP?.('dig');
   const used=state.shovel;if(used&&state.wear[used]>0)state.wear[used]--;
@@ -109,7 +114,7 @@ window.createTreasureDig=(api,old={})=>{
   // band) with a pointer above it, the dig progress under it, and the shovel's durability (left / most) inside the
   // frame at the bottom right. On a narrow phone it shrinks and moves left so the quest tracker never covers it.
   const W=252,H=70,fit=api.hudFit?.(x,y-H/2,W,H)||{left:x-W/2,scale:1},sc=fit.scale,left=fit.left,top=y-H*sc/2;
-  const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1],progress=Math.min(1,d.dwell/pace().need);
+  const inZone=d.value>=DIG.zone[0]&&d.value<=DIG.zone[1],progress=d.shown??Math.min(1,d.dwell/pace().need);
   const durab=state.wear[state.shovel]||0,max=ITEMS[state.shovel]?.durability||1;
   const round=(x0,y0,w,h,r)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,w,h,r);else ctx.rect(x0,y0,w,h);};
   ctx.save();ctx.translate(left,top);ctx.scale(sc,sc);
@@ -142,7 +147,7 @@ window.createTreasureDig=(api,old={})=>{
   ctx.restore();
   round(bx,by,bw,bh,7);ctx.lineWidth=1.5;ctx.strokeStyle='#0b1210';ctx.stroke();
   // pointer above the gauge and a bright line through it
-  const mx=Math.round(bx+bw*d.value);
+  const mx=bx+bw*d.value;
   ctx.fillStyle='#fff6d8';ctx.fillRect(mx-1.5,by-1,3,bh+2);
   ctx.beginPath();ctx.moveTo(mx-6,by-8);ctx.lineTo(mx+6,by-8);ctx.lineTo(mx,by-1);ctx.closePath();ctx.fillStyle=inZone?'#b8f0c2':'#ffd36a';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#2a1d08';ctx.stroke();
   // dig progress
@@ -154,23 +159,23 @@ window.createTreasureDig=(api,old={})=>{
   ctx.textAlign='left';ctx.fillStyle='#9fb7ad';ctx.fillText('내구도',bx,H-7);
   ctx.restore();api.label('발굴 중',left+W*sc/2,top-6);
  }
- function accept(){if(!near()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;
+ function accept(){if(!near()||here()!==ruby||!questOpen()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;
   if(!state.owned.includes('starterShovel')){state.owned.push('starterShovel');state.wear.starterShovel=ITEMS.starterShovel.durability;}state.shovel=state.shovel||'starterShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
  function report(){if(!near()||state.quest!==1||state.found<QUEST.need)return false;state.quest=2;api.gold(500);api.xp(api.rewardXP());api.save();
   api.toast(here().name+': 역시 보는 눈이 있네요! 보물찾기는 축제가 끝나도 계속돼요. 저도 축제에 꼭 갈게요. 다른 마을에도 제 가족들이 있으니 찾아보세요.',7);return true;}
  function choices(npc){
-  if(!isHunter(npc))return[];
+  if(npc!==ruby.name)return[];
   const rewards=['500 골드','경험치 '+api.rewardXP().toLocaleString('ko-KR'),'나무 삽'];
-  if(state.quest===0){const locked=api.level()<QUEST.level;return[{id:'treasureQuest',title:QUEST.title,locked,
-   detail:'반가워요, 저는 보물을 찾아 떠도는 트레저헌터예요. 축제요? 가고 싶지만 오늘 캐야 할 땅이 산더미라서… 제 삽을 빌려드릴 테니 같이 원석을 찾아 주면 일찍 끝낼 수 있을 거예요.',
-   summary:'중요 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 발굴 시작','버튼을 눌렀다 떼며 머리 위 표시를 초록 칸에 맞추기','발굴 '+QUEST.need+'회 성공하기'],rewards,action:'퀘스트 수락',run:accept}];}
+  if(state.quest===0){if(!questOpen())return[];const locked=api.level()<QUEST.level;return[{id:'treasureQuest',title:QUEST.title,locked,
+   detail:'축제요? 저는 이 마을 사람도 아닌 이방인인데, 가도 괜찮을까요? 사실 이 마을에는 지질 조사 겸 발굴을 하러 왔어요. 제 삽을 빌려드릴 테니 발굴을 조금 도와주실 수 있을까요? 일을 일찍 끝내면 축제에 갈 수 있을 것 같아요.',
+   summary:'서브 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 발굴 시작','버튼을 눌렀다 떼며 머리 위 표시를 초록 칸에 맞추기','발굴 '+QUEST.need+'회 성공하기'],rewards,action:'퀘스트 수락',run:accept}];}
   if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:'공격 버튼을 2초간 꾹 누르면 발굴이 시작됩니다. 누르고 있으면 힘이 세지고, 떼면 약해집니다. 머리 위 표시를 초록 칸에 맞추면 땅이 파집니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발굴 성공 '+state.found+' / '+QUEST.need,
    objectives:['발굴 '+QUEST.need+'회 성공하기 · '+state.found+' / '+QUEST.need],rewards,action:'완료 보고',disabled:state.found<QUEST.need,run:report,cancelKey:'native:treasure:ruby'}];
   return[];
  }
  function questRow(){
   if(state.quest===2)return {name:QUEST.title,owner:ruby.name,done:true};
-  return {name:QUEST.title,owner:ruby.name,active:state.quest===1,waiting:api.level()<QUEST.level,
+  return {name:QUEST.title,owner:ruby.name,active:state.quest===1,waiting:state.quest===0&&(!questOpen()||api.level()<QUEST.level),
    detail:state.quest===1?(state.found>=QUEST.need?'트레저헌터에게 보고':'공격 버튼을 2초간 꾹 눌러 발굴 '+QUEST.need+'회 성공하기'):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
    done:state.found,total:QUEST.need};
  }
