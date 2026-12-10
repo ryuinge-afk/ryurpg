@@ -179,7 +179,7 @@ const villageFieldGuide = (() => {
     if(guideRequest)return guideRequest;
     guideRequest=new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='guide-topics.js?v=313';
+      script.src='guide-topics.js?v=318';
       script.onload=()=>{if(Array.isArray(window.RYU_GUIDE_TOPICS))resolve(window.RYU_GUIDE_TOPICS);else reject(Error('guide data'));};
       script.onerror=()=>{script.remove();reject(Error('guide download'));};
       document.head.append(script);

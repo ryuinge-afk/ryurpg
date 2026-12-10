@@ -19,7 +19,7 @@ window.createMoonMeadow=function(api,old={}){
  }
  function spot(rng=Math.random){for(let i=0;i<200;i++){const x=-1350+rng()*2700,y=-440+rng()*1140;if(grass(x,y))return{x,y};}return{x:-900,y:400};}
  RYU_CHAMPIONS.check('moon',grass);
- function spawn(kind,id,pos=spot(RYU_CHAMPIONS.random(id)),eligible=true,copyId,reserved){const t=MOON_TYPES[kind];return RYU_CHAMPIONS.create({spawnMap:'moon',spawnName:t.name,id,...pos,homeX:pos.x,homeY:pos.y,kind,moon:true,hp:t.hp,max:t.hp,dead:0,flash:0,deathAnim:0,t:Math.random()*6,cool:1,aggro:false,damage:t.damage},eligible,copyId,reserved);}
+ function spawn(kind,id,pos=spot(RYU_CHAMPIONS.random(id)),eligible=true,copyId,reserved){const t=MOON_TYPES[kind],f=window.RYU_MOON_FIELD_STATS?.[kind]||t;return RYU_CHAMPIONS.create({spawnMap:'moon',spawnName:t.name,id,...pos,homeX:pos.x,homeY:pos.y,kind,moon:true,hp:f.hp,max:f.hp,dead:0,flash:0,deathAnim:0,t:Math.random()*6,cool:1,aggro:false,damage:f.damage},eligible,copyId,reserved);}
  for(const kind of ['slime','slime','slime','rabbit','rabbit','spirit','spirit','mushroom','mushroom','slime','spirit','rabbit','mushroom','slime','spirit','mushroom','rabbit','spirit'])enemies.push(spawn(kind,800+enemies.length,undefined,false));
  RYU_CHAMPIONS.populate('moon',enemies);
  function enter(){if(api.indoor()||state.active)return;state.active=true;portalLock=2;api.clear(true);api.place(1490,110,'W');api.toast('달빛 초원');api.save();}

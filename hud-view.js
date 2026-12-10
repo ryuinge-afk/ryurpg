@@ -24,16 +24,31 @@ window.RYU_HUD_VIEW = (() => {
     const edge=clamp((position-.35)/.30,0,1);
     return position*reference*scale + edge*(length-reference*scale);
   }
+  // The phone's unsafe edges (iPhone status bar and Dynamic Island, notch in landscape, home indicator), read from
+  // CSS env(). Buttons are laid out inside what is left; the world itself still fills the whole screen.
+  let probe=null;
+  function insets() {
+    try {
+      if(!probe){
+        probe=document.createElement('div');probe.setAttribute('aria-hidden','true');
+        probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+        (document.body||document.documentElement).append(probe);
+      }
+      const c=getComputedStyle(probe),n=v=>Math.max(0,Number.parseFloat(v)||0);
+      return {top:n(c.paddingTop),right:n(c.paddingRight),bottom:n(c.paddingBottom),left:n(c.paddingLeft)};
+    } catch { return {top:0,right:0,bottom:0,left:0}; }
+  }
   function viewport(w,h,fine) {
     const vertical=h>=w, reference=vertical?portrait:landscape;
+    const safe=insets(),sw=Math.max(1,w-safe.left-safe.right),sh=Math.max(1,h-safe.top-safe.bottom);
     const phoneWide=!vertical && (h<550 || (!fine && h<680));
-    const fit=Math.min(w/reference.width,h/reference.height);
+    const fit=Math.min(sw/reference.width,sh/reference.height);
     const touchWide=!vertical&&!fine;
-    const minimum=touchWide?Math.min(.80,w/720,h/445):phoneWide?Math.min(.65,w/780):0;
+    const minimum=touchWide?Math.min(.80,sw/720,sh/445):phoneWide?Math.min(.65,sw/780):0;
     const scale=vertical?Math.min(1.4,fit):Math.min(1.25,Math.max(minimum,fit));
-    const cameraScale=vertical?fit:phoneWide?Math.min(w/844,h/390):Math.min(w/1280,h/800)*(fine?1.2:1);
-    return {w,h,reference,scale,phoneWide,touchWide,cameraScale,
-      x:p=>axis(p,reference.width,w,scale),y:p=>axis(p,reference.height,h,scale)};
+    const cameraScale=vertical?Math.min(w/reference.width,h/reference.height):phoneWide?Math.min(w/844,h/390):Math.min(w/1280,h/800)*(fine?1.2:1);
+    return {w,h,safe,reference,scale,phoneWide,touchWide,cameraScale,
+      x:p=>safe.left+axis(p,reference.width,sw,scale),y:p=>safe.top+axis(p,reference.height,sh,scale)};
   }
   return {portrait,landscape,viewport};
 })();

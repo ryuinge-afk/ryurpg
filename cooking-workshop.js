@@ -4,7 +4,8 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
   const meals = RYU_COOKING_RECIPES, drinks = window.RYU_COOKING_DRINKS || [];
   // Potions only stay for lookup, so a batch already on the fire can finish; they are not on the menu.
   const recipes = [...meals, ...drinks, ...(window.RYU_HERBAL_RECIPES || [])];
-  const menuRows = kind => [...meals, ...drinks].filter(r => RYU_COOKING_KIND(r) === kind);
+  // A recipe with `only` shows up while the player holds that item (분옥의 레시피).
+  const menuRows = kind => [...meals, ...drinks].filter(r => RYU_COOKING_KIND(r) === kind && (!r.only || host.count(r.only) > 0));
   const groups = window.RYU_COOKING_GROUPS || {}, methods = window.RYU_COOKING_METHODS || {};
   const lifeItems = window.RYU_LIFE_ITEMS || {};
   const quantities = new Map();
@@ -72,6 +73,8 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
     const previousScroll = body.querySelector('.cook-item-grid')?.scrollTop || 0;
     const previousList = body.querySelector('.recipe-list')?.scrollTop ?? listScroll;
     const batch = host.batch();
+    // A recipe that needs 분옥의 레시피 leaves the list once the recipe is used up; show the first dish instead.
+    if (!batch && !challenge && recipes.find(row => row.id === selected)?.only && !(host.count(recipes.find(row => row.id === selected).only) > 0)) selected = menuRows('음식')[0]?.id || recipes[0].id;
     const recipe = recipes.find(row => row.id === (batch?.id || selected));
     // The amount can only go up to what the bag's ingredients can make.
     const cap = Math.min(99, makeable(recipe));
@@ -246,6 +249,7 @@ window.createCookingWorkshop = function createCookingWorkshop(host) {
   function lostHalf(recipe) {
     const lost = {};
     for (const key of Object.keys(recipe.ingredients)) {
+      if (key === recipe.only) continue; // 분옥의 레시피 is a guide, not a burnable ingredient.
       let burn = Math.ceil(total(groupEntries(recipe, key)) / 2);
       for (const [id, n] of groupEntries(recipe, key)) {
         if (burn <= 0) break;

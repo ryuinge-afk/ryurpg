@@ -35,7 +35,7 @@ function selectDailyNpcStory(entries, key, day) {
 window.createNpcDialogue = function (api) {
   const registry = window.RYU_NPC_AFFINITY;
   const books = {
-    bond: {key: 'RYU_NPC_DAILY_STORIES', file: 'npc-daily-stories.js?v=263'},
+    bond: {key: 'RYU_NPC_DAILY_STORIES', file: 'npc-daily-stories.js?v=318'},
     region: {key: 'RYU_REGIONAL_STORIES', file: 'npc-regional-stories.js?v=263'}
   };
 
@@ -89,7 +89,7 @@ const placeStories = {
   "harmony": "길드 회관은 동료들이 모이는 곳이에요. 영지를 꾸미거나 함께 레이드에 나갈 준비를 하지요.",
   "luna": "이 초원엔 낮에도 보름달이 떠요. 천막 등을 끄면 풀밭의 반딧불이 하나씩 보이지요.",
   "noah": "균열 안에선 먼 별의 빛도 가까워 보여요. 돌아갈 때는 들어온 구멍을 찾으세요.",
-  "nadir": "노을 모래길은 풀밭이 모래로 바뀌는 자리요. 짐을 내려놓고 쉴 땐 오아시스가 제일이지.",
+  "nadir": "이곳 오아시스타운은 사막을 건너는 상인들이 모두 쉬어 가는 교역의 중심지요. 물 한 모금도, 소식 하나도 여기서 오간다오.",
   "sera": "별빛 마을 광장에선 지붕들 사이로 별자리가 보여요. 제가 저녁마다 이곳에 서는 이유예요.",
   "santa": "여기가 선물을 준비하는 공방이란다. 눈 오는 날엔 창가에서 포장을 하는 게 제일 좋지.",
   "rudolph": "눈길에서도 내 발자국은 알아보기 쉬워. 오늘도 썰매가 지날 길을 미리 살폈어.",
@@ -163,8 +163,9 @@ function locationSpeech(person) {
   let person = null, opened = false, page = 'home', replied = false, day = null;
   let authorizing = false, returnFocus = null, midnightTimer = null, request = 0, failed = false;
   let giftLine = '', message = '', queued = false, selectedQuest = '';
-  // 퀘스트 완료 page: the NPC's thank-you in the speech bubble, rewards in the 완료 box, then 대화 종료 / 돌아가기.
-  let resultView = null, capture = null, fitDone = false;
+  // 퀘스트 완료 page: the NPC's thank-you in the speech bubble, the rewards under it, then 대화 종료 / 돌아가기.
+  // spoken: what the NPC just answered (accepting, a step on the way), shown in the same quest window.
+  let resultView = null, capture = null, fitDone = false, spoken = null;
   const SPEECH = /^[^:\n]{1,24}: /;
   const visible = el => el && !el.classList.contains('hidden');
   const bondView = () => person?.kind === 'bond' ? api.model.view(person.id) : null;
@@ -192,34 +193,13 @@ function locationSpeech(person) {
   }
   // While a conversation (or a quest window opened from it) is on screen, results such as 퀘스트 완료,
   // rewards and EXP are written inside that window instead of popping up elsewhere.
-  let noticeLines = [], noticeTimer = 0;
-  function talkWindow() {
-    const pane = [...document.querySelectorAll('.modal.npc-vn-host:not(.hidden)')].pop();
-    if (pane) return pane.querySelector(':scope > :not(.npc-vn-figure)');
-    return opened && !panel.classList.contains('hidden') ? get('.npc-dialogue-body') : null;
-  }
+  // Gains and other notices keep their own place above the chat. Only the NPC's own words, said while the player acts
+  // in the conversation, are taken in: they are shown in the speech bubble instead.
   function talkNotice(text) {
-    const host = talkWindow();
-    // 칭호 획득 is not part of the conversation: it keeps its own notice outside the window.
-    if (!host || !text || /^칭호 획득/.test(String(text))) return false;
-    if (capture) capture.push(String(text));
-    // On the 완료 page the NPC's own words are in the speech bubble, so they are not repeated in the box.
-    if (opened && page === 'result' && SPEECH.test(String(text))) return true;
-    noticeLines = [...noticeLines.filter(l => l !== String(text)), String(text)].slice(-4);
-    let box = host.querySelector(':scope > .npc-talk-notice');
-    if (!box) {
-      box = document.createElement('div'); box.className = 'npc-talk-notice'; box.setAttribute('role', 'status');
-      const anchor = host.querySelector(':scope > .ml-window-head, :scope > .affinity-heading');
-      host.insertBefore(box, anchor ? anchor.nextSibling : host.firstChild);
-    }
-    const done = noticeLines.some(l => /완료|클리어|보상|고마워|들어주었|EXP|경험치|획득|Level/.test(l));
-    box.dataset.kind = done ? 'done' : 'info';
-    box.replaceChildren(Object.assign(document.createElement('b'), {textContent: done ? '완료' : '알림'}),
-      ...noticeLines.map(l => Object.assign(document.createElement('span'), {textContent: l})));
-    (host.closest('.npc-dialogue-body') || host).scrollTop = 0;
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => { noticeLines = []; document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove()); }, 7000);
-    return true;
+    if (!text) return false;
+    const line = String(text);
+    if (capture) { capture.push(line); return SPEECH.test(line); }
+    return opened && page === 'result' && SPEECH.test(line);
   }
   window.RYU_TALK_NOTICE = talkNotice;
   function clearLinks() {
@@ -230,7 +210,7 @@ function locationSpeech(person) {
   function close(end = true) {
     opened = false; request++;
     clearTimeout(midnightTimer); panel.classList.add('hidden'); api.stop();
-    if (end) { person = null; clearLinks(); noticeLines = []; document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove()); returnFocus?.focus?.({preventScroll: true}); }
+    if (end) { person = null; spoken = null; clearLinks(); returnFocus?.focus?.({preventScroll: true}); }
   }
   function scheduleMidnight() {
     clearTimeout(midnightTimer);
@@ -273,20 +253,16 @@ function locationSpeech(person) {
     const floor = matchMedia('(max-width:560px)').matches ? 360 : 330;
     if (h > 0) document.documentElement.style.setProperty('--npc-fit', Math.max(floor, Math.ceil(h)) + 'px');
   }
-  function showResult(title, lines) {
-    resultView = {title, lines: [...lines]};
-    noticeLines = noticeLines.filter(l => !SPEECH.test(l));
-    document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove());
+  function showResult(title, lines, rewards = [], objectives = []) {
+    resultView = {title, lines: [...lines], rewards: [...(rewards || [])], objectives: [...(objectives || [])]};
     showPage('result');
-    const rest = noticeLines.slice(); noticeLines = [];
-    for (const l of rest) talkNotice(l);
   }
-  function finishQuest(id, title, lines) {
+  function finishQuest(id, title, lines, rewards) {
     if (person?.id !== id) return false;
     const next = person;
     for (const cid of childIds) { const pane = document.getElementById(cid); if (visible(pane)) pane.querySelector('.panel-close')?.click(); }
     clearLinks(); if (!begin(next, true)) return false;
-    showResult(title, lines); return true;
+    showResult(title, lines, rewards); return true;
   }
   function goBack() {
     if (page === 'answer' || page === 'about' || page === 'memory' || page === 'gift') showPage('talk', page === 'answer' ? 'reply' : 'about');
@@ -415,7 +391,9 @@ function locationSpeech(person) {
     if(page==='result'){
       const lines=resultView?.lines||[],speech=lines.filter(l=>SPEECH.test(l)).map(l=>l.replace(SPEECH,''));
       topic.hidden=false;topic.textContent=resultView?.title||'퀘스트 완료';
-      greeting.hidden=false;greeting.textContent=speech.join(' ')||'고마워요!';
+      greeting.hidden=!speech.length;greeting.textContent=speech.join(' ');
+      questFacts(facts,'목표',resultView?.objectives,'npc-quest-objectives');
+      questFacts(facts,'보상',resultView?.rewards,'npc-quest-rewards');
       choice(options,'endTalk','대화 종료',()=>close());
       choice(options,'back','돌아가기',()=>{resultView=null;showPage('home');});
     } else if(page==='journey'&&selectedQuest==='nativeQuest'){
@@ -429,7 +407,8 @@ function locationSpeech(person) {
     } else if(page==='journey'){
       const item=local.find(v=>v.id===selectedQuest&&!v.locked);
       if(!item){showPage('quests');return;}
-      topic.textContent=item.title;greeting.hidden=!item.detail;greeting.textContent=item.detail||'';
+      const said=spoken?.id===item.id?spoken.text:'';
+      topic.textContent=item.title;greeting.hidden=!(said||item.detail);greeting.textContent=said||item.detail||'';
       questFacts(facts,'목표',item.objectives,'npc-quest-objectives');
       questFacts(facts,'보상',item.rewards,'npc-quest-rewards');
       if(item.action){
@@ -438,7 +417,14 @@ function locationSpeech(person) {
           const current=api.journeyChoices(person.id).find(v=>v.id===selectedQuest&&!v.disabled&&!v.locked);
           capture=[];let ok;try{ok=current?.run?.();}finally{var said=capture;capture=null;}
           if(ok===false){render();return;}
-          if(current?.action!=='퀘스트 수락'&&said.some(l=>SPEECH.test(l))){showResult(item.title,said);return;}
+          const words=said.filter(l=>SPEECH.test(l));
+          if(current?.action==='퀘스트 완료'){showResult(item.title,said,current.rewards||item.rewards);return;}
+          // Accepting, or a step on the way: the NPC answers in the same quest window, which now shows what comes next.
+          const next=api.journeyChoices(person.id).find(v=>v.title===item.title&&!v.locked);
+          if(next){selectedQuest=next.id;spoken=words.length?{id:next.id,text:words.map(l=>l.replace(SPEECH,'')).join(' ')}:null;showPage('journey');return;}
+          // The next step is with someone else: what this NPC said, and (when just accepted) the goal and rewards.
+          const took=current?.action==='퀘스트 수락';
+          if(words.length){showResult(item.title,said,took?item.rewards:[],took?item.objectives:[]);return;}
           showPage('quests');
         });
         b.disabled=!!item.disabled;
@@ -447,7 +433,7 @@ function locationSpeech(person) {
       backChoice();
     } else if (quests) {
       if (world) choice(options,'nativeQuest',world.name,()=>{if(world.active&&world.cancelKey){selectedQuest='nativeQuest';showPage('journey');}else launch(world.run,'nativeQuest');},(world.active?'진행 중 · ':'진행 가능 · ')+world.detail);
-      for(const item of local)choice(options,item.id,item.title,()=>{selectedQuest=item.id;showPage('journey');},(item.action==='퀘스트 수락'?'진행 가능 · ':'진행 중 · ')+(item.summary||item.detail||''));
+      for(const item of local)choice(options,item.id,item.title,()=>{selectedQuest=item.id;spoken=null;showPage('journey');},(item.action==='퀘스트 수락'?'진행 가능 · ':'진행 중 · ')+(item.summary||item.detail||''));
       if(bondQuest)choice(options,'affinityQuest',npc.quest.name,()=>launch(()=>api.affinity(person.id,'quest',person)),(view.questAccepted?'진행 중 · ':'진행 가능 · ')+npc.quest.desc);
       if(!hasQuests){showPage('home');return;}
       backChoice();
@@ -525,7 +511,7 @@ function locationSpeech(person) {
       b.type = 'button'; b.dataset.npcReturn = ''; b.className = 'npc-return'; b.textContent = '돌아가기'; b.onclick = back;
       inner.append(b);
     }
-    if (!active.length && !authorizing) { person = null; clearLinks(); noticeLines = []; document.querySelectorAll('.npc-talk-notice').forEach(n => n.remove()); }
+    if (!active.length && !authorizing) { person = null; spoken = null; clearLinks(); }
   }
   get('.panel-close').onclick = () => close();
   panel.onclick = e => { if (e.target === panel) close(); };

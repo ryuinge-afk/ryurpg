@@ -79,7 +79,7 @@ window.RYU_MONSTER_CARDS=(()=>{
   single('scorpion',{name:'모래 전갈',hp:96},'desert');
   for(const id of ['slime','rabbit','spirit','mushroom','golem']){
    const options=id==='spirit'?{attackType:'원거리'}:id==='rabbit'?{attackNote:'일반 달토끼는 도망칩니다. 챔피언은 가까이에서 공격합니다.'}:id==='mushroom'?{attackNote:'가까운 거리에서 수면 포자를 퍼뜨립니다.'}:undefined;
-   single(id,moon[id],'moon',options);
+   single(id,{...moon[id],...(window.RYU_MOON_FIELD_STATS?.[id]||{})},'moon',options);
   }
   for(const id of ['snowFox','iceCrab'])single(id,moon[id],'ice:blizzard');
   for(const [id,kind,stages,qualifier,attackType]of [

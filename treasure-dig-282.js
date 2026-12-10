@@ -160,7 +160,8 @@ window.createTreasureDig=(api,old={})=>{
   ctx.restore();api.label('발굴 중',left+W*sc/2,top-6);
  }
  function accept(){if(!near()||here()!==ruby||!questOpen()||api.level()<QUEST.level||state.quest!==0)return false;state.quest=1;state.found=0;
-  if(!state.owned.includes('starterShovel')){state.owned.push('starterShovel');state.wear.starterShovel=ITEMS.starterShovel.durability;}state.shovel=state.shovel||'starterShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);return true;}
+  if(!state.owned.includes('starterShovel')){state.owned.push('starterShovel');state.wear.starterShovel=ITEMS.starterShovel.durability;}state.shovel=state.shovel||'starterShovel';api.save();api.toast('나무 삽을 받아 장착했습니다. 공격 버튼을 2초간 꾹 누르면 땅을 팔 수 있습니다.',5);
+  api.toast(ruby.name+': 고마워요! 제 나무 삽을 빌려드릴게요. 무른 땅에서 세 번만 파 보면 금방 감이 올 거예요.',5);return true;}
  function report(){if(!near()||state.quest!==1||state.found<QUEST.need)return false;state.quest=2;api.gold(500);api.xp(api.rewardXP());api.save();
   api.toast(here().name+': 역시 보는 눈이 있네요! 보물찾기는 축제가 끝나도 계속돼요. 저도 축제에 꼭 갈게요. 다른 마을에도 제 가족들이 있으니 찾아보세요.',7);return true;}
  function choices(npc){
@@ -169,14 +170,14 @@ window.createTreasureDig=(api,old={})=>{
   if(state.quest===0){if(!questOpen())return[];const locked=api.level()<QUEST.level;return[{id:'treasureQuest',title:QUEST.title,locked,
    detail:'축제요? 저는 이 마을 사람도 아닌 이방인인데, 가도 괜찮을까요? 사실 이 마을에는 지질 조사 겸 발굴을 하러 왔어요. 제 삽을 빌려드릴 테니 발굴을 조금 도와주실 수 있을까요? 일을 일찍 끝내면 축제에 갈 수 있을 것 같아요.',
    summary:'서브 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 발굴 시작','버튼을 눌렀다 떼며 머리 위 표시를 초록 칸에 맞추기','발굴 '+QUEST.need+'회 성공하기'],rewards,action:'퀘스트 수락',run:accept}];}
-  if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:'공격 버튼을 2초간 꾹 누르면 발굴이 시작됩니다. 누르고 있으면 힘이 세지고, 떼면 약해집니다. 머리 위 표시를 초록 칸에 맞추면 땅이 파집니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발굴 성공 '+state.found+' / '+QUEST.need,
-   objectives:['발굴 '+QUEST.need+'회 성공하기 · '+state.found+' / '+QUEST.need],rewards,action:'완료 보고',disabled:state.found<QUEST.need,run:report,cancelKey:'native:treasure:ruby'}];
+  if(state.quest===1)return[{id:'treasureQuest',title:QUEST.title,detail:state.found>=QUEST.need?'벌써 세 번이나 성공하셨네요! 무엇을 찾으셨는지 보여 주세요.':'공격 버튼을 2초간 꾹 누르면 발굴이 시작됩니다. 누르고 있으면 힘이 세지고, 떼면 약해집니다. 머리 위 표시를 초록 칸에 맞추면 땅이 파집니다. 나무 삽은 풀밭이나 흙, 모래처럼 무른 땅만 팔 수 있습니다.',summary:'발굴 성공 '+state.found+' / '+QUEST.need,
+   objectives:['발굴 '+QUEST.need+'회 성공하기 · '+state.found+' / '+QUEST.need],rewards,action:'퀘스트 완료',disabled:state.found<QUEST.need,run:report,cancelKey:'native:treasure:ruby'}];
   return[];
  }
  function questRow(){
   if(state.quest===2)return {name:QUEST.title,owner:ruby.name,done:true};
   return {name:QUEST.title,owner:ruby.name,active:state.quest===1,waiting:state.quest===0&&(!questOpen()||api.level()<QUEST.level),
-   detail:state.quest===1?(state.found>=QUEST.need?'트레저헌터에게 보고':'공격 버튼을 2초간 꾹 눌러 발굴 '+QUEST.need+'회 성공하기'):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
+   detail:state.quest===1?(state.found>=QUEST.need?ruby.name+'에게 퀘스트 완료하기':'공격 버튼을 2초간 꾹 눌러 발굴 '+QUEST.need+'회 성공하기'):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
    done:state.found,total:QUEST.need};
  }
  // Same outfit for the whole family: only the brown clothes and hair take the member's gem colour.
@@ -214,9 +215,13 @@ window.createTreasureDig=(api,old={})=>{
   if(!state.shovel)state.shovel=id;api.save();
   api.toast(v.name+' '+n+'개를 구매했습니다. (보유 '+countOf(id)+'개)'+(state.shovel===id&&countOf(id)===n?' 바로 장착했습니다.':''));return{ok:true};
  }
+ // A shovel given as a quest reward: a spare when one is already owned (99 at most).
+ function grantShovel(id,n=1){const v=ITEMS[id];if(!v||v.category!=='shovel'||countOf(id)+n>99)return false;
+  if(state.owned.includes(id))state.spare[id]=(state.spare[id]||0)+n;else{state.owned.push(id);state.wear[id]=v.durability;if(n>1)state.spare[id]=n-1;}
+  if(!state.shovel)state.shovel=id;api.save();return true;}
  // 퀘스트 취소: the found count resets; the quest shovel stays with the player.
  function cancelQuest(){if(state.quest!==1)return false;state.quest=0;state.found=0;api.save();return true;}
- return {ruby,cancelQuest,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0,count:countOf(id),spare:state.spare[id]||0}),digging:()=>!!digging,
+ return {ruby,grantShovel,gemOrder:()=>Object.keys(gemWeights).sort((a,b)=>gemWeights[b]-gemWeights[a]),cancelQuest,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0,count:countOf(id),spare:state.spare[id]||0}),digging:()=>!!digging,
   owned:()=>[...state.owned],equipped:()=>state.shovel,equip:id=>{if(id!==null&&!state.owned.includes(id))return false;state.shovel=id;api.save();return true;},
   serialize:()=>({...state,owned:[...state.owned],wear:{...state.wear},spare:{...state.spare}}),debug:()=>({...state,digging})};
 };

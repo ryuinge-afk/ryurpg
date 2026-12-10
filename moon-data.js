@@ -27,6 +27,9 @@ window.MOON_TYPES={
  mushroom:{name:'잠꼬대 버섯',hp:100,speed:18,damage:6,xp:28,drop:'dreamSpore',height:52,respawn:70},
  golem:{name:'유성 골렘',hp:520,speed:29,damage:24,xp:140,drop:'meteorShard',height:95,respawn:0}
 };
+// v318: 초원갈림길 is a Lv.70 field now. Its monsters fight at that level there; the same kinds elsewhere
+// (노을 초원길·노을 모래길 slimes) keep the stats above.
+window.RYU_MOON_FIELD_STATS=Object.freeze({slime:{hp:430,damage:30},rabbit:{hp:480,damage:30},spirit:{hp:560,damage:40},mushroom:{hp:640,damage:36},golem:{hp:3000,damage:75}});
 window.MOON_RECIPES=[
  {id:'starTea',cost:{stardust:5},desc:'HP·MP 60% 회복'},
  {id:'moonMic',name:'달빛 마이크',cost:{moonFur:10},gold:500,desc:'무기 · 공격력 +3 · 리듬감 +10'},

@@ -23,7 +23,8 @@ window.RYU_BANK={
    const deposit=kind==='deposit',sign=deposit?1:-1,previous=structuredClone(state);
    if(id==='gold'){const wallet=api.gold();if(n>(deposit?wallet:state.gold))return fail('골드가 부족합니다.');if(!Number.isSafeInteger(wallet-sign*n)||!Number.isSafeInteger(state.gold+sign*n))return fail('보관 가능한 금액을 초과했습니다.');
     state.gold+=sign*n;api.gold(-sign*n);if(!commit(previous,()=>api.gold(sign*n)))return fail('저장 공간이 부족해 거래를 취소했습니다.');
-    api.changed();return {ok:true,message:'골드 '+n.toLocaleString('ko-KR')+' '+(deposit?'입금':'출금')+' 완료'};}
+    if(deposit)api.deposited?.('gold',n);api.changed();return {ok:true,message:'골드 '+n.toLocaleString('ko-KR')+' '+(deposit?'입금':'출금')+' 완료'};}
+   if(deposit&&api.blocked?.(id))return fail(api.blocked(id));
    const meta=catalog[id],item=api.inventory().find(i=>i.id===id);if(!meta)return fail('보관할 수 없는 아이템입니다.');
    if(deposit&&(!item||item.locked||item.count<n))return fail(item?.locked?'장착 중인 장비는 해제한 뒤 맡겨야 합니다.':'아이템이 부족합니다.');
    if(!deposit&&(state.items[id]||0)<n)return fail('보관한 아이템이 부족합니다.');
@@ -33,7 +34,7 @@ window.RYU_BANK={
    const delta=-sign*n;if(!api.adjust(id,delta))return fail('아이템을 이동하지 못했습니다.');
    state.items=next;if(!state.items[id])delete state.items[id];
    if(!commit(previous,()=>api.adjust(id,-delta)))return fail('저장 공간이 부족해 거래를 취소했습니다.');
-   api.changed();return {ok:true,message:meta.name+' '+n+'개 '+(deposit?'보관':'찾기')+' 완료'};
+   if(deposit)api.deposited?.(id,n);api.changed();return {ok:true,message:meta.name+' '+n+'개 '+(deposit?'보관':'찾기')+' 완료'};
   }
   function expand(cat){
    if(!api.near())return fail('은행원 가까이에서 이용해야 합니다.');if(!B.CATEGORIES.includes(cat))return fail('늘릴 수 없는 보관함입니다.');

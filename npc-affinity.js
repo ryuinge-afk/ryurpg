@@ -62,9 +62,9 @@
     {id:'noah',name:'관측자 노아',aliases:['노아','별의 관측자 노아'],location:'별의 균열',portrait:'assets/rift/noah.png',favorites:['meteorShard','lightWing','starBell'],
       greetingByStage:['돌아갈 길은 아래쪽에 있어. 잊지 마.','다시 왔구나. 별들은 아직 조용해.','네가 오면 이곳에도 새로운 울림이 남아.','친구와 듣는 침묵은 외롭지 않네.','네 목소리는 이름 없는 별들 사이에서도 알아들을 거야.'],
       memory:'노아와 이름 없는 별 앞에서 한참을 기다렸다. 아무 소리도 들리지 않았지만 노아는 누군가 함께 기억해 주는 것만으로 충분하다고 했다.',quest:{name:'조용한 별의 표식',cost:{lightWing:2},desc:'귀환 길에 둘 빛나는 날개 2개를 가져다 주세요.'}},
-    {id:'nadir',name:'대상인 나디르',portrait:{src:'assets/frontiers/actors.png',rect:[143,8,226,496]},aliases:['나디르'],location:'오아시스타운 · 상단',favorites:['waterBottle','carrot'],
-      greetingByStage:['먼 길을 왔군요. 우선 숨을 돌리시오.','다시 만나다니 반갑소. 모래길은 괜찮았소?','당신의 여행 이야기는 좋은 길잡이가 됩니다.','친구와 마시는 물은 더 시원한 법이지요.','어느 길에서든 우리 상단의 자리는 당신에게 열려 있소.'],
-      memory:'나디르는 가장 힘든 여정에서 낯선 이가 나눠 준 물 한 모금을 잊지 못한다고 했다. 그래서 새로 만난 여행자에게 먼저 쉴 자리를 내준다고 했다.',quest:{name:'상단의 물 준비',cost:{waterBottle:3},desc:'다음 여정을 준비할 물이 담긴 병 3개를 가져다 주세요.'}},
+    {id:'nadir',name:'대상인 나디르',portrait:{src:'assets/frontiers/actors.png',rect:[143,8,226,496]},aliases:['나디르'],location:'오아시스타운 · 교역소',favorites:['waterBottle','carrot'],
+      greetingByStage:['먼 길을 왔구려. 우선 숨을 돌리시오.','다시 만나다니 반갑소. 모래길은 괜찮았소?','당신의 여행 이야기는 좋은 길잡이가 되오.','친구와 마시는 물은 더 시원한 법이오.','어느 길에서든 우리 교역소의 자리는 당신에게 열려 있소.'],
+      memory:'나디르는 가장 힘든 여정에서 낯선 이가 나눠 준 물 한 모금을 잊지 못한다고 했다. 그래서 새로 만난 여행자에게 먼저 쉴 자리를 내준다고 했다.'},
     {id:'sera',name:'별지기 세라',portrait:{src:'assets/frontiers/actors.png',rect:[1159,520,242,496]},aliases:['세라'],location:'별빛 마을 · 별자리 광장',favorites:['moonflower','stardust','starBell'],
       greetingByStage:['오늘 밤에는 어떤 별을 찾으시나요?','저번에 보던 별이 오늘도 떠 있어요.','당신 이야기를 잇는 별자리를 생각했어요.','친구와 나란히 서면 하늘이 더 넓어 보여요.','멀리 떨어져도 같은 별을 보고 있다는 걸 기억해요.'],
       memory:'세라와 아직 이름 없는 별자리를 찾았다. 둘은 이름을 서둘러 정하지 않고, 다음에 다시 함께 바라보기로 약속했다.',quest:{name:'별자리 기록의 빛',cost:{stardust:3},desc:'별자리 기록에 쓸 별가루 3개를 가져다 주세요.'}},
@@ -178,6 +178,8 @@
     }); }
     function questState(id) {
       const s=state[id];
+      // An NPC without a request of their own (나디르: his work is 오아시스타운's trade quests).
+      if(s&&!byId[id]?.quest)return {questUnlocked:false,questAccepted:false,questDone:false};
       return s&&{questUnlocked:s.points>=40&&(s.questAccepted||api.questAllowed?.(id)!==false),questAccepted:s.questAccepted,questDone:s.questDone};
     }
     function welcome(ids) {
