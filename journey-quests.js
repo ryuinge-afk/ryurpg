@@ -4,11 +4,12 @@ window.RYU_JOURNEY = (() => {
  const hunt = (area, count, text) => ({area, count, text});
  const deliver = (cost, text) => ({cost, text});
  const towns = [
-  {id:'village', name:'달빛 마을', level:1, xp:[1,6],xpParts:17, host:'seoyeon', festival:{title:'마을 모두가 함께하는 축제',chain:['doyoon','manager','yujin','minseo','hangyeol','jongsu','eunwoo','ian','soeun','harmony','ruby']}, native:[], bonds:['seoyeon','doyoon','hangyeol','manager','yujin','minseo','jongsu','eunwoo','ian','soeun','harmony','nightMerchant'],
-   letter:'오아시스 상단에 보내는 축제 소식', path:'달빛 마을 동쪽 길로 노을 초원길을 지나 노을 모래길로 가야 합니다. 오아시스 남쪽 상단에 나디르가 있습니다.',
+  {id:'village', name:'달빛 마을', level:1, xp:[1,6],xpParts:17, host:'seoyeon', festival:{title:'마을 모두가 함께하는 축제',chain:['seoyeon','doyoon','manager','yujin','minseo','hangyeol','jongsu','eunwoo','ian','soeun','harmony','ruby']}, native:[], bonds:['seoyeon','doyoon','hangyeol','manager','yujin','minseo','jongsu','eunwoo','ian','soeun','harmony','nightMerchant'],
+   letter:'오아시스 상단에 보내는 축제 소식', path:'달빛 마을 동쪽 길로 노을 초원길과 노을 모래길을 지나 오아시스타운으로 가야 합니다. 오아시스타운의 상단 천막 앞에 나디르가 있습니다.',
    // After the festival and the first job, 서연 calls the player back and sends them to the desert.
-   call:{title:'모래길에서 온 부름',goal:'노을 모래길의 대상인 나디르 만나기',detail:'전직까지 마치셨군요! 마침 노을 모래길 오아시스 상단의 대상인 나디르에게서 편지가 왔어요. 축제 소식을 듣고 당신을 꼭 만나고 싶대요. 모래길에 가서 나디르를 찾아가 보실래요? 가는 김에 우리 축제 이야기도 전해 주세요.'}},
-  {id:'desert', name:'노을 모래길', level:25, xp:[23,26], host:'nadir', native:['scorpions'], bonds:['nadir'],
+   call:{title:'오아시스에서 온 부름',goal:'오아시스타운의 대상인 나디르 만나기',detail:'전직까지 마치셨군요! 마침 오아시스타운 상단의 대상인 나디르에게서 편지가 왔어요. 축제 소식을 듣고 당신을 꼭 만나고 싶대요. 오아시스타운에 가서 나디르를 찾아가 보실래요? 가는 김에 우리 축제 이야기도 전해 주세요.'}},
+  // 나디르's town. The id was 'desert' while 나디르 stood on 노을 모래길; saves made then are read as 'oasis'.
+  {id:'oasis', name:'오아시스타운', level:25, xp:[23,26], host:'nadir', native:['scorpions'], bonds:['nadir'],
    letter:'별 상인에게 전할 모래길 지도', path:'달빛 마을로 돌아가 서쪽 문을 지나 초원갈림길의 천막으로 가야 합니다.'},
   {id:'moon', name:'초원갈림길', level:35, xp:[6,11], host:'luna', bonds:['luna'],
    local:{title:'천막 둘레의 발자국', request:'천막 밖에 자꾸 발자국이 늘어요. 초원의 몬스터 다섯 마리를 물리치고 밤길이 안전한지 알려 주세요.', steps:[hunt('moon',5,'초원갈림길의 몬스터 5마리 처치')]},
@@ -48,7 +49,7 @@ window.RYU_JOURNEY = (() => {
   rift:['루나의 등불이구나. 이곳에도 초원의 밤이 한 뼘 들어온 것 같아.','등불 건네기'],
   star:['루나의 등불이네요. 끊겼던 별자리의 마지막 점을 이제 이을 수 있어요.','등불 건네기'],
   ice:['세라가 짚어 준 별이라면 눈보라 속에서도 찾을 수 있겠어요.','별자리표 건네기'],
-  desert:['당신이 서연이 말한 달빛 마을의 여행자군요! 편지를 보낸 게 바로 나예요. 축제 소식도 잘 들었어요. 다음 상단이 지나는 길마다 그 이야기를 전하죠.','인사 나누기'],
+  oasis:['당신이 서연이 말한 달빛 마을의 여행자군요! 편지를 보낸 게 바로 나예요. 축제 소식도 잘 들었어요. 다음 상단이 지나는 길마다 그 이야기를 전하죠.','인사 나누기'],
   joseon:['얼음 마을에서 온 손님이구려. 다시 울린 종소리를 우리 장터에도 들려주시오.','종소리 전하기'],
   retro:['율 어르신과 도암 아저씨의 가락이 여기까지 왔구나. 공책을 꺼내 볼게.','가락 들려주기'],
   school:['은희 씨가 골라 준 곡이군요. 점심 방송 스피커로 들으면 아이들도 좋아하겠어요.','신청곡 건네기'],
@@ -70,7 +71,7 @@ window.RYU_JOURNEY = (() => {
   return Math.ceil(span*.77/parts*({local:3,native:2,bond:1}[kind]||0));
  }
  // Saves before version 2 counted towns in the previous route order; keep every town they had already opened.
- const LEGACY_ORDER=['village','moon','rift','star','ice','desert','joseon','retro','school','seoul','chinaTown','japanTown'];
+ const LEGACY_ORDER=['village','moon','rift','star','ice','oasis','joseon','retro','school','seoul','chinaTown','japanTown'];
  function migrateTown(old){
   if(!Number.isInteger(old?.town))return 0;
   if(old.version>=2)return Math.max(0,Math.min(towns.length,old.town));
@@ -98,6 +99,8 @@ window.RYU_JOURNEY = (() => {
  window.RYU_QUEST_ITEMS={eggCrate:{name:'계란 상자',category:'other',price:0,desc:'크리스마스 마을 아이들에게 보낼 계란 100개가 담긴 상자. 크리스마스 마을 눈꽃 여관의 노엘에게 전해야 한다.'}};
  if(window.RYU_ITEM_ART){RYU_ITEM_ART.names.eggCrate='계란 상자';RYU_ITEM_ART.files.eggCrate='items/eggCrate.svg';RYU_ITEM_ART.byName['계란 상자']='eggCrate';}
  function create(old,api){
+  // 나디르 moved from 노을 모래길 to 오아시스타운: progress saved under the old town id 'desert' carries over.
+  if(old)for(const k of ['called','goodwill','locals'])if(old[k]&&Object.hasOwn(old[k],'desert')&&!Object.hasOwn(old[k],'oasis'))old={...old,[k]:{...old[k],oasis:old[k].desert}};
   const which=migrateTown(old);
   const state={version:2,town:which,locals:{},goodwill:{},festival:old?.festival===true,festivalPaid:old?.festivalPaid===true,called:{},side:{}};
   for(const q of SIDE){const v=old?.side?.[q.id];if(Number.isInteger(v)&&v>=0&&v<=(q.kind==='deliver'?4:3))state.side[q.id]=v;}
@@ -161,7 +164,7 @@ window.RYU_JOURNEY = (() => {
   function localInfo(t){
    const local=t.local,progress=state.locals[t.id],status=localStatus(t),step=local.steps[progress?.step||0];
    if(status==='locked')return {state:status,title:local.title};
-   const rewards=['경험치 '+xpFor(t.id,'local')];
+   const rewards=['경험치 '+xpFor(t.id,'local').toLocaleString('ko-KR')];
    if(local.giftText)rewards.push(local.giftText);
    if(t.bonds)rewards.push('마을 주민과 안면 맺기');
    return {title:local.title,area:t.id,state:status,where:t.name+' · '+personName(t.host),
@@ -192,6 +195,7 @@ window.RYU_JOURNEY = (() => {
     if(forest)note=api.nativeHint?.(forest)||nativeNames[forest];
     else if(!state.festival)note=host+'에게 축제 이야기 듣기';
     else if(external(guest)){const tr=api.treasure?.().row;where='달빛 광장 · 트레저헌터 루비';note=api.level()<8?'Lv.8이 되면 트레저헌터 루비 찾아가기':tr?.active?tr.detail:'트레저헌터 루비에게 축제 초대하기';}
+    else if(guest===t.host&&row&&row.state!=='locked'){where=row.where;note=row.state==='active'?row.note:personName(guest)+'의 부탁 듣기';}
     else if(row&&row.state!=='locked'){where=row.where;note=row.state==='active'?row.note:personName(guest)+'에게 축제 초대하기';}
     else{const npc=api.bondDefinition(guest);where=npc.location+' · '+npc.name;note=npc.name+'에게 축제 초대하기';}
     return {key:'journey:'+t.id,title:t.festival.title,area:t.id,state:'active',where,note,progress:festivalCount(t)};
@@ -237,7 +241,7 @@ window.RYU_JOURNEY = (() => {
   function currentMain(){const t=towns[state.town];return t?mainInfo(t,state.town):null;}
   const sideStep=id=>state.side[id]||0;
   const sideXP=q=>Math.round((xpAt(q.level+1)-xpAt(q.level))*(q.xpShare||.4));
-  const sideRewards=q=>['경험치 '+sideXP(q),...(q.titles?['칭호 '+q.titles+'개']:[]),...(q.giftText||[])];
+  const sideRewards=q=>['경험치 '+sideXP(q).toLocaleString('ko-KR'),...(q.titles?['칭호 '+q.titles+'개']:[]),...(q.giftText||[])];
   // A collect quest is done at step 3, a delivery at step 4.
   const doneAt=q=>q.kind==='deliver'?4:3,sideDoneQ=q=>sideStep(q.id)>=doneAt(q);
   const sideOpen=q=>!q.after||sideDoneQ(SIDE.find(v=>v.id===q.after));
@@ -323,16 +327,16 @@ window.RYU_JOURNEY = (() => {
   }
   function festivalChoice(t,npc){
    const [done,total]=festivalCount(t),guest=nextBond(t),first=api.bondDefinition(t.festival.chain[0]);
-   const rows=[[personName(t.host),state.festival],...t.festival.chain.map(id=>[stepName(id),stepDone(id)])];
-   const choice={id:'journeyFestival',title:t.festival.title,rewards:['경험치 '+FESTIVAL_BONUS],
-    objectives:rows.map(([who,ok],i)=>(ok?'✓ ':'')+(i===0?who+'에게 축제 이야기 듣기':who+' 초대하기'))};
+   const rows=[[personName(t.host),state.festival,''],...t.festival.chain.map(id=>[stepName(id),stepDone(id),id])];
+   const choice={id:'journeyFestival',title:t.festival.title,rewards:['경험치 '+FESTIVAL_BONUS.toLocaleString('ko-KR')],
+    objectives:rows.map(([who,ok,id],i)=>(ok?'✓ ':'')+(i===0?who+'에게 축제 이야기 듣기':id===t.host?who+'의 부탁 들어주기':who+' 초대하기'))};
    if(!state.festival){
-    choice.detail='곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 먼저 '+first.location.split(' · ').pop()+'의 '+first.name+'부터 만나 보세요.';
+    choice.detail=t.festival.chain[0]===t.host?'곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 아, 초대하러 가기 전에 제 부탁이 하나 있어요. 그것부터 들어주세요.':'곧 달빛 마을에서 축제를 열 거예요! 그런데 다들 바빠서 아직 아무도 초대하지 못했어요. 마을 사람들을 한 명씩 만나 축제에 와 달라고 전해 주실래요? 먼저 '+first.location.split(' · ').pop()+'의 '+first.name+'부터 만나 보세요.';
     choice.summary='중요 퀘스트 · 축제 초대';choice.action='퀘스트 수락';
-    choice.run=()=>{if(!api.near(npc))return false;state.festival=true;api.welcome([t.host,...t.festival.chain.filter(id=>!external(id))]);state.goodwill[t.id]=true;api.save();return true;};
+    choice.run=()=>{if(!api.near(npc))return false;state.festival=true;api.welcome([...new Set([t.host,...t.festival.chain.filter(id=>!external(id))])]);state.goodwill[t.id]=true;api.save();return true;};
    }else{
-    choice.detail='마을 사람들을 한 명씩 만나 축제에 초대해 주세요. 다들 바쁜 일이 있으니 도와주면 기꺼이 올 거예요.'+(guest?' 다음은 '+stepName(guest)+' 차례예요.':' 모두 초대했어요!');
-    choice.summary='중요 퀘스트 · 초대 '+done+' / '+total+(guest?' · 다음: '+stepName(guest):'');
+    choice.detail=guest===t.host?'마을 사람들을 초대하러 가기 전에 제 부탁부터 들어주세요.':'마을 사람들을 한 명씩 만나 축제에 초대해 주세요. 다들 바쁜 일이 있으니 도와주면 기꺼이 올 거예요.'+(guest?' 다음은 '+stepName(guest)+' 차례예요.':' 모두 초대했어요!');
+    choice.summary='중요 퀘스트 · 초대 '+done+' / '+total+(guest?' · 다음: '+stepName(guest)+(guest===t.host?'의 부탁':''):'');
    }
    return choice;
   }
@@ -341,13 +345,13 @@ window.RYU_JOURNEY = (() => {
    if(t?.festival&&npc===t.host&&remaining(t).length&&(t.native||[]).every(nativeDone))options.push(festivalChoice(t,npc));
    if(t?.call&&npc===t.host&&!remaining(t).length&&api.firstJob?.()&&!state.called[t.id]&&target!==t){
     options.push({id:'journeyCall',title:t.call.title,summary:'중요 퀘스트 · '+target.name,detail:t.call.detail,
-     objectives:[t.call.goal],rewards:['경험치 '+letterReward(t)],action:'퀘스트 수락',
+     objectives:[t.call.goal],rewards:['경험치 '+letterReward(t).toLocaleString('ko-KR')],action:'퀘스트 수락',
      run:()=>{if(!api.near(npc))return false;state.called[t.id]=true;api.save();return true;}});
    }
    if(t&&npc===target.host&&!remaining(t).length&&callReady(t)){
     const q=currentMain();
     const [detail,action]=t===target?['여기까지 이어 온 노래를 오늘 여관에서 처음부터 같이 들어요.','여정 마치기']:arrivals[target.id];
-    options.push({id:'journeyLetter',title:q.title,summary:'중요 퀘스트 · '+q.where,detail,rewards:['경험치 '+letterReward(t)],action,run:()=>handoff(npc)});
+    options.push({id:'journeyLetter',title:q.title,summary:'중요 퀘스트 · '+q.where,detail,rewards:['경험치 '+letterReward(t).toLocaleString('ko-KR')],action,run:()=>handoff(npc)});
    }
    for(const town of towns){
     if(!town.local)continue;
@@ -389,7 +393,7 @@ window.RYU_JOURNEY = (() => {
   return {cancelSide,cancelLocal,sideRows:()=>SIDE.map(q=>{const r=sideInfo(q);return r.state==='active'?{...r,cancelKey:'side:'+q.id}:r;}),sideDone:id=>{const q=SIDE.find(v=>v.id===id);return !!q&&sideDoneQ(q);},sideStep,sideOutside,festivalFinish,festivalStarted:()=>state.festival,serialize:()=>structuredClone(state),accessible,bondTown,bondTurn,nextBond:id=>nextBond(byId[id]),bondInfo,choices,killed,syncGoodwill,currentMain,
    mainRows:()=>towns.slice(0,state.town+1).map(mainInfo),localRows:()=>towns.filter(t=>t.local).map(t=>{const r=localInfo(t);return r.state==='active'?{...r,cancelKey:'local:'+t.id}:r;}),
    invitedMerchant:()=>!!state.goodwill.village&&!api.bond('nightMerchant')?.questDone,
-   bondXP:festivalStepXP};
+   bondXP:festivalStepXP,festivalStep:()=>{const t=towns.find(town=>town.festival);return t&&state.festival&&towns.indexOf(t)===state.town?nextBond(t):null;}};
  }
  return {towns,create,xpFor};
 })();

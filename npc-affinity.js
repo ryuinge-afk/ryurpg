@@ -62,7 +62,7 @@
     {id:'noah',name:'관측자 노아',aliases:['노아','별의 관측자 노아'],location:'별의 균열',portrait:'assets/rift/noah.png',favorites:['meteorShard','lightWing','starBell'],
       greetingByStage:['돌아갈 길은 아래쪽에 있어. 잊지 마.','다시 왔구나. 별들은 아직 조용해.','네가 오면 이곳에도 새로운 울림이 남아.','친구와 듣는 침묵은 외롭지 않네.','네 목소리는 이름 없는 별들 사이에서도 알아들을 거야.'],
       memory:'노아와 이름 없는 별 앞에서 한참을 기다렸다. 아무 소리도 들리지 않았지만 노아는 누군가 함께 기억해 주는 것만으로 충분하다고 했다.',quest:{name:'조용한 별의 표식',cost:{lightWing:2},desc:'귀환 길에 둘 빛나는 날개 2개를 가져다 주세요.'}},
-    {id:'nadir',name:'대상인 나디르',portrait:{src:'assets/frontiers/actors.png',rect:[143,8,226,496]},aliases:['나디르'],location:'노을 모래길 · 상단',favorites:['waterBottle','carrot'],
+    {id:'nadir',name:'대상인 나디르',portrait:{src:'assets/frontiers/actors.png',rect:[143,8,226,496]},aliases:['나디르'],location:'오아시스타운 · 상단',favorites:['waterBottle','carrot'],
       greetingByStage:['먼 길을 왔군요. 우선 숨을 돌리시오.','다시 만나다니 반갑소. 모래길은 괜찮았소?','당신의 여행 이야기는 좋은 길잡이가 됩니다.','친구와 마시는 물은 더 시원한 법이지요.','어느 길에서든 우리 상단의 자리는 당신에게 열려 있소.'],
       memory:'나디르는 가장 힘든 여정에서 낯선 이가 나눠 준 물 한 모금을 잊지 못한다고 했다. 그래서 새로 만난 여행자에게 먼저 쉴 자리를 내준다고 했다.',quest:{name:'상단의 물 준비',cost:{waterBottle:3},desc:'다음 여정을 준비할 물이 담긴 병 3개를 가져다 주세요.'}},
     {id:'sera',name:'별지기 세라',portrait:{src:'assets/frontiers/actors.png',rect:[1159,520,242,496]},aliases:['세라'],location:'별빛 마을 · 별자리 광장',favorites:['moonflower','stardust','starBell'],

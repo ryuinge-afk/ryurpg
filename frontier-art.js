@@ -37,7 +37,9 @@ window.RYU_FRONTIER_ART=(()=>{
  for(const [x,y,w]of [[-240,-160,130],[640,250,115],[1180,-120,110],[-1240,420,120],[300,760,100]])add('grassland','world','rock',x,y,w,w*.3,w*.12);
  // 오아시스타운: the sand village around the oasis. Bazaar tents line the main street, mud houses stand at the edges,
  // the pond lies to the north and the magic gate stands on the square to the south.
- add('oasis','desert',2,0,-150,760,350,195);objects.oasis.at(-1).footY=-425;
+ // The pond lies flat on the ground: it is drawn under everyone, and its rocky rim (the whole picture, -719 to -150)
+ // blocks walking, so nobody can stand in the water.
+ add('oasis','desert',2,0,-150,760,362,266);Object.assign(objects.oasis.at(-1),{footY:-437,ground:true});
  for(const [x,y]of [[-470,-380],[470,-400],[-430,-560],[450,-580],[-330,-180],[340,-190]])add('oasis','desert',3,x,y,150,20,13);
  for(const [x,y]of [[-620,-95],[620,-100]])add('oasis','desert',0,x,y,400,150,52);
  for(const [x,y]of [[-1080,-300],[1090,-320],[-1060,430],[1040,450],[-560,470],[560,480]])add('oasis','desert',1,x,y,290,104,40);
@@ -84,6 +86,6 @@ window.RYU_FRONTIER_ART=(()=>{
  }
  function drawObject(c,image,o){sprite(c,image,o.sheet,o.cell,o.x,o.y,o.w);}
  function blocked(id,x,y){if(RYU_WATER_SPOTS.blocked(id,x,y))return true;if(x<-1575||x>1575||y>875||y<(id==='star'?-350:-650))return true;return objects[id].some(o=>o.rx&&ellipse(x,y,o));}
- function map(c,image,id){ground(c,image,id);for(const o of [...objects[id]].sort((a,b)=>a.y-b.y))drawObject(c,image,o);}
+ function map(c,image,id){ground(c,image,id);const key=o=>o.ground?-1e9:o.y;for(const o of [...objects[id]].sort((a,b)=>key(a)-key(b)))drawObject(c,image,o);}
  return {files,objects,road,meadowY,square,sprite,ground,drawObject,blocked,map,clear:()=>{cache.clear();tiles.clear();}};
 })();

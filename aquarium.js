@@ -44,9 +44,11 @@ window.createHomeAquarium=function(api,old){
    const text=document.createElement('p');text.className='aq-help';text.textContent='장식을 끌어 이동 · 선택 후 바닥 터치로 이동 · 방향키로 미세 조정 · 변경 사항은 자동 저장';
    content.append(tools,settings,text);
   }else{
-   const seen=discovered(),bar=document.createElement('div');bar.className='aq-book-bar';const count=document.createElement('strong');count.textContent='발견한 어종 '+seen.size+' / '+D.fish.length;const sel=document.createElement('select');sel.setAttribute('aria-label','도감 지역');sel.add(new Option('모든 낚시터','all'));for(const[id,name]of Object.entries(D.regions))sel.add(new Option(name,id));sel.value=filter;sel.onchange=()=>{filter=sel.value;render();};bar.append(count,sel);
+   // Only fish that bite now are in the book; a spot shows the fish that bite there.
+   if(filter!=='all'&&!D.pools[filter])filter='all';
+   const seen=discovered(),bar=document.createElement('div');bar.className='aq-book-bar';const count=document.createElement('strong');count.textContent='발견한 어종 '+D.species.filter(f=>seen.has(f.id)).length+' / '+D.species.length;const sel=document.createElement('select');sel.setAttribute('aria-label','도감 지역');sel.add(new Option('모든 낚시터','all'));for(const id of Object.keys(D.pools))sel.add(new Option(D.regions[id],id));sel.value=filter;sel.onchange=()=>{filter=sel.value;render();};bar.append(count,sel);
    const grid=document.createElement('div');grid.className='aq-book';
-   for(const f of D.fish.filter(f=>filter==='all'||f.region===filter)){const card=document.createElement('article');card.className='aq-species'+(seen.has(f.id)?'':' undiscovered');const pic=document.createElement('img');pic.src=D.fishImage(f.id);pic.alt=f.name;const name=document.createElement('strong'),detail=document.createElement('small');name.textContent=f.name;detail.textContent=D.regions[f.region]+' · '+f.rarity+(seen.has(f.id)?' · 발견':' · 미발견');card.append(pic,name,detail);grid.append(card);}content.append(bar,grid);
+   for(const f of D.species.filter(f=>filter==='all'||D.pools[filter].some(x=>x.id===f.id))){const card=document.createElement('article');card.className='aq-species'+(seen.has(f.id)?'':' undiscovered');const pic=document.createElement('img');pic.src=D.fishImage(f.id);pic.alt=f.name;const name=document.createElement('strong'),detail=document.createElement('small');name.textContent=f.name;detail.textContent=D.regions[f.region]+' · '+f.rarity+(seen.has(f.id)?' · 발견':' · 미발견');card.append(pic,name,detail);grid.append(card);}content.append(bar,grid);
   }
  }
  function habitat(c,x,y,w,h,t,editing=false){

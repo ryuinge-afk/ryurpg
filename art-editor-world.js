@@ -6,7 +6,7 @@ window.createArtEditorWorld=api=>{
  for(const [id,name]of Object.entries(RYU_SEOUL.names)){add(id,name);reg(id,'건물·소품',RYU_SEOUL.objects[id]);reg(id,'NPC',RYU_SEOUL.residents[id]);reg(id,'입구',RYU_SEOUL.landmarks[id]);}
  for(const [id,name]of Object.entries(RYU_ERA_VILLAGES.names)){add(id,name);reg(id,'건물·소품',RYU_ERA_VILLAGES.objects[id]);reg(id,'NPC',RYU_ERA_VILLAGES.residents[id]);}
  for(const [id,name]of Object.entries({grassland:'노을 초원길',desert:'노을 모래길',oasis:'오아시스타운',star:'별빛 마을',snow:'서리 갈림길'})){add(id,name);reg(id,'건물·소품',RYU_FRONTIER_ART.objects[id]);}
- reg('desert','NPC',[api.frontiers.editorNpcs.merchant]);reg('star','NPC',[api.frontiers.editorNpcs.astronomer]);
+ reg('oasis','NPC',[api.frontiers.editorNpcs.merchant]);reg('star','NPC',[api.frontiers.editorNpcs.astronomer]);
  add('christmas','크리스마스 마을');reg('christmas','건물·소품',RYU_CHRISTMAS_ART.objects);reg('christmas','NPC',RYU_CHRISTMAS_ART.npcs);reg('christmas','입구',[RYU_CHRISTMAS_ART.inn]);
  for(const [prefix,art,label]of [['ice',RYU_ICE_ART,'얼음'],['seollal',RYU_SEOLLAL_ART,'해오름']])for(const scene of Object.keys(art.objects)){const id=prefix+':'+scene;add(id,label+' · '+({village:'마을',blizzard:'눈보라 길',castle:'얼음성',forge:'대장간',cave:'동굴',elder:'촌장댁',kitchen:'부엌',field:'들판'}[scene]||scene));reg(id,'건물·소품',art.objects[scene]);reg(id,'NPC',Object.values(art.npcs).filter(n=>n.scene===scene));if(scene==='village')reg(id,'입구',art.doors);}
  add('school','은빛중학교');reg('school','건물·소품',RYU_RETRO_SCHOOL.editorObjects);reg('school','NPC',RYU_RETRO_SCHOOL.editorNpcs);

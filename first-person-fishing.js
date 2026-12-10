@@ -14,7 +14,8 @@ window.RYU_FISHING = (() => {
  function image(id){
   if(!art[id]){
    const im=new Image();
-   const file=id==='pond'?'pond-village-view':id+'-view';
+   // 오아시스타운 has no picture of its own yet and uses the plain pond view.
+   const file=id==='pond'?'pond-village-view':id==='oasis'?'pond-view':id+'-view';
    im.src=id==='grip'?'assets/fishing-v1/grip.png':'assets/fishing-sites-v2/'+file+'.webp';
    art[id]=im;
   }
@@ -68,8 +69,8 @@ window.RYU_FISHING = (() => {
   const mount=document.fullscreenElement||document.body;mount.append(root);root.hidden=false;root.classList.remove('fp-leaving');root.dataset.mode=options.mode;
   inert=[...mount.children].filter(el=>el!==root&&!['SCRIPT','STYLE','LINK'].includes(el.tagName)).map(el=>[el,el.inert]);for(const [el]of inert)el.inert=true;
   document.body.classList.add('first-person-fishing-open');
-  session={options,mode:options.mode};root.querySelector('#fpLocation').textContent=({ice:'눈꽃 얼음낚시',star:'별빛 낚시터',seollal:'연꽃 나루 낚시터'})[options.mode]||'달빛 연못';
-  ui.background.src=image(options.mode).src;ui.background.alt=({ice:'오로라 아래 얼음 구멍과 빨간 썰매',star:'초승달과 천문대가 비치는 별빛 호수',seollal:'연꽃과 대나무 뗏목 너머 한옥 나루'})[options.mode]||'달빛 아파트와 음악 연습실의 불빛이 비치는 연못';image('grip');resize();newRound();showGuide();last=0;raf=requestAnimationFrame(frame);return true;
+  session={options,mode:options.mode};root.querySelector('#fpLocation').textContent=({ice:'눈꽃 얼음낚시',star:'별빛 낚시터',seollal:'연꽃 나루 낚시터',oasis:'오아시스 낚시터'})[options.mode]||'달빛 연못';
+  ui.background.src=image(options.mode).src;ui.background.alt=({ice:'오로라 아래 얼음 구멍과 빨간 썰매',star:'초승달과 천문대가 비치는 별빛 호수',oasis:'맑은 물이 고인 연못',seollal:'연꽃과 대나무 뗏목 너머 한옥 나루'})[options.mode]||'달빛 아파트와 음악 연습실의 불빛이 비치는 연못';image('grip');resize();newRound();showGuide();last=0;raf=requestAnimationFrame(frame);return true;
  }
  function close(){
   if(!session||closing)return;closing=true;if(ui.guide)ui.guide.hidden=true;cancelAnimationFrame(raf);held=false;pointer=null;root.classList.add('fp-leaving');
@@ -98,7 +99,7 @@ window.RYU_FISHING = (() => {
  function finish(ok,message){
   const s=session;if(!s||s.resolved)return;s.resolved=true;held=false;
   let result={ok:false,detail:message};if(ok)result=s.options.catch(s.target);
-  if(result.ok&&window.RYU_ANGLING){const place=({ice:'크리스마스 마을 · 눈꽃 얼음낚시',star:'별빛 마을 · 별빛 낚시터',seollal:'해오름 마을 · 연꽃 나루 낚시터'})[s.mode]||'달빛 마을 · 달빛 연못';const gain=RYU_ANGLING.caught(s.target,place);s.gain=gain;result.detail+=` · 낚시 EXP +${gain.xp}${gain.up?' · 낚시 Lv.'+gain.level+'!':''}`;}
+  if(result.ok&&window.RYU_ANGLING){const place=({ice:'크리스마스 마을 · 눈꽃 얼음낚시',star:'별빛 마을 · 별빛 낚시터',seollal:'해오름 마을 · 연꽃 나루 낚시터',oasis:'오아시스타운 · 오아시스 낚시터'})[s.mode]||'달빛 마을 · 달빛 연못';const gain=RYU_ANGLING.caught(s.target,place);s.gain=gain;result.detail+=` · 낚시 EXP +${gain.xp}${gain.up?' · 낚시 Lv.'+gain.level+'!':''}`;}
   s.result=result;setPhase('result');ui.result.hidden=false;ui['result-eyebrow'].textContent=result.ok?'CATCH! · '+s.target.rarity+(s.target.size?' · '+s.target.size+'cm'+(s.gain?.record&&!s.gain?.first?' · 새 기록!':''):''):'다음 기회를 기다립니다';
   ui.result.querySelector('h3').textContent=result.ok?s.target.name:(ok?'물고기를 놓아주었습니다.':'물고기가 달아났습니다.');ui.result.querySelector('p').textContent=result.detail;
   ui['fish-art'].hidden=!result.ok;if(result.ok)RYU_ITEM_ART.paint(ui['fish-art'],s.target.id);

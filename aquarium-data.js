@@ -31,15 +31,22 @@ window.RYU_AQUATIC=(()=>{
   return {...b,id,name,rarity,weight,price,value:price,size,only:only||null,region:only||'fresh',width:Math.max(.16,Math.min(.34,.14+size[1]/500)),speed:.8+r*.1,
    ...(b.id?{}:{image:'aquarium-v1/'+id+'.png'})};});
  const added=[...species.filter(f=>!base(f.id)),...legacy];
- const pools=Object.fromEntries(['pond','ice','star','seollal'].map(mode=>[mode,species.filter(f=>!f.only||f.only===mode)]));
+ const pools=Object.fromEntries(['pond','ice','star','seollal','oasis'].map(mode=>[mode,species.filter(f=>!f.only||f.only===mode)]));
  const fish=[...species,...RYU_FISH.filter(f=>!catchable[f.id]).map(f=>({...f,region:'pond',legacy:true})),...RYU_XMAS_FISH.filter(f=>!catchable[f.id]).map(f=>({...f,region:'ice',legacy:true})),...legacy];
  const byId=Object.fromEntries(fish.map(f=>[f.id,f]));
- const placeText=f=>f.only==='pond'?'달빛 마을에서만 잡히는 '+f.rarity+' 민물고기.':f.only==='ice'?'크리스마스 마을에서만 잡히는 '+f.rarity+' 민물고기.':f.legacy?regions[f.region]+'에서 잡히던 '+f.rarity+' 어종. 지금은 잡히지 않는다.':f.rarity+' 민물고기.';
+ const placeText=f=>f.only==='pond'?'달빛 마을에서만 잡히는 민물고기.':f.only==='ice'?'크리스마스 마을에서만 잡히는 민물고기.':f.legacy?regions[f.region]+'에서 잡히던 어종. 지금은 잡히지 않는다.':'민물고기.';
+ // Fish that no longer bite turn into a fish of the same rarity that bites now (the closest kind where there is one).
+ const LEGACY_TO={rosyBitterling:'silverMinnow',paleIcefish:'silverMinnow',grayDace:'redShiner',starTetra:'silverMinnow',crescentGuppy:'silverMinnow',paleChub:'redShiner',
+  greenBluegill:'carp',silverSalmon:'carp',iceChar:'carp',pearlFish:'crayfish',nightBetta:'crayfish',spottedGudgeon:'brownCatfish',sharpbelly:'carp',perch:'brownCatfish',winterPerch:'brownCatfish',
+  bluePike:'bass',glassFish:'fancyGoldfish',cometKoi:'fancyGoldfish',constellationDiscus:'fancyGoldfish',peachCarp:'fancyGoldfish',lotusGoldfish:'fancyGoldfish',gold:'rainbow',auroraTrout:'rainbow',
+  auroraAngel:'mandarinFish',nebulaRay:'riverEel',jadeCarp:'mandarinFish',moonKoi:'mandarinFish',
+  dragonCarp:'koi',crownKoi:'koi',celestialArowana:'koi',fortuneDragon:'koi',starArowana:'koi',crystalSturgeon:'koi'};
+ function current(id){if(catchable[id])return id;const f=byId[id];if(!f)return id;const to=LEGACY_TO[id];if(to&&catchable[to])return to;return species.find(s=>s.rarity===f.rarity&&!s.only)?.id||id;}
  const items=Object.fromEntries(added.map(f=>[f.id,{name:f.name,category:'other',price:f.price,desc:placeText(f)+' 날것으로 먹을 수 없고, 집 수족관에 넣어 감상할 수 있다.'+(f.size?' 크기 '+f.size[0]+'~'+f.size[1]+'cm.':'')}]));
  const decorations={plant:{name:'푸른 수초',w:.19,h:.44},cave:{name:'이끼 돌동굴',w:.25,h:.27},fan:{name:'별빛 수초',w:.2,h:.38}};
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(Number(v))?Number(v):a));
  function normalize(old={}){old=old&&typeof old==='object'?old:{};return{version:1,starter:old.starter===true,seen:[...new Set((Array.isArray(old.seen)?old.seen:[]).filter(id=>Object.hasOwn(byId,id)))],fish:(Array.isArray(old.fish)?old.fish:[]).filter(id=>Object.hasOwn(byId,id)).slice(0,12),theme:['lagoon','night','peach'].includes(old.theme)?old.theme:'lagoon',ground:['sand','pebble','dark'].includes(old.ground)?old.ground:'sand',decor:(Array.isArray(old.decor)?old.decor:[{id:'plant',x:.15,y:.92},{id:'cave',x:.75,y:.94}]).filter(o=>o&&Object.hasOwn(decorations,o.id)).slice(0,8).map(o=>({id:o.id,x:clamp(o.x,.08,.92),y:clamp(o.y,.65,.96)}))};}
  function fishImage(id){if(id==='gold')return 'assets/aquarium-v1/fancyGoldfish.png';return 'assets/'+(byId[id]?.image||window.RYU_ITEM_ART?.files[id]||'items/'+id+'.png');}
- return{added,fish,byId,pools,regions,items,decorations,normalize,fishImage,species,catchable:id=>!!catchable[id],capacity:12,decorCapacity:8};
+ return{added,fish,byId,pools,regions,items,decorations,normalize,fishImage,species,current,catchable:id=>!!catchable[id],capacity:12,decorCapacity:8};
 })();
 

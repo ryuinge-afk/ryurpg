@@ -24,7 +24,7 @@ window.RYU_TREASURE_ITEMS=Object.freeze({
 // The treasure hunters are one family; each town has a member named after a gem, wearing that gem's colour.
 window.RYU_TREASURE_HUNTERS=Object.freeze({
  village:{gem:'루비',hue:350,sat:.72},moon:{gem:'지르콘',hue:190,sat:.6},star:{gem:'사파이어',hue:220,sat:.72},
- ice:{gem:'크리스탈',hue:265,sat:.3},desert:{gem:'토파즈',hue:40,sat:.85},joseon:{gem:'에메랄드',hue:145,sat:.62},retro:{gem:'코발트',hue:215,sat:.9},
+ ice:{gem:'크리스탈',hue:265,sat:.3},oasis:{gem:'토파즈',hue:40,sat:.85},joseon:{gem:'에메랄드',hue:145,sat:.62},retro:{gem:'코발트',hue:215,sat:.9},
  school:{gem:'가넷',hue:5,sat:.65},seoul:{gem:'다이아',hue:195,sat:.25},chinaTown:{gem:'페리도트',hue:85,sat:.6},japanTown:{gem:'아메시스트',hue:275,sat:.55},
  christmas:{gem:'오팔',hue:330,sat:.38},seollal:{gem:'아쿠아마린',hue:175,sat:.55}
 });
@@ -160,7 +160,7 @@ window.createTreasureDig=(api,old={})=>{
   api.toast(here().name+': 역시 보는 눈이 있네요! 보물찾기는 축제가 끝나도 계속돼요. 저도 축제에 꼭 갈게요. 다른 마을에도 제 가족들이 있으니 찾아보세요.',7);return true;}
  function choices(npc){
   if(!isHunter(npc))return[];
-  const rewards=['500 골드','경험치 '+api.rewardXP(),'나무 삽'];
+  const rewards=['500 골드','경험치 '+api.rewardXP().toLocaleString('ko-KR'),'나무 삽'];
   if(state.quest===0){const locked=api.level()<QUEST.level;return[{id:'treasureQuest',title:QUEST.title,locked,
    detail:'반가워요, 저는 보물을 찾아 떠도는 트레저헌터예요. 축제요? 가고 싶지만 오늘 캐야 할 땅이 산더미라서… 제 삽을 빌려드릴 테니 같이 원석을 찾아 주면 일찍 끝낼 수 있을 거예요.',
    summary:'중요 퀘스트 · Lv.'+QUEST.level,objectives:['나무 삽 받기','공격 버튼을 2초간 꾹 눌러 발굴 시작','버튼을 눌렀다 떼며 머리 위 표시를 초록 칸에 맞추기','발굴 '+QUEST.need+'회 성공하기'],rewards,action:'퀘스트 수락',run:accept}];}

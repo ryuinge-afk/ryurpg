@@ -112,6 +112,15 @@ try{if(saved&&saved.nickname==='류현상'&&saved.questResetMark!==QUEST_RESET_M
 // Both historical scroll IDs now address the same stack, including shortcuts and bank storage.
 function mergeReturnScrolls(items){if(!items||!Object.hasOwn(items,'townReturnScroll'))return;const count=Math.max(0,Math.trunc(Number(items.townReturnScroll)||0));items.returnCrystal=Math.max(0,Math.trunc(Number(items.returnCrystal)||0))+count;delete items.townReturnScroll;}
 mergeReturnScrolls(saved?.lootBag);mergeReturnScrolls(saved?.bank?.items);
+// Fish that no longer bite become the same-rarity fish that bites now, in the bag, the bank and the aquarium.
+(function convertRetiredFish(){
+ if(!saved)return;const A=RYU_AQUATIC,townFish=id=>RYU_FISH.some(f=>f.id===id),count=v=>Math.max(0,Math.trunc(Number(v)||0));
+ const retired=id=>!!A.byId[id]&&!A.catchable(id)&&A.current(id)!==id;
+ const give=(id,n)=>{if(townFish(id)){saved.expansion=saved.expansion||{};saved.expansion.bag=saved.expansion.bag||{};saved.expansion.bag[id]=count(saved.expansion.bag[id])+n;}else{saved.lootBag=saved.lootBag||{};saved.lootBag[id]=count(saved.lootBag[id])+n;}};
+ for(const store of [saved.lootBag,saved.expansion?.bag])if(store)for(const id of Object.keys(store))if(retired(id)){const n=count(store[id]);store[id]=0;if(store===saved.lootBag)delete store[id];if(n)give(A.current(id),n);}
+ const bank=saved.bank?.items;if(bank)for(const id of Object.keys(bank))if(retired(id)){const n=count(bank[id]),to=A.current(id);delete bank[id];if(n)bank[to]=count(bank[to])+n;}
+ const tank=saved.aquarium;if(tank){if(Array.isArray(tank.fish))tank.fish=tank.fish.map(id=>retired(id)?A.current(id):id);if(Array.isArray(tank.seen))tank.seen=[...new Set(tank.seen.map(id=>retired(id)?A.current(id):id))];}
+})();
 if(Array.isArray(saved?.consumeShortcuts))saved.consumeShortcuts=saved.consumeShortcuts.map(id=>id==='townReturnScroll'?'returnCrystal':id);
 let petAssist;
 let goldGrantReceipts={...(saved?.goldGrantReceipts||{})};
@@ -176,6 +185,7 @@ const ITEMS={...RYU_JOB_WEAPONS.items,...RYU_WEARABLES.items,...RYU_ICE_GEAR,san
 const MOUNTS=Object.fromEntries(Object.entries({...RYU_TRAVEL_ART.mounts,bike:{name:'자전거',price:350,speed:1.55,desc:'가볍고 빠른 마을용 탈것'},horse:{name:'말',price:700,speed:1.8,desc:'힘차게 달리는 모험용 탈것'},car:{name:'자동차',price:2500,speed:2.35,desc:'가장 빠르고 가장 비싼 탈것'}}).map(([id,m])=>[id,{...m,price:Math.max(500000,m.price*1000)}]));
 const mountCopies={...saved?.mountCopies};
 let ownedMounts=Object.fromEntries(Object.keys(MOUNTS).map(id=>[id,saved?.ownedMounts?.[id]===true])),activeMount=ownedMounts[saved?.activeMount]?saved.activeMount:null,mountShopMode=false;
+let parkedMount=null,mountWas=null,mountMapAt=null;
 const DEFAULT_GEAR={aura:null,gloves:null,wings:null,helmet:'glasses',ring1:null,ring2:null,necklace:null,earring1:null,earring2:null,top:'shirt',bottom:'slacks',shoes:'loafers',weapon:'mic',pick:null,shovel:null};
 let equipment={...DEFAULT_GEAR,...(saved?.equipment||{})};if(!equipment.helmet&&equipment.accessory)equipment.helmet=equipment.accessory;delete equipment.accessory;for(const key of Object.keys(DEFAULT_GEAR))if(equipment[key]&&!ITEMS[equipment[key]])equipment[key]=DEFAULT_GEAR[key];
 function gearStats(){return Object.values(equipment).reduce((a,id)=>{const item=ITEMS[id];a.power+=item?.power||0;a.armor+=item?.armor||0;return a;},{power:0,armor:0});}
@@ -811,7 +821,8 @@ async function load(){
  }
 }
 load();
-function riding(){if(M?.frontiers?.region()==='seollal'&&M.frontiers.seollal.inside())return null;if(M?.frontiers?.region()==='ice'&&M.frontiers.ice.inside())return null;if(M?.frontiers?.mounted())return null;return activeMount&&(M?.active()||(!X.inside()&&!X.combat()))?activeMount:null;}
+function canRideHere(){if(M?.frontiers?.region()==='seollal'&&M.frontiers.seollal.inside())return false;if(M?.frontiers?.region()==='ice'&&M.frontiers.ice.inside())return false;if(M?.frontiers?.mounted())return false;return !!(M?.active()||(!X.inside()&&!X.combat()));}
+function riding(){return activeMount&&canRideHere()?activeMount:null;}
 function drawMounted(id,actor){if(id==='horse'&&RYU_MOUNT_MOTION.draw(ctx,images,actor,clock))return 100;const im=images['adventure/'+id+'-atlas.png'],rect=RYU_ADVENTURE_ART.mounts[id]?.[1+dirs.indexOf(actor.dir)];if(!im?.naturalWidth||!rect)return false;const scale=id==='car'?.40:id==='horse'?.38:.34,bob=actor.action==='walk'?Math.sin(clock*(id==='horse'?9:6))*(id==='horse'?1.8:.6):0;ctx.save();if(actor.invul>0&&Math.floor(clock*15)%2)ctx.globalAlpha=.5;RYU_APPEARANCE.draw(ctx,im,rect,actor.x-rect[2]*scale/2,actor.y-rect[3]*scale-bob,rect[2]*scale,rect[3]*scale,id,actor.dir);ctx.restore();return rect[3]*scale+9;}
 // Walk frames are complete bodies with one uniform scale per direction.
 let nearbyPartner=null;
@@ -1213,7 +1224,7 @@ function nativeCombatEnemies(){if(GW?.active())return GW.enemies;if(M?.active())
 function authoredEnemies(){return placedMonsters?.enemies(currentSpawnMap())||[];}
 function combatEnemies(){return [...nativeCombatEnemies().filter(m=>!m.spawnPending),...authoredEnemies()];}
 function combatHere(){return X.combat()||authoredEnemies().length>0;}
-function sceneActors(){return [...online.actors(),...(placedMonsters?.actors(currentSpawnMap())||[])];}
+function sceneActors(){return [...online.actors(),...(placedMonsters?.actors(currentSpawnMap())||[]),...parkedMountActors()];}
 function attack(){if(sleepRemaining()||duckRiding()||!started||paused||dialogOpen||(X.inside()&&!combatHere()&&!gatherables().some(o=>dist(p,o)<110))||X.busy()||p.attack>0||skillMotion>0)return;if(!equipment.weapon){toast('무기를 장착해야 공격할 수 있습니다.');return;}if(M?.frontiers?.dismount()){toast('전투를 위해 낙타에서 내렸습니다.');return;}if(riding()){const name=MOUNTS[activeMount].name;activeMount=null;autoRoute=null;save();toast(`전투를 위해 ${name}에서 내렸습니다.`);return;}
  prepareActorAttack(job,secondJob,bodyType);
  idleRecovery=0;p.attack=attackInterval();p.attackDuration=p.attack;p.anim=0;p.action='attack';p.hit=false;online.action('attack',job,p.attackDuration);RYU_TRANSIT.sound('attack',job);}
@@ -1414,7 +1425,7 @@ function defeatMonster(m){
 // Every hunting reward (any monster, any area, and a party member's share) goes through the level-gap rule.
 function gainHuntXP(n,group=false,m=null){n=levelGapXP(n,m||{});const rate=online.relationshipHuntRate();gainXP(Math.round(n*(1+rate)*100)/100,group);}
 // Inviting every festival guest pays the festival reward once (saves that already finished it get it on load).
-function festivalCheck(){const n=journey?.festivalFinish?.();if(n)toast('축제 초대를 모두 마쳐 경험치 '+n+'을 받았습니다.',5);}
+function festivalCheck(){const n=journey?.festivalFinish?.();if(n)toast('축제 초대를 모두 마쳐 경험치 '+n.toLocaleString('ko-KR')+'을 받았습니다.',5);}
 // Life activities give a share of a same-level monster's experience (your own level): gathering 10%,
 // fishing and cooking 20%, digging 30%.
 const LIFE_XP_RATE={gather:.1,fish:.2,cook:.2,dig:.3};
@@ -1742,7 +1753,7 @@ window.RYU_ITEM_KIND=(id,name)=>{
  const cooked=[...RYU_COOKING_RECIPES,...(window.RYU_COOKING_DRINKS||[])].find(r=>(r.out||r.id)===id);if(cooked)return RYU_COOKING_KIND(cooked)==='음료'?'음료':'요리';
  if(RYU_ERA_FOOD[id]||RYU_SEOLLAL_ITEMS[id]?.category==='consume'||String(consumableFlavor[id]||'').startsWith('요리 · '))return '요리';
  if(Object.hasOwn(SHORTCUT_ITEMS,id)||ITEM_META[id]?.category==='consume')return '소비 아이템';
- const fish=window.RYU_AQUATIC?.byId?.[id]||RYU_FISH.find(f=>f.id===id);if(fish)return '물고기'+(fish.rarity?' · '+fish.rarity:'');
+ const fish=window.RYU_AQUATIC?.byId?.[id]||RYU_FISH.find(f=>f.id===id);if(fish)return '물고기';
  if(MOUNTS[id])return '탈것';if(id==='moonRabbit')return '펫';if(id==='guitar')return '악기';
  const treasure=window.RYU_TREASURE_ITEMS?.[id];if(treasure)return treasure.category==='shovel'?'삽':id.startsWith('gem')?'원석':'보물';
  if(ITEM_META[id]?.category==='card')return '몬스터 카드';
@@ -1775,7 +1786,7 @@ function itemDescription(id){
  if(id==='branch')return '손에 잡기 좋은 마른 나뭇가지.';
  if(id==='stone')return '손바닥에 쏙 들어오는 조약돌.';
  const fish=RYU_FISH.find(f=>f.id===id);
- if(fish)return fish.rarity+' · 날것으로 먹을 수 없습니다.';
+ if(fish){const aq=RYU_AQUATIC.byId[id];return '민물고기. 날것으로 먹을 수 없고, 집 수족관에 넣어 감상할 수 있다.'+(aq?.size?' 크기 '+aq.size[0]+'~'+aq.size[1]+'cm.':'');}
  return ({score:'귀퉁이가 해진 오래된 악보.',pick:'줄에 스친 자국이 남은 단단한 피크.',crystal:'가만히 귀를 대면 낮게 울리는 결정.',miccore:'마이크 안쪽에 들어가는 작은 코어.',record:'표면에 금빛이 도는 레코드.'})[id]||'';
 }
 
@@ -1871,7 +1882,8 @@ function sortInventoryItems(items){
  return items.sort((a,b)=>{
   const first=INVENTORY_SORT_INFO[a.name]||[0,'기타'],second=INVENTORY_SORT_INFO[b.name]||[0,'기타'];
   if(inventorySort==='value'&&first[0]!==second[0])return second[0]-first[0];
-  if(inventorySort==='type'&&first[1]!==second[1])return first[1].localeCompare(second[1],'ko');
+  // 종류 sorts by the same kind the item window shows (물고기, 요리, 채집 재료 …), so every fish stays together.
+  if(inventorySort==='type'){const kind=e=>String(window.RYU_ITEM_KIND?.(e.id,e.name)||INVENTORY_SORT_INFO[e.name]?.[1]||'기타').split(' · ')[0],ka=kind(a),kb=kind(b);if(ka!==kb)return ka.localeCompare(kb,'ko');}
   return a.name.localeCompare(b.name,'ko');
  });
 }
@@ -2189,7 +2201,7 @@ function questCancelButton(q,after){
  b.onclick=()=>askCancelQuest(q.cancelKey,q.title,after);return b;
 }
 function questTrackingRow(q){
- return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active',category:/^(journey|main):/.test(q.key||'')?'main':'side'};
+ return {key:q.key||q.title,name:q.title,owner:q.where,area:q.area,detail:q.note,done:q.progress?.[0]||0,total:q.progress?.[1]||0,state:q.state,active:q.state==='active'||!!q.auto,auto:!!q.auto,category:/^(journey|main):/.test(q.key||'')?'main':'side'};
 }
 // Taking the first job quest (talking to 보컬 코치 유진 at Lv.20 before the job change) gives 3 skill points once,
 // so 보이스 웨이브 10, 산뜻한 바람 10 and 튼튼한 몸 5 can all be finished before the job change (19 + 3 = 22).
@@ -2223,7 +2235,7 @@ function questRecords(){
  }
  const rift=M.rift.quest();
  add(rift,'noah','rift','별의 균열',rift.status===2);
- add(fr.quest(),'nadir','desert','노을 모래길',data.completions,true);
+ add(fr.quest(),'nadir','oasis','오아시스타운',data.completions,true);
  const song=fr.songQuest(),singers=['서리 율','옹기장이 도암','문방구 은희','음반점 태식'];
  add({...song,owner:singers[data.eraSong]||singers[3]},singers[data.eraSong],data.eraSong>=2?'retro':'joseon',data.eraSong>=2?'추억 골목':'솔바람 고을',data.eraSong===4);
  for(const id of singers.slice(data.eraSong+1))native.push({id,row:{title:song.name,state:'locked'}});
@@ -2235,6 +2247,12 @@ function questRecords(){
  add(popo,'popo','christmas','크리스마스 마을',christmas.snowRewarded);
  if(TD){const t=TD.questRow();add(t,'treasure:ruby','village','달빛 광장',t.done===true);}
  side.push(...journey.localRows(),...(journey.sideRows?.()||[]),...RYU_NPC_AFFINITY.npcs.map(npc=>journey.bondInfo(npc.id)));
+ // The festival's current step (서연's own request first, then each guest's request) is a quest of its own and always
+ // shows in the tracker, from the moment it is that person's turn.
+ const stepId=journey.festivalStep?.();
+ if(stepId){const title=stepId==='ruby'?TD?.questRow()?.name:RYU_NPC_AFFINITY.byId[stepId]?.quest.name,npcName=stepId==='ruby'?'트레저헌터 루비':RYU_NPC_AFFINITY.byId[stepId]?.name;
+  const i=side.findIndex(q=>q.title===title&&(q.state==='available'||q.state==='active'));
+  if(i>=0)side[i]={...side[i],auto:true,...(side[i].state==='available'?{note:npcName+'에게 부탁 듣기'}:{})};}
  const pinned=side.filter(q=>q.state==='available'||q.state==='active').map(questTrackingRow);
  // 중요 퀘스트 first: the town journey, then the first job (its own quest), each only while active.
  const lead=[journey.currentMain(),firstJobRow()].filter(q=>q?.state==='active').map(questTrackingRow);
@@ -2315,7 +2333,7 @@ function purchaseMount(id,n){
  if(save()===false){coins+=mount.price*n;mountCopies[id]=old;ownedMounts[id]=!!old;return {ok:false,error:'구매를 저장하지 못했습니다.'};}
  return {ok:true};
 }
-function renderMounts(){const guide=$('#mountGuide'),grid=$('#mountGrid');guide.textContent=mountShopMode?(level<20?'레벨 20부터 서연에게 탈것을 구매할 수 있습니다.':`서연의 탈것 상점 · 보유 골드 ${coins} G`):Object.keys(MOUNTS).some(id=>ownedMounts[id])?'':'탈것을 구매한 후 이용할 수 있습니다';guide.hidden=!guide.textContent;grid.replaceChildren();for(const [id,m] of Object.entries(MOUNTS)){if(!mountShopMode&&!ownedMounts[id])continue;const card=document.createElement('div'),tag=document.createElement('small'),name=document.createElement('strong'),desc=document.createElement('p'),button=document.createElement('button'),owned=ownedMounts[id],active=activeMount===id;card.className='mount-item'+(active?' active':'');card.dataset.mount=id;tag.textContent=`이동속도 +${Math.round((m.speed-1)*100)}%`;name.textContent=m.name;desc.textContent=m.desc;button.textContent=mountShopMode?'구매 · '+m.price+' G':active?'내리기':'타기';button.disabled=mountShopMode&&(level<20||coins<m.price);button.onclick=()=>{if(mountShopMode){RYU_PURCHASE.open({name:m.name,desc:m.desc+' · 이동속도 +'+Math.round((m.speed-1)*100)+'%',price:m.price,max:99,run:n=>{if(!mountShopMode||!purchaseMount(id,n).ok)return false;renderMounts();hud();return true;}});return;}activeMount=active?null:id;save();toast(active?`${m.name}에서 내렸습니다.`:`${m.name}에 탔습니다.`);closeUtility('#mountPanel');};if(mountShopMode)RYU_PURCHASE.bindButton(button,{name:m.name,desc:m.desc+' · 이동속도 +'+Math.round((m.speed-1)*100)+'%',price:m.price});const preview=document.createElement('img');preview.src=RYU_TRAVEL_ART.icon(id);preview.alt=m.name;preview.className='mount-preview';const info=document.createElement('div');info.className='mount-summary';info.append(name,tag);if(mountShopMode)info.append(desc);card.setAttribute('aria-label',m.name);card.append(preview,info,button);grid.append(card);}if(mountShopMode){guide.replaceChildren(RYU_SHOP_UI.gold(coins));RYU_SHOP_UI.tabs(grid,'buy',tab=>{if(tab==='sell'){closeUtility('#mountPanel');A.sellOpen('mount');}});}RYU_SHOP_UI.decorate(grid);}
+function renderMounts(){const guide=$('#mountGuide'),grid=$('#mountGrid');guide.textContent=mountShopMode?(level<20?'레벨 20부터 서연에게 탈것을 구매할 수 있습니다.':`서연의 탈것 상점 · 보유 골드 ${coins} G`):Object.keys(MOUNTS).some(id=>ownedMounts[id])?'':'탈것을 구매한 후 이용할 수 있습니다';guide.hidden=!guide.textContent;grid.replaceChildren();for(const [id,m] of Object.entries(MOUNTS)){if(!mountShopMode&&!ownedMounts[id])continue;const card=document.createElement('div'),tag=document.createElement('small'),name=document.createElement('strong'),desc=document.createElement('p'),button=document.createElement('button'),owned=ownedMounts[id],active=activeMount===id,parked=!mountShopMode&&parkedHere()?.id===id;card.className='mount-item'+(active||parked?' active':'');card.dataset.mount=id;tag.textContent=`이동속도 +${Math.round((m.speed-1)*100)}%`;name.textContent=m.name;desc.textContent=m.desc;button.textContent=mountShopMode?'구매 · '+m.price+' G':active?'내리기':parked?'집어넣기':'타기';button.disabled=mountShopMode&&(level<20||coins<m.price);button.onclick=()=>{if(mountShopMode){RYU_PURCHASE.open({name:m.name,desc:m.desc+' · 이동속도 +'+Math.round((m.speed-1)*100)+'%',price:m.price,max:99,run:n=>{if(!mountShopMode||!purchaseMount(id,n).ok)return false;renderMounts();hud();return true;}});return;}if(active){activeMount=null;save();toast(`${m.name}에서 내렸습니다.`);}else if(parked)stowMount();else if(!takeOutMount(id))return;closeUtility('#mountPanel');};if(mountShopMode)RYU_PURCHASE.bindButton(button,{name:m.name,desc:m.desc+' · 이동속도 +'+Math.round((m.speed-1)*100)+'%',price:m.price});const preview=document.createElement('img');preview.src=RYU_TRAVEL_ART.icon(id);preview.alt=m.name;preview.className='mount-preview';const info=document.createElement('div');info.className='mount-summary';info.append(name,tag);if(mountShopMode)info.append(desc);card.setAttribute('aria-label',m.name);const actions=document.createElement('div');actions.className='mount-actions';actions.append(button);if(active){const stow=document.createElement('button');stow.textContent='집어넣기';stow.onclick=()=>{stowMount();closeUtility('#mountPanel');};actions.append(stow);}card.append(preview,info,actions);grid.append(card);}if(mountShopMode){guide.replaceChildren(RYU_SHOP_UI.gold(coins));RYU_SHOP_UI.tabs(grid,'buy',tab=>{if(tab==='sell'){closeUtility('#mountPanel');A.sellOpen('mount');}});}RYU_SHOP_UI.decorate(grid);}
 function openMounts(shop=false){
  if(!shop&&(!started||paused||dialogOpen||X.busy()))return;
  mountShopMode=shop;
@@ -2348,7 +2366,7 @@ function talk(){if(!started||paused||dialogOpen||X.busy())return;if(X.interact()
  else if(quest===1){$('#dialogText').textContent=`동쪽 이끼 슬라임을 ${kills}/3마리 쫓아냈군요.\n남은 목표는 왼쪽 메뉴의 퀘스트창에서도 확인할 수 있어요.\n준비가 되면 오른쪽 표지판을 따라가세요.`;$('#dialogNext').textContent='의뢰 확인';}
  else{$('#dialogText').textContent='언제든 소식을 들으러 오세요, 현상 씨.\n당신 덕분에 마을 사람들이 안심하고 다녀요.';$('#dialogNext').textContent='고마워요';}}
 // v282: gathering, cooking, fishing and other hands-on actions take the player off the mount first.
-const MOUNTED_ACTIONS=new Set(['treasureHunter','door','exit','elevator','apartmentLobby','dungeonDoor','dungeonExit','dungeonNext','magicGate','portal','jobMentor']);
+const MOUNTED_ACTIONS=new Set(['parkedMount','treasureHunter','door','exit','elevator','apartmentLobby','dungeonDoor','dungeonExit','dungeonNext','magicGate','portal','jobMentor']);
 function dismountForAction(kind){if(!riding()||MOUNTED_ACTIONS.has(kind)||npcInteractionKinds.has(kind))return;const name=MOUNTS[activeMount]?.name||'탈것';activeMount=null;mountDemo=false;autoRoute=null;nextProfileCheck=0;save();toast(name+'에서 내렸습니다.');}
 function contextAction(){if(sleepRemaining()||!started||paused||dialogOpen||X.busy())return;if(basicAttackTarget()){autoGatherTarget=null;gatherSwing=null;attack();return;}const nearby=X.nearest?.();
  // 서연 and something else (the fountain, a well) can both be in reach: the button goes to whichever is closer.
@@ -3254,7 +3272,7 @@ function partyAtlasMembers(view,iceScene){
  });
 }
 
-A=createAdventureUI({currentJob:()=>job,currentMap:currentAtlasMap,mapArtRevision:()=>imageRevision,inventoryCard,emptyInventorySlot,bagDisplaySlots,itemDescription,catalog:merchantCatalog,purchase:merchantPurchase,parentScene:()=>townBase.onlineScene?.()||'',wearables:wearableTrade,mapParty:partyAtlasMembers,loadMap:view=>RYU_SEOUL.has(view)?Promise.allSettled(RYU_SEOUL.sceneFiles(view,true).map(loadImage)):RYU_RETRO_SCHOOL.has(view)?Promise.allSettled([...RYU_RETRO_SCHOOL.files,...['grass','earth','cement'].map(k=>'era-villages-v1/'+k+'.webp')].map(loadImage)):RYU_ERA_VILLAGES.has(view)?Promise.allSettled(RYU_ERA_VILLAGES.mapFiles(view).map(loadImage)):null,openBuy:who=>{if(who==='night')T.open();else if(who==='mount')A.sellOpen('mount');else if(who==='market')townBase.interact();},stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;},ready:()=>started&&!paused&&!dialogOpen&&!X.busy(),scene:()=>GW?.active()?'guild':M.frontiers.region()|| (M.rift.active()?'rift':M.active()?'moon':townBase.sceneId()),trade:(cart,commit=false)=>tradeBasket(cart,commit),shopItems:()=>SHOP_ITEMS,buy:buyShopItem,lunaItems:()=>MOON_RECIPES.map(r=>({...r,name:r.name||MOON_ITEMS[r.id].name,missing:M.requirements(r),owned:r.id==='moonMic'&&M.ownsMic()||r.id==='moonRabbit'&&M.debug().pet,costText:Object.entries(r.cost).map(([id,n])=>MOON_ITEMS[id].name+' '+n).join(' · ')+(r.gold?' · '+r.gold+' 골드':'')})),exchange:id=>canTrade('luna')&&M.exchange(id,true),canTrade,coins:()=>coins,saleItems,sell:sellOwned,dismiss:dismissMerchant,toast,questLog:()=>$('#questButton').click(),iceScene:()=>M.frontiers.ice.scene(),mapBounds:(view,iceScene)=>view==='seoul'?{w:3200,h:1980,cy:-90}:RYU_SEOUL.has(view)?(()=>{const b=RYU_SEOUL.limits(view);return {w:b.right-b.left,h:b.bottom-b.top,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2};})():RYU_RETRO_SCHOOL.has(view)?(()=>{const b=RYU_RETRO_SCHOOL.limits(view);return {w:b.right-b.left,h:b.bottom-b.top,cy:(b.top+b.bottom)/2};})():view==='seollal'?(()=>{const b=M.frontiers.seollal.bounds();return{w:b.right-b.left+40,h:b.bottom-b.top+160,cx:(b.left+b.right)/2,cy:(b.top+b.bottom-120)/2};})():view==='ice'?(()=>{const b=M.frontiers.ice.bounds(iceScene);return{w:b.right-b.left+40,h:b.bottom-b.top+160,cx:(b.left+b.right)/2,cy:(b.top+b.bottom-120)/2};})():view==='village'?{w:3200,h:2050,cy:-125}:view==='room'&&GW?.active()?{w:Math.max(960,GW.bounds().right-GW.bounds().left+120),h:720}:null,drawMap:mapArt,mapPoints:fullMapPoints,mapPlayer:atlasPlayer,walk:v=>{if(M.frontiers.region()==='christmas'&&M.frontiers.christmas.inside()){toast('여관을 나간 뒤 길찾기를 이용해야 합니다.');return;}startAutoWalk({x:v.x,y:v.y},v.name);}});
+A=createAdventureUI({bank:()=>B,currentJob:()=>job,currentMap:currentAtlasMap,mapArtRevision:()=>imageRevision,inventoryCard,emptyInventorySlot,bagDisplaySlots,itemDescription,catalog:merchantCatalog,purchase:merchantPurchase,parentScene:()=>townBase.onlineScene?.()||'',wearables:wearableTrade,mapParty:partyAtlasMembers,loadMap:view=>RYU_SEOUL.has(view)?Promise.allSettled(RYU_SEOUL.sceneFiles(view,true).map(loadImage)):RYU_RETRO_SCHOOL.has(view)?Promise.allSettled([...RYU_RETRO_SCHOOL.files,...['grass','earth','cement'].map(k=>'era-villages-v1/'+k+'.webp')].map(loadImage)):RYU_ERA_VILLAGES.has(view)?Promise.allSettled(RYU_ERA_VILLAGES.mapFiles(view).map(loadImage)):null,openBuy:who=>{if(who==='night')T.open();else if(who==='mount')A.sellOpen('mount');else if(who==='market')townBase.interact();},stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;},ready:()=>started&&!paused&&!dialogOpen&&!X.busy(),scene:()=>GW?.active()?'guild':M.frontiers.region()|| (M.rift.active()?'rift':M.active()?'moon':townBase.sceneId()),trade:(cart,commit=false)=>tradeBasket(cart,commit),shopItems:()=>SHOP_ITEMS,buy:buyShopItem,lunaItems:()=>MOON_RECIPES.map(r=>({...r,name:r.name||MOON_ITEMS[r.id].name,missing:M.requirements(r),owned:r.id==='moonMic'&&M.ownsMic()||r.id==='moonRabbit'&&M.debug().pet,costText:Object.entries(r.cost).map(([id,n])=>MOON_ITEMS[id].name+' '+n).join(' · ')+(r.gold?' · '+r.gold+' 골드':'')})),exchange:id=>canTrade('luna')&&M.exchange(id,true),canTrade,coins:()=>coins,saleItems,sell:sellOwned,dismiss:dismissMerchant,toast,questLog:()=>$('#questButton').click(),iceScene:()=>M.frontiers.ice.scene(),mapBounds:(view,iceScene)=>view==='seoul'?{w:3200,h:1980,cy:-90}:RYU_SEOUL.has(view)?(()=>{const b=RYU_SEOUL.limits(view);return {w:b.right-b.left,h:b.bottom-b.top,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2};})():RYU_RETRO_SCHOOL.has(view)?(()=>{const b=RYU_RETRO_SCHOOL.limits(view);return {w:b.right-b.left,h:b.bottom-b.top,cy:(b.top+b.bottom)/2};})():view==='seollal'?(()=>{const b=M.frontiers.seollal.bounds();return{w:b.right-b.left+40,h:b.bottom-b.top+160,cx:(b.left+b.right)/2,cy:(b.top+b.bottom-120)/2};})():view==='ice'?(()=>{const b=M.frontiers.ice.bounds(iceScene);return{w:b.right-b.left+40,h:b.bottom-b.top+160,cx:(b.left+b.right)/2,cy:(b.top+b.bottom-120)/2};})():view==='village'?{w:3200,h:2050,cy:-125}:view==='room'&&GW?.active()?{w:Math.max(960,GW.bounds().right-GW.bounds().left+120),h:720}:null,drawMap:mapArt,mapPoints:fullMapPoints,mapPlayer:atlasPlayer,walk:v=>{if(M.frontiers.region()==='christmas'&&M.frontiers.christmas.inside()){toast('여관을 나간 뒤 길찾기를 이용해야 합니다.');return;}startAutoWalk({x:v.x,y:v.y},v.name);}});
 const lunaInteract=M.interact;M.interact=()=>{if(M.nearest()?.kind==='luna'){A.sellOpen('luna');return true;}return lunaInteract();};
 const adventureBase={...X};X.busy=()=>A.busy()||adventureBase.busy();X.key=k=>A.key(k)||adventureBase.key(k);X.hud=()=>{adventureBase.hud();const records=questRecords();A.quests(records.pinned);watchQuestClears(records);};
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&b.textContent.trim()==='퀘스트 수락')RYU_TRANSIT.sound('quest-accept');},true);
@@ -3397,7 +3415,7 @@ X.mini=mark=>{lifestyleBase.mini(mark);if(!M.active()&&!GW.active()&&!townBase.i
 window.getLifestyleState=()=>V.debug();
 const bankCatalog={...Object.fromEntries(Object.entries(ITEM_META).map(([id,m])=>[id,{name:m.name,category:bagCategory(m.category)}])),...Object.fromEntries(Object.entries(ITEMS).map(([id,m])=>[id,{name:m.name,category:'장비'}])),...Object.fromEntries(RYU_FISH.map(f=>[f.id,{name:f.name,category:'기타'}])),...Object.fromEntries(Object.entries({apple:'사과',branch:'나뭇가지',stone:'작은 돌',baked:'구운 사과',tea:'따뜻한 사과차',grilled:'생선구이'}).map(([id,name])=>[id,{name,category:['branch','stone'].includes(id)?'기타':'소비'}]))};
 function bankNear(){return !M.active()&&!GW.active()&&townBase.sceneId()==='bank'&&townBase.nearest()?.kind==='host';}
-B=RYU_BANK.create({catalog:()=>bankCatalog,inventory:saleItems,near:bankNear,gold:n=>{if(n!==undefined)coins+=n;return coins;},stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;autoGatherTarget=null;p.action='idle';},room:(id,n)=>{if(ITEMS[id])return Number.isSafeInteger(gearCount(id)+n);const d=townBase.debug();return canStoreItem(bankCatalog[id].category==='소비'?'consume':'other',id,n,d.food,d.bag);},adjust:(id,n)=>{if(ITEMS[id])return changeGear(id,n);if(id==='potion'){if(potions+n<0)return false;potions+=n;return true;}if(Object.hasOwn(lootBag,id)){if(!validBagCount(id,lootBag[id]+n))return false;lootBag[id]+=n;return true;}return townBase.adjustOwned(id,n);},save,changed:()=>{renderConsumeShortcuts();beep(620,.08);}},bankState);
+B=RYU_BANK.create({open:()=>A?.bankOpen(),catalog:()=>bankCatalog,inventory:saleItems,near:bankNear,gold:n=>{if(n!==undefined)coins+=n;return coins;},stop:()=>{cancelFieldPointer();keys.clear();joy.x=joy.y=0;autoRoute=null;autoTarget=null;autoGatherTarget=null;p.action='idle';},room:(id,n)=>{if(ITEMS[id])return Number.isSafeInteger(gearCount(id)+n);const d=townBase.debug();return canStoreItem(bankCatalog[id].category==='소비'?'consume':'other',id,n,d.food,d.bag);},adjust:(id,n)=>{if(ITEMS[id])return changeGear(id,n);if(id==='potion'){if(potions+n<0)return false;potions+=n;return true;}if(Object.hasOwn(lootBag,id)){if(!validBagCount(id,lootBag[id]+n))return false;lootBag[id]+=n;return true;}return townBase.adjustOwned(id,n);},save,changed:()=>{renderConsumeShortcuts();beep(620,.08);}},bankState);
 const bankBusy=X.busy,bankKey=X.key;X.busy=()=>B.busy()||bankBusy();X.key=k=>B.key(k)||bankKey(k);
 const fortuneBase={...X},fountain=RYU_SCENERY.props.find(o=>o.id==='fountain');
 function nearFountain(){return !M.active()&&!GW.active()&&!townBase.inside()&&Math.hypot(p.x-fountain.x,(p.y-fountain.y)*1.5)<115*(fountain.editorScale||1);}
@@ -3453,6 +3471,7 @@ function npcServices(id){
  if(id==='jongsu'||id==='nightMerchant')return[{id:'shop',name:'물건보기 (구매·판매)',detail:'',run:()=>A.sellOpen(id==='jongsu'?'market':'night')}];if(id==='bran')return[{id:'forge',name:'장비 제작',detail:'빙하 광석으로 악기와 장신구 만들기',run:()=>M.frontiers.ice.openForge()},{id:'shop',name:'물건보기 (구매·판매)',detail:'회복약 구매 · 내 물건 판매',run:()=>A.sellOpen('bran')}];if(id==='serin'||id==='elya')return [];
  const shop=who=>()=>A.sellOpen(who),native=(name,detail)=>[{id:'service',name,detail,run:openNativeNpc}];
  if(['seoyeon','luna','nadir'].includes(id)){const list=[{id:'shop',name:'물건보기 (구매·판매)',detail:id==='luna'?'별의 재료 교환 · 내 물건 판매':'상점 물건과 내 인벤토리',run:shop(id)}];if(id==='seoyeon')list.push({id:'mounts',name:'탈것 상점',detail:'말 · 자전거 · 자동차 · Lv.20부터',run:()=>{if(level<20){toast('탈것은 레벨 20부터 구매할 수 있습니다.');npcDialogue.open(id);}else A.sellOpen('mount');}});return list;}
+ if(id==='eunwoo')return [{id:'service',name:'은행 이용',detail:'골드와 아이템 맡기기 · 찾기',run:openNativeNpc},{id:'bankGrow',name:'보관함 늘리기',detail:'종류별 보관함 5칸씩 늘리기',run:()=>A.bankGrowOpen()}];
  const services={jongsu:['물건보기 (구매·판매)','악기 구입 · 내 물건 판매'],nightMerchant:['물건보기 (구매·판매)','오늘 밤의 희귀한 물건'],manager:['주거 관리','집 확장 · 집사 고용 안내'],yujin:['보컬 연습','3분 연습 · 300 골드'],minseo:['공연하기','무대 안내 · 작은 공연'],eunwoo:['은행 이용','골드와 아이템 맡기기 · 찾기'],ian:['헤어 꾸미기','헤어스타일과 색상'],soeun:['옷 보기·만들기','의상 구매 · 재료로 제작'],harmony:['길드 이용','창설·가입 · 레이드 · 휘장 교환'],hangyeol:['낚시 안내','던지기부터 물고기 잡기까지']};
  return services[id]?native(...services[id]):[];
 }
@@ -3943,8 +3962,8 @@ function questItemSpot(id){
 }
 // Portal routing for the tracking arrow: which map each portal leads to, then a breadth-first search over maps
 // so the arrow picks the first portal on the shortest way to the quest's map.
-const PORTAL_VIEW={'노을 모래길':'desert','초원 포탈':'moon','초원갈림길':'moon','마을 포탈':'village','달빛 마을':'village','정체불명의 블랙홀':'rift','귀환 블랙홀':'moon','별빛 마을':'star','서리 갈림길':'snow','눈보라 갈림길':'ice','얼음 마을':'ice','크리스마스 마을':'christmas','솔바람 고을':'joseon','추억 골목':'retro','은빛중학교':'school','서울 2026':'seoul','청등 수향 마을':'chinaTown','벚꽃 신사 마을':'japanTown'};
-const ROUTE_VIEWS=['village','moon','rift','star','snow','ice','desert','joseon','retro','school','seoul','chinaTown','japanTown','christmas','seollal'];
+const PORTAL_VIEW={'노을 초원길':'grassland','노을 모래길':'desert','오아시스타운':'oasis','초원 포탈':'moon','초원갈림길':'moon','마을 포탈':'village','달빛 마을':'village','정체불명의 블랙홀':'rift','귀환 블랙홀':'moon','별빛 마을':'star','서리 갈림길':'snow','눈보라 갈림길':'ice','얼음 마을':'ice','크리스마스 마을':'christmas','솔바람 고을':'joseon','추억 골목':'retro','은빛중학교':'school','서울 2026':'seoul','청등 수향 마을':'chinaTown','벚꽃 신사 마을':'japanTown'};
+const ROUTE_VIEWS=['village','moon','rift','star','snow','ice','grassland','desert','oasis','joseon','retro','school','seoul','chinaTown','japanTown','christmas','seollal'];
 let portalGraph=null;
 function portalLinks(view){if(!portalGraph){portalGraph={};for(const v of ROUTE_VIEWS){try{portalGraph[v]=fullMapPointsBase(v).filter(p=>p.portal&&!p.facility&&PORTAL_VIEW[p.name]&&PORTAL_VIEW[p.name]!==v).map(p=>({x:p.x,y:p.y,to:PORTAL_VIEW[p.name]}));}catch{portalGraph[v]=[];}}}return portalGraph[view]||[];}
 function portalToward(view,area){
@@ -4032,6 +4051,54 @@ addEventListener('ryu-enter-couple-home',()=>CH.enter());
  if(typeof treasureBase.outdoorActors==='function')X.outdoorActors=()=>[...treasureBase.outdoorActors(),{y:TD.ruby.y,draw:TD.draw}];
  if(typeof treasureBase.previewActors==='function')X.previewActors=()=>[...treasureBase.previewActors(),{y:TD.ruby.y,draw:TD.draw}];
  const baseChoices=journey.choices;journey.choices=npc=>[...baseChoices(npc),...TD.choices(npc)];
+}
+// v313: a mount you get off stays where you left it (a step behind you) and can be ridden again from there. Moving to
+// another map, or 집어넣기 in the mount menu, puts it back in the menu.
+function mountMapKey(){return CH?.active()?'couple':currentSpawnMap()||fieldNpcMap();}
+function parkedHere(){return parkedMount&&parkedMount.map===mountMapKey()?parkedMount:null;}
+function mountObject(id){const m=MOUNTS[id]?.name||'탈것',code=m.charCodeAt(m.length-1)-0xAC00;return m+(code>=0&&code<11172&&code%28?'을':'를');}
+function parkSpot(id){
+ const v={N:[0,-1],NE:[.7,-.7],E:[1,0],SE:[.7,.7],S:[0,1],SW:[-.7,.7],W:[-1,0],NW:[-.7,-.7]}[p.dir]||[0,1],map=mountMapKey();
+ for(const [dx,dy] of [[-v[0],-v[1]],[-v[1],v[0]],[v[1],-v[0]]]){const x=p.x+dx*44,y=p.y+dy*32;if(!blocked(x,y))return {id,map,x,y,dir:p.dir};}
+ return {id,map,x:p.x,y:p.y,dir:p.dir};
+}
+function trackMount(){
+ if(!started)return;const key=mountMapKey();
+ if(mountMapAt===null){mountMapAt=key;mountWas=activeMount;return;}
+ if(key!==mountMapAt){mountMapAt=key;parkedMount=null;if(activeMount){activeMount=null;save();}mountWas=null;return;}
+ if(mountWas&&!activeMount)parkedMount=parkSpot(mountWas);
+ if(activeMount)parkedMount=null;
+ mountWas=activeMount;
+}
+function takeOutMount(id){
+ if(!canRideHere()){toast('여기서는 탈것을 탈 수 없습니다.');return false;}
+ parkedMount=null;activeMount=id;mountWas=id;save();toast(`${MOUNTS[id].name}에 탔습니다.`);return true;
+}
+function stowMount(){
+ const id=activeMount||parkedMount?.id;if(!id)return false;
+ activeMount=null;parkedMount=null;mountWas=null;autoRoute=null;save();toast(mountObject(id)+' 집어넣었습니다.');return true;
+}
+function drawParkedMount(o){
+ if(RYU_TRAVEL_ART.mounts[o.id]){shadow(o.x,o.y,22,7);RYU_TRAVEL_ART.drawRide(ctx,o.id,o.dir,o.x,o.y);return;}
+ const im=images['adventure/'+o.id+'-atlas.png'],rect=RYU_ADVENTURE_ART.mounts[o.id]?.[0];if(!im?.naturalWidth||!rect)return;
+ const scale=o.id==='car'?.40:o.id==='horse'?.38:.34,w=rect[2]*scale,h=rect[3]*scale;
+ shadow(o.x,o.y,o.id==='car'?48:37,11);
+ ctx.save();ctx.translate(Math.round(o.x),Math.round(o.y));if(['W','SW','NW'].includes(o.dir))ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,...rect,-w/2,-h,w,h);ctx.restore();
+}
+function parkedMountActors(){const o=parkedHere();return o?[{y:o.y,draw:()=>drawParkedMount(o)}]:[];}
+function parkedMountNear(){
+ const o=parkedHere();if(!o||riding()||!canRideHere())return null;
+ const d=Math.hypot(p.x-o.x,(p.y-o.y)*1.4);if(d>62)return null;
+ return {kind:'parkedMount',label:MOUNTS[o.id].name+' 타기',point:o,distance:d};
+}
+{
+ const mountBase={...X};
+ // The mount and something else (a tree, a pond, a person) can both be in reach: the closer one wins.
+ const pick=()=>{const m=parkedMountNear();if(!m)return null;const other=mountBase.nearest?.();if(!other)return m;const q=other.point;const d=q?Math.hypot(p.x-q.x,(p.y-q.y)*1.4):70;return m.distance<d?m:null;};
+ X.update=dt=>{mountBase.update(dt);trackMount();};
+ X.nearest=()=>pick()||mountBase.nearest();
+ X.hud=()=>{mountBase.hud();const m=!dialogOpen&&!X.busy()&&pick();if(m){$('#attack b').textContent=m.label;$('#attack small').textContent='SPACE';$('#attack').disabled=false;$('#attack').classList.add('context-action');}};
+ X.interact=()=>{const m=!dialogOpen&&!X.busy()&&pick();if(m){p.dir=face(m.point.x-p.x,m.point.y-p.y);p.x=m.point.x;p.y=m.point.y;takeOutMount(m.point.id);hud();return true;}return mountBase.interact();};
 }
 if(saved?.nickname&&saved.nickname===playerName&&(location.hash.startsWith('#goldGift=')||Object.keys(goldGrantReceipts).length))queueMicrotask(redeemPrivateGoldGrant);
 })();

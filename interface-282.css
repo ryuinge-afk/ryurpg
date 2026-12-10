@@ -354,3 +354,48 @@ body.moonlight-game #affinityPanel .affinity-section h3{margin:0 0 2px}
 /* A buff that has just appeared (not numbered yet) already sits at the left end, where it belongs. */
 #statusEffects :is(.meal-buff-item,.practice-buff-item,.active-skill-buff){order:99999}
 #statusEffects :is(.meal-buff-item,.practice-buff-item,.active-skill-buff)[data-hud-pinned]{position:relative!important;translate:none!important;scale:none!important}
+
+/* v313: the quest tracker shows every tracked quest in full; it grows with the list instead of scrolling. */
+#questTracker,#statusDock #questTracker{max-height:none!important;overflow:hidden!important}
+/* 달빛 은행: 상점처럼 위는 은행 보관함, 아래는 내 인벤토리. 종류 탭은 두 칸을 함께 바꿉니다. */
+#adventurePanel:has(.bank-shop) .dialog-card{width:min(470px,calc(100vw - 16px))!important}
+#adventurePanel .unified-shop.bank-shop{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;align-content:start;gap:5px!important}
+#adventurePanel .bank-shop .shop-gold{min-height:0;padding-top:2px;padding-bottom:2px}
+.bank-shop .bank-wallet-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+.bank-shop .bank-wallet{display:flex;align-items:center;gap:6px;height:34px;box-sizing:border-box;min-width:0;padding:0 4px 0 9px;border:1px solid #d3c29b;border-radius:7px;background:#fffaf0b0}
+.bank-shop .bank-wallet>small{flex:none;font-size:10px;line-height:1;white-space:nowrap;color:#81725a}
+.bank-shop .bank-wallet-gold{flex:1;min-width:0;display:flex}
+.bank-shop .bank-wallet>button{flex:none;min-width:48px;min-height:0;height:26px;margin:0;padding:0 10px;font-size:12px;line-height:1}
+.bank-shop .bank-wallet .shop-gold{justify-content:flex-start;margin:0;min-width:0}
+.bank-shop .bank-tabs{margin:0!important}
+.bank-shop .bank-box{min-width:0;border-radius:8px;overflow:hidden}
+.bank-shop .bank-box-head{display:flex;align-items:center;gap:8px;height:23px;padding:0 10px;box-sizing:border-box}
+#adventurePanel .bank-shop .bank-box-head h3{height:auto;margin:0!important;line-height:1;font-size:12px;text-align:left}
+.bank-shop .bank-box-head small{font-size:11px;line-height:1;white-space:nowrap}
+.bank-shop .bank-vault{border:2px solid #3d7163;background:#e8f0e4}
+.bank-shop .bank-vault .bank-box-head{background:linear-gradient(#3f6d61,#2d5249)}
+#adventurePanel .bank-shop .bank-vault .bank-box-head h3{color:#f7e5b8}
+.bank-shop .bank-vault .bank-box-head small{color:#cfe0c8}
+.bank-shop .bank-bag{border:2px solid #b89a63;background:#f4ead2}
+.bank-shop .bank-bag .bank-box-head{background:linear-gradient(#dcc69c,#cbb07e)}
+#adventurePanel .bank-shop .bank-bag .bank-box-head h3{color:#4a3a20}
+#adventurePanel .bank-shop .bank-box .player-item-grid{border:0!important;border-radius:0;box-shadow:none}
+#adventurePanel .bank-shop .bank-vault .player-item-grid{background:linear-gradient(#f3f8ef,#e7f0e2)!important}
+#adventurePanel:has(.bank-grow-list) .dialog-card{width:min(430px,calc(100vw - 16px))!important}
+#adventurePanel .bank-grow-list{display:flex;flex-direction:column;gap:7px}
+#adventurePanel .bank-grow-list .bank-grow-wallet{align-self:flex-end;margin:0}
+.bank-grow-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #d3c29b;border-radius:8px;background:#fffaf0b0}
+.bank-grow-row>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.bank-grow-row strong{font-size:14px;line-height:1.1;color:#403a30}
+.bank-grow-row small{font-size:11px;line-height:1.1;color:#81725a}
+.bank-grow-row .bank-grow{height:32px;min-height:0;margin:0;padding:0 12px;font-size:12px;line-height:1;white-space:nowrap}
+#adventurePanel .bank-shop .player-item-grid{grid-template-rows:none!important;grid-auto-rows:38px;height:auto!important;min-height:0!important;max-height:160px!important;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.bank-grow-art{display:grid;place-items:center;width:100%;height:100%;font:700 18px/1 sans-serif;font-style:normal;color:#5f4a28}
+#purchaseReview[data-bank-gold] .purchase-art .item-art{width:38px;height:38px}
+#purchaseReview .bank-gold-amount{display:flex;gap:6px;align-items:center;min-width:0}
+#purchaseReview .bank-gold-amount input{width:130px;min-width:0;height:32px;padding:0 8px;box-sizing:border-box;border:1px solid #bca174;border-radius:6px;background:#fff6e2;color:#403a30;font-size:14px;text-align:right}
+#purchaseReview .bank-gold-amount input::-webkit-inner-spin-button,#purchaseReview .bank-gold-amount input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#purchaseReview .bank-gold-amount input{-moz-appearance:textfield;appearance:textfield}
+#purchaseReview .bank-gold-amount button{height:32px;margin:0;padding:0 10px;font-size:12px}
+/* 탈것 메뉴: 타고 있을 때는 내리기와 집어넣기를 나란히 둡니다. */
+#companionBody .mount-actions{display:flex;gap:6px;align-items:center;justify-content:flex-end}

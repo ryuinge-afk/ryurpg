@@ -1,4 +1,4 @@
-window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,verb='구매',inspect=false,run,actions=[],art=null,plain=false,kind='',durability=null}){
+window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,initial=1,showTotal=true,verb='구매',inspect=false,run,actions=[],art=null,plain=false,kind='',durability=null}){
  if(document.querySelector('#purchaseReview'))return;
  const previous=document.activeElement,panel=document.createElement('section');
  panel.id='purchaseReview';panel.className='modal';
@@ -9,7 +9,7 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
  panel.setAttribute('aria-describedby','purchaseDescription');
  panel.innerHTML='<div class="dialog-card purchase-review"><button type="button" class="panel-close" aria-label="닫기">×</button><header class="purchase-heading"><div class="purchase-art"></div><div><small></small><h2></h2></div></header><p id="purchaseDescription" class="purchase-description"></p><div class="purchase-controls"><span>수량</span><div class="purchase-quantity"><button type="button" aria-label="수량 줄이기">−</button><b>1</b><button type="button" aria-label="수량 늘리기">+</button></div></div><div class="purchase-price"><span>합계</span><strong class="purchase-total"></strong></div><div class="purchase-actions"><button type="button" class="purchase-cancel">취소</button><button type="button" class="purchase-confirm"></button></div></div>';
  const limit=Math.max(1,Math.floor(Number(max)||1));
- let n=1,running=false;
+ let n=Math.min(limit,Math.max(1,Math.floor(Number(initial)||1))),running=false;
  const close=()=>{
   panel.remove();
   document.removeEventListener('keydown',key,true);
@@ -25,7 +25,7 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
  };
  panel.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.stopPropagation();});
  panel.querySelector('h2').textContent=name;
- panel.querySelector('header small').textContent=inspect?'':verb==='판매'?'아이템 판매':'상품 정보';
+ panel.querySelector('header small').textContent=inspect?'':verb==='판매'?'아이템 판매':verb==='보관'||verb==='찾기'?'달빛 은행':'상품 정보';
  const description=panel.querySelector('.purchase-description');
  const info=plain?null:window.RYU_ITEM_INFO?.(itemId,name);
  if(info){desc=info.desc||desc;effect=info.effect||effect;durability=durability||info.durability||null;}
@@ -52,6 +52,7 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
  cancel.onclick=close;
  panel.querySelector('.panel-close').onclick=close;
  panel.onclick=e=>{if(e.target===panel)close();};
+ if(!showTotal)panel.querySelector('.purchase-price').hidden=true;
  if(inspect){
   panel.querySelector('.purchase-controls').hidden=true;
   panel.querySelector('.purchase-price').hidden=true;
@@ -84,8 +85,10 @@ function showMonsterCard(panel,card){
  const info=make('section','monster-card-info'),title=make('h2','',card.monsterName+' '),stats=make('dl');
  title.append(make('span','monster-card-number','No.'+card.no));
  stats.id='purchaseDescription';
- for(const [label,value] of [['가위바위보',card.sign],['설명',card.description]]){
-  const row=make('div');row.append(make('dt','',label),make('dd','',value));stats.append(row);
+ // The rock-paper-scissors sign shows as a hand icon.
+ const sign=make('span','monster-card-sign',{'가위':'✌️','바위':'✊','보':'✋'}[card.sign]||'');sign.setAttribute('role','img');sign.setAttribute('aria-label',card.sign);sign.title=card.sign;
+ for(const [label,value] of [['가위바위보',sign],['설명',card.description]]){
+  const row=make('div'),dd=make('dd','',value instanceof Node?null:value);if(value instanceof Node)dd.append(value);row.append(make('dt','',label),dd);stats.append(row);
  }
  info.append(title,stats);spread.append(figure,info);heading.replaceWith(spread);
 }
