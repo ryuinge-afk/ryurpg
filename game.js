@@ -102,10 +102,12 @@ function resetQuestProgress(s){
    if(obj(f.ice))Object.assign(f.ice,{scene:'blizzard',pathQuest:0,pathKills:0,pathCompletions:0,castleQuest:0,bossProof:false});
    if(obj(f.seollal))Object.assign(f.seollal,{scene:'village',quest:0,kills:0});
    if(obj(f.christmas))Object.assign(f.christmas,{santaAccepted:false,stamps:[],hat:false,rudolphAccepted:false,parcelDay:'',parcelIds:[],rudolphDays:[],snowAccepted:false,snowRewarded:false,builds:[],snowReady:{}});}}
+ // 유진's hunt count starts over too.
+ s.kills=0;s.goalHunt=0;
  s.questGuidePinned=false;s.questNotice=false;return s;
 }
 // The owner asked for 류현상's quests to start over: done once per save, wherever it is opened. The mark travels with the save.
-const QUEST_RESET_MARK=294;
+const QUEST_RESET_MARK=313;
 function clearQuestTracking(nick){try{for(const k of Object.keys(localStorage))if(k==='ryu-quest-tracking-v1'||k.startsWith('ryu-quest-tracking-v1:'+nick+':'))localStorage.removeItem(k);}catch{}}
 try{if(saved&&localStorage.getItem(QUEST_RESET_FLAG)==='1'){saved=resetQuestProgress(saved);localStorage.setItem(SAVE,JSON.stringify(saved));clearQuestTracking(saved.nickname);}localStorage.removeItem(QUEST_RESET_FLAG);}catch{}
 try{if(saved&&saved.nickname==='류현상'&&saved.questResetMark!==QUEST_RESET_MARK){saved=resetQuestProgress(saved);saved.questResetMark=QUEST_RESET_MARK;localStorage.setItem(SAVE,JSON.stringify(saved));clearQuestTracking(saved.nickname);}}catch{}

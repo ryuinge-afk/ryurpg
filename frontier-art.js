@@ -10,8 +10,7 @@ window.RYU_FRONTIER_ART=(()=>{
  const meadowY=x=>45+Math.sin((x+1600)/3200*Math.PI*2)*110,square={x:0,y:250,rx:300,ry:125};
  const add=(region,sheet,cell,x,y,w,rx=0,ry=0)=>objects[region].push({sheet,cell,x,y,w,rx,ry});
  const road=(id,x,y)=>id==='grassland'?Math.abs(y-meadowY(x))<72:id==='oasis'?(Math.abs(y-60)<78||Math.abs(x)<80&&y>-170&&y<60||ellipse(x,y,square)):id==='star'?(Math.abs(x)<95&&y>100||Math.hypot(x/1.4,(y-210))<335||Math.abs(x)<530&&y>245&&y<575||Math.abs(y-80)<80&&Math.abs(x)<1100||Math.abs(y-500)<85&&Math.abs(x)>370&&Math.abs(x)<1120):id==='snow'?(Math.abs(y-110)<70||Math.abs(x-100)<75&&y>-670):Math.abs(y-(45+Math.sin((x+1600)/620)*75))<75||Math.abs(x-690)<75&&y>40&&y<510;
- // Desert caravan stop and oasis. Palms belong to the bank, never the water.
- add('desert','desert',2,950,-200,640,295,165);objects.desert[0].footY=-430;
+ // Desert caravan stop. (The oasis pond moved to 오아시스타운; the palms that stood on its bank stay.)
  add('desert','desert',0,690,375,395,148,52);add('desert','desert',1,1180,565,275,100,40);
  for(const [x,y,w]of [[650,-220,145],[610,-430,160],[1190,-250,150],[1260,-65,155],[1280,-450,130]])add('desert','desert',3,x,y,w,20,13);
  for(const [x,y]of [[460,460],[950,490],[1160,660]])add('desert','desert',8,x,y,125,42,19);
