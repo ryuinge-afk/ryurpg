@@ -54,7 +54,7 @@ window.createCouplePanel = (root, online, options={}) => {
       if(pair.acceptedAt){
         const ring=pair.rings?.[uid],partnerRing=pair.rings?.[peer];
         content+='<section class="couple-ring"><img src="assets/couple-home/ring.png" alt="커플 반지"><div><b>이름을 새긴 커플 반지</b><p>전용 슬롯 · 거래 불가 · 능력치 보정 없음</p><form data-couple-form="ring"><label>각인할 이름 <input name="engraving" maxlength="6" pattern="[가-힣]{2,6}" required value="'+esc(ring?.engraving||name(peer))+'"></label><button type="submit">각인 · 착용</button></form>'+(ring?'<p>내 반지: '+esc(ring.engraving)+' · '+(ring.equipped?'착용중':'미착용')+'</p>'+btn(ring.equipped?'반지 해제':'반지 착용','ringToggle'):'')+'<p>상대 반지: '+(partnerRing?esc(partnerRing.engraving)+' · '+(partnerRing.equipped?'착용중':'미착용'):'아직 없음')+'</p></div></section>';
-        content+=marriedAt?btn('우리 신혼집 입장','home')+'<p>달빛·서울 아파트 로비에서 입장 · 같은 채널에서 만나야 합니다.</p>':'<p>결혼 완료 후 공동 신혼집이 열립니다.</p>';
+        content+=marriedAt?btn('우리 신혼집 입장','home')+'<p>달빛 빌라·서울 아파트 로비에서 입장 · 같은 채널에서 만나야 합니다.</p>':'<p>결혼 완료 후 공동 신혼집이 열립니다.</p>';
       }
       content += btn(marriedAt?'이혼하기':pair.acceptedAt?'커플 해제':'요청 취소','end');
     }

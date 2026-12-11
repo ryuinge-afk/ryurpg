@@ -14,14 +14,17 @@ window.RYU_ERA_VILLAGES=(()=>{
  const pine='world/tree-pine.png',rock='world/rock-cluster.png';
  const maple=sprite('joseon','maple'),jars=sprite('joseon','onggi');
  const entrance={x:1420,y:trailY};
+ // v319: 솔바람 고을's only road now enters from the south, below 마법의 문, from 솔모래길 2.
+ // 추억 골목 is reached only by 마법의 문 or 귀환 주문서 for now, so the two villages no longer share a road.
+ const south={x:-342,y:790};
  const routes={
-  joseon:[{x:-1548,y:trailY,to:'oasis',atlasView:'oasis',name:'오아시스타운'},
-   {x:1548,y:trailY,to:'retro',atlasView:'retro',name:names.retro}],
-  retro:[{x:-1548,y:trailY,to:'joseon',atlasView:'joseon',name:names.joseon},{x:1548,y:trailY,to:'seoul',atlasView:'seoul',name:'서울 2026'}]
+  joseon:[{x:-342,y:850,side:'S',to:'sol2',atlasView:'sol2',name:'솔모래길 2'}],
+  retro:[{x:1548,y:trailY,to:'seoul',atlasView:'seoul',name:'서울 2026'}]
  };
  const paths={
   joseon:[
-   [148,[[-1680,trailY],[-1160,trailY],[-780,15],[-370,92],[130,92],[535,45],[1080,trailY],[1680,trailY]]],
+   [148,[[-1400,trailY],[-1160,trailY],[-780,15],[-370,92],[130,92],[535,45],[1080,trailY],[1380,trailY]]],
+   [104,[[-190,92],[-215,200],[-300,262],[-342,330],[-342,1100]]],
    [104,[[-780,15],[-730,-125],[-625,-350]]],
    [112,[[130,92],[125,-130],[185,-315]]],
    [104,[[535,45],[600,230],[820,490],[1170,515]]],
@@ -47,9 +50,11 @@ window.RYU_ERA_VILLAGES=(()=>{
 
  const residents={
   joseon:[
-   {id:'yul',name:'서리 율',x:222,y:-193,words:'장날마다 정자에서 들리던 가락이 있소. 악보에는 남지 않아도, 누군가는 그 첫 장단을 기억할 거요.'},
+   {id:'yul',name:'좌수 기필',x:222,y:-193,words:'장날마다 정자에서 들리던 가락이 있소. 악보에는 남지 않아도, 누군가는 그 첫 장단을 기억할 거요.'},
    {id:'bunok',name:'주모 분옥',x:-777,y:-95,words:'모래길을 지나왔으면 목부터 축여야지요. 장날엔 손님들 노랫소리가 담장을 넘어 저잣거리까지 울렸답니다.'},
-   {id:'doam',name:'옹기장이 도암',x:799,y:-132,words:'옹기 속 빈 곳은 소리를 오래 품습니다. 이 장단도 물레를 돌리다 처음 흥얼거렸지요.'}
+   {id:'doam',name:'옹기장이 도암',x:799,y:-132,words:'옹기 속 빈 곳은 소리를 오래 품어요. 이 장단도 물레를 돌리다 처음 흥얼거렸어요.'},
+   // v319: 솔바람 고을의 젊은 대장장이. 제작·합성·판매 목록은 따로 정해서 붙인다.
+   {id:'dami',name:'대장장이 담이',x:-353,y:-206,words:'쇠는 달궈졌을 때 두드려야 해요. 연장이든 무기든 손볼 게 있으면 언제든 들러 주세요.'}
   ],
   retro:[
    {id:'taesik',name:'음반점 태식',x:-750,y:-120,words:'테이프가 늘어지면 연필로 천천히 감았죠. 닳은 테이프에서 뜻밖에 오래된 노래가 들릴 때가 있어요.'},
@@ -63,17 +68,21 @@ window.RYU_ERA_VILLAGES=(()=>{
   objects[id].push({file,x,y,w,depth,foot:w*.42,name,note});
  }
  function prop(id,file,x,y,w,foot=0,depth=0){objects[id].push({file,x,y,w,foot,depth});}
- building('joseon','office',190,-265,380,122,'관아','서리 율이 고을의 가락을 찾고 있습니다.');
+ building('joseon','office',190,-265,380,122,'관아','좌수 기필이 고을의 가락을 찾고 있습니다.');
  building('joseon','tavern',-725,-165,330,100,'장터 주막','주모 분옥이 장날 이야기를 들려줍니다.');
  building('joseon','kiln',835,-203,330,105,'옹기 공방','옹기장이 도암의 작업터입니다.');
  building('joseon','pavilion',780,404,340,117,'솔바람 정자','고을 사람들이 모여 가락을 나누던 곳입니다.');
+ // v319: 주막과 관아 사이 빈터의 대장간.
+ building('joseon','forge',-390,-250,290,88,'대장간','대장장이 담이의 작업터입니다.');
  building('joseon','stall',-805,480,260,82,'저잣거리','쌀가마니와 제철 과일을 내놓은 장터입니다.');
- for(const [x,y,w] of [[-1390,-213,247],[-440,-295,260],[475,-365,290],[1260,-195,300],[-906,344,205],[1135,390,290],[-1170,706,290],[230,660,266]])prop('joseon',sprite('joseon','maple-wall'),x,y,w,w*.43,50);
+ for(const [x,y,w] of [[-1390,-213,247],[1200,790,260],[475,-365,290],[1260,-195,300],[-906,344,205],[1135,390,290],[-1170,706,290],[230,660,266]])prop('joseon',sprite('joseon','maple-wall'),x,y,w,w*.43,50);
  for(const [x,y,w] of [[-1470,-182,160],[-1240,260,168],[-455,410,146],[355,453,165],[1235,660,170],[1405,230,175]])prop('joseon',maple,x,y,w,23,22);
  for(const [x,y,w] of [[-1450,680,175],[-850,740,215],[-110,565,170],[500,665,176],[1480,-345,176],[-825,-460,181],[20,-470,173],[945,-435,177]])prop('joseon',pine,x,y,w,23,25);
- for(const [x,y,w] of [[675,-210,83],[1040,-175,80],[-950,506,75],[-607,-135,77],[-255,225,72],[950,525,85],[338,-34,78]])prop('joseon',jars,x,y,w,w*.35,23);
- for(const [x,y] of [[-1440,130],[-1260,580],[-1160,-355],[-335,598],[305,620],[990,730],[1420,500]])prop('joseon',rock,x,y,100,30,24);
- for(const [x,y,w] of [[-1350,91,102],[1390,93,105]])prop('joseon',sprite('joseon','jangseung'),x,y,w,w*.36,25);
+ for(const [x,y,w] of [[675,-210,83],[1040,-175,80],[-950,506,75],[-607,-135,77],[-470,330,72],[950,525,85],[338,-34,78]])prop('joseon',jars,x,y,w,w*.35,23);
+ for(const [x,y] of [[-1440,130],[-1260,580],[-1160,-355],[-30,700],[305,620],[990,730],[1420,500]])prop('joseon',rock,x,y,100,30,24);
+ // v319: one pair either side of the south road (centre -342, 104 wide), mirrored, clear of the road and its verge.
+ for(const [x,flip] of [[-342-128,false],[-342+128,true]]){prop('joseon',sprite('joseon','jangseung'),x,690,118,118*.36,25);if(flip)objects.joseon.at(-1).flip=true;}
+ prop('joseon',maple,1490,-20,165,23,22);prop('joseon',pine,-1490,10,160,23,25);
  for(const [x,y,w] of [[-931,457,139],[-845,237,151],[310,-113,144],[422,234,138],[1115,450,132]])prop('joseon',sprite('joseon','drying-rack'),x,y,w,w*.42,38);
  for(const [x,y,w] of [[-235,-62,155],[-38,-151,160],[263,286,152],[933,205,156]])prop('joseon',maple,x,y,w,20,18);
  building('retro','records',-725,-196,335,122,'달빛 음반점','태식이 오래된 카세트테이프를 보관하고 있습니다.');
@@ -99,6 +108,23 @@ window.RYU_ERA_VILLAGES=(()=>{
  prop('retro',detail('retro','cart'),-509,200,168,70,53);
  prop('retro',detail('retro','dalgona'),386,226,165,68,57);
  building('retro','school',630,347,292,83,'학교 옆 골목','수업이 끝나면 아이들이 딱지치기를 하는 곳입니다.',detail('retro','school'));
+ // v319: 솔바람 고을 has no sky any more. The strip above the houses (y -900 to -560) gets a border of pines, maples and
+ // walls on the top edge (feet in the last unwalkable band) and a few trees and rocks in front, clear of the creek,
+ // the roads and anything already standing; the south edge below the 장승 gets a little planting either side of the road.
+ {
+  const r=n=>{const v=Math.sin(n*57.913+3.71)*43758.5453;return v-Math.floor(v);};
+  const onPath=(x,y)=>paths.joseon.some(([w,pts])=>pts.some(([bx,by],i)=>{if(!i)return false;const [ax,ay]=pts[i-1],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return (x-ax-dx*t)**2+(y-ay-dy*t)**2<(w/2+30)**2;}));
+  const clear=(x,y,pad)=>Math.abs(x-creekX(y))>125&&!onPath(x,y)&&!objects.joseon.some(o=>Math.abs(x-o.x)<(o.foot||o.w*.3)+pad&&y>o.y-(o.name?o.w*.62:o.depth+30)-pad&&y<o.y+pad);
+  for(let i=0,x=-1560;x<=1570;i++,x+=110+r(i)*60){
+   const y=-806-r(i*3+1)*30;if(!clear(x,y,10))continue;const k=i%5;
+   if(k===2)prop('joseon',sprite('joseon','maple-wall'),x,y,250,0,0);else prop('joseon',k===0||k===3?pine:maple,x,y,k===0||k===3?165:175,0,0);
+  }
+  for(let i=0;i<46;i++){
+   const x=-1480+r(i*2+40)*2960,y=-770+r(i*2+41)*190;if(!clear(x,y,55))continue;const k=i%4;
+   if(k===0||k===2)prop('joseon',maple,x,y,160,20,18);else if(k===1)prop('joseon',pine,x,y,155,23,25);else prop('joseon',rock,x,y,88,26,22);
+  }
+  for(const [x,w] of [[-560,160],[-124,160]])prop('joseon',maple,x,840,w,20,18);
+ }
  const activities=[arcade,...residents.retro.filter(npc=>npc.activity)];
  const bridgeArt=detail('joseon','bridge');
  const mapFiles=id=>[...new Set([...groundFiles[id],...objects[id].map(o=>o.file),...(id==='joseon'?[bridgeArt]:[kidFrames[0]])])];
@@ -118,8 +144,12 @@ window.RYU_ERA_VILLAGES=(()=>{
    return (x-ax-dx*t)**2+(y-ay-dy*t)**2<(width/2)**2;
   }));
  }
+ // v319: 장터 주막 아궁이 (솔바람 고을): cooking spot beside 주모 분옥.
+ const agungi={x:-640,y:-70,w:96};
  function blocked(id,x,y){
-  if(x< -1575||x>1575||y< -560||y>745)return true;
+  // v319: 솔바람 고을 has no sky any more; the ground reaches the top and bottom edges.
+  if(x< -1575||x>1575||y<(id==='joseon'?-785:-560)||y>(id==='joseon'?875:745))return true;
+  if(id==='joseon'&&Math.abs(x-agungi.x)<38&&y>agungi.y-22&&y<agungi.y+6)return true;
   if(id==='joseon'&&Math.abs(x-creekX(y))<58&&!onBridge(y))return true;
   if(id==='retro'&&Math.abs(x-kids.x)<64&&Math.abs(y-kids.y)<18)return true;
   return objects[id].some(o=>o.foot&&Math.abs(x-o.x)<o.foot+7&&y>o.y-o.depth-7&&y<o.y+7)
@@ -246,15 +276,16 @@ window.RYU_ERA_VILLAGES=(()=>{
    for(let i=0;i<6;i++){b.fillStyle='#e2dac293';b.fillRect(865+i*10,-43,5,85);}
    schoolMarkings(b);
   }else creek(b,earth,accent);
-  const horizon=b.createLinearGradient(0,-900,0,-570);
-  horizon.addColorStop(0,retro?'#524b46':'#775837');horizon.addColorStop(1,'#38291800');
-  b.fillStyle=horizon;b.fillRect(-1600,-900,3200,330);b.restore();
+  if(retro){const horizon=b.createLinearGradient(0,-900,0,-570);
+  horizon.addColorStop(0,'#524b46');horizon.addColorStop(1,'#38291800');
+  b.fillStyle=horizon;b.fillRect(-1600,-900,3200,330);}b.restore();
   if(cv){groundCache.set(id,cv);c.drawImage(cv,-1600,-900);}
  }
  function scenery(c,image,o){
   const im=image(o.file);
   if(!im?.naturalWidth)return;
   const h=o.w*im.naturalHeight/im.naturalWidth;
+  if(o.flip){c.save();c.translate(o.x,o.y);c.scale(-1,1);c.drawImage(im,-o.w/2,-h,o.w,h);c.restore();return;}
   c.drawImage(im,o.x-o.w/2,o.y-h,o.w,h);
  }
  function portraitFile(id,o){return o.activity?detail(id,o.id):sprite(id,o.id);}
@@ -284,6 +315,6 @@ window.RYU_ERA_VILLAGES=(()=>{
   for(const o of [...objects[id]].sort((a,b)=>a.y-b.y))scenery(c,image,o);
   if(id==='retro')drawKids(c,image,0);
  }
- return {has,names,skyline,sunset,entrance,desertGate,routes,objects,residents,activities,kids,creekX,creekSurface,drawKids,steam,mapFiles,files:[...new Set(files)],points:allPoints,road,blocked,ground,scenery,resident,portraitFile,map};
+ return {agungi,south,has,names,skyline,sunset,entrance,desertGate,routes,objects,residents,activities,kids,creekX,creekSurface,drawKids,steam,mapFiles,files:[...new Set(files)],points:allPoints,road,blocked,ground,scenery,resident,portraitFile,map};
 })();
 

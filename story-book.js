@@ -48,8 +48,14 @@ window.createStoryBook=function(api,old={}){
   for(const q of api.journeyRows?.()||[]){
    if(journalTab==='complete'?q.state!=='complete':q.state==='complete')continue;
    visible++;const entry=document.createElement('article');entry.className='story-main-quest';entry.dataset.state=q.state;
-   para(entry,'small',(q.label||'마을 여정')+' · '+(q.state==='complete'?'완료':q.state==='locked'?'Lv.20부터':'진행 중'));para(entry,'h3',q.title);para(entry,'p',q.where);
-   if(q.note)para(entry,'p',q.note);if(q.progress)para(entry,'p',q.progress.join(' / '));
+   para(entry,'small',(q.label||'마을 여정')+' · '+(q.state==='complete'?'완료':q.state==='locked'?'Lv.20부터':q.state==='available'?'진행 가능':'진행 중'));para(entry,'h3',q.title);para(entry,'p',q.where);
+   // v319: 설명·목표·보상을 NPC 퀘스트 창처럼 나눠서 보여 준다 (서브 퀘스트 탭과 같은 이름표).
+   let goals=q.goals,rewards=q.rewards,about=q.desc||'';
+   if(!goals){let text=String(q.note||'');const cut=text.match(/^(.*?)\s*·\s*((?:보상|EXP)\b.*|보상.*)$/);if(cut){text=cut[1];rewards=[...(rewards||[]),cut[2].replace(/^보상\s*/,'').replace(/^EXP\s*([\d,]+)/,(m,n)=>'경험치 '+Number(n.replace(/,/g,'')).toLocaleString('ko-KR'))];}goals=text?[text]:[];}
+   const part=(label,text)=>{if(!text)return;const p=para(entry,'p','');p.className='entry-note entry-part';const tag=document.createElement('span');tag.className='entry-label';tag.textContent=label;p.append(tag,document.createTextNode(text));};
+   if(q.state!=='complete'){part('설명',about);part('목표',(goals||[]).join(' · '));part('보상',(rewards||[]).join(' · '));}
+   else if(q.note)para(entry,'p',q.note);
+   if(q.progress&&q.state!=='available')para(entry,'p',q.progress.join(' / '));
    if(q.state==='active'&&api.trackButton)entry.append(api.trackButton({key:q.key,category:'main',name:q.title,owner:q.where,detail:q.note,done:q.progress[0],total:q.progress[1],active:true}));
    r.append(entry);
   }

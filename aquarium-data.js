@@ -23,13 +23,15 @@ window.RYU_AQUATIC=(()=>{
  ];
  const RANK=['흔함','고급','희귀','영웅','전설'],catchable=Object.fromEntries(SPECIES.map(r=>[r[0],r]));
  const newArt={shrimp:1,crayfish:1,bass:1,koi:1,moonSalmon:1};
+ // v319: 민물새우 and 민물가재 were redrawn like the other fish items (Higgsfield); the version keeps old copies out of the cache.
+ const REDRAWN={shrimp:319,crayfish:319};
  for(const [id,name] of Object.entries(groups).flatMap(([,rows])=>rows))if(catchable[id])catchable[id].legacyName=name;
  // Older regional species stay valid as items (bags and tanks keep them), they just no longer bite.
  const legacy=Object.entries(groups).flatMap(([region,rows])=>rows.map(([id,name],i)=>catchable[id]?null:({id,name,region,rarity:rarities[i],weight:weights[i],value:values[i],price:values[i],width:.32-i*.025,speed:.8+i*.075,image:'aquarium-v1/'+id+'.png',legacy:true}))).filter(Boolean);
  const base=id=>RYU_FISH.find(f=>f.id===id)||RYU_XMAS_FISH.find(f=>f.id===id);
  const species=SPECIES.map(([id,name,rarity,weight,price,size,only])=>{const b=base(id)||{},r=RANK.indexOf(rarity);
   return {...b,id,name,rarity,weight,price,value:price,size,only:only||null,region:only||'fresh',width:Math.max(.16,Math.min(.34,.14+size[1]/500)),speed:.8+r*.1,
-   ...(b.id?{}:{image:'aquarium-v1/'+id+'.png'})};});
+   ...(b.id?{}:{image:'aquarium-v1/'+id+'.png'+(REDRAWN[id]?'?v='+REDRAWN[id]:'')})};});
  const added=[...species.filter(f=>!base(f.id)),...legacy];
  const pools=Object.fromEntries(['pond','ice','star','seollal','oasis'].map(mode=>[mode,species.filter(f=>!f.only||f.only===mode)]));
  const fish=[...species,...RYU_FISH.filter(f=>!catchable[f.id]).map(f=>({...f,region:'pond',legacy:true})),...RYU_XMAS_FISH.filter(f=>!catchable[f.id]).map(f=>({...f,region:'ice',legacy:true})),...legacy];

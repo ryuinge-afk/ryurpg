@@ -20,8 +20,8 @@ window.RYU_RETRO_SCHOOL=(()=>{
    {id:'vendor',x:-180,y:653,name:'병아리 장수 복례',note:'병아리 펫을 1,000골드에 분양합니다.'},
    {x:245,y:195,name:'운동장',note:'정문 안쪽의 모래 운동장입니다.'}
   ],
-  schoolAnnex:[{id:'exit',x:0,y:466,name:'뒷문으로 나가기',portal:true,atlasView:'school'}],
-  schoolNight:[{id:'exit',x:0,y:530,name:'운동장으로 나가기',portal:true,atlasView:'school'}]
+  schoolAnnex:[{id:'exit',x:0,y:466,name:'나가기',portal:true,atlasView:'school'}],
+  schoolNight:[{id:'exit',x:0,y:530,name:'나가기',portal:true,atlasView:'school'}]
  };
  const npcs=[
   {id:'prefect',x:147,y:456,name:'선도부 준호',line:'정문에서 뛰면 위험해요. 수업이 끝나면 현관 앞은 비워 주세요.'},

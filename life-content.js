@@ -124,7 +124,7 @@ window.createLifeContent=function(api,old){
   else if(action==='water'){if(!p||p.watered)return false;if(!api.exchange({waterBottle:1},{emptyBottle:1})){note('물병과 빈 병을 받을 가방 공간이 필요합니다.');return false;}p.watered=true;p.readyAt=now()+crops[p.crop].time;note('물을 주었습니다. '+crops[p.crop].name+'이 자라기 시작합니다.');}
   else if(action==='harvest'){if(!ready(p))return false;state.plots[i]=null;const n=3+(Math.random()<(level('farm')-1)*.03?1:0);for(let k=0;k<n;k++)api.drop(p.crop,beds[i].x-20+k*17,beds[i].y+24);skill('farm',10);}
   else return false;
-  api.stop();api.sound();persist();return true;
+  api.stop();api.sound();persist();api.farmed?.(action,action==='plant'?crop:p?.crop);return true;
  }
  function interact(){if(shown||gather||!api.canOpen())return false;const n=nearest();if(!n)return false;if(n.kind==='life-bench')open('craft');else if(n.kind==='life-plot'){const p=state.plots[n.id];if(!p)openPicker(n.id);else if(!p.watered)plotAction('water',n.id);else if(ready(p))plotAction('harvest',n.id);else note(crops[p.crop].name+' 성장 중 · '+duration(p.readyAt-now())+' 남음');}else startGather(n.id);return true;}
  function startGather(id){if(gather||shown||!api.started()||!api.canOpen())return false;const n=nodes.find(v=>v.id===id);if(!n||!near(n,68)||api.canReach&&!api.canReach(n))return false;if(state.cooldowns[id]>now()){note('새싹이 다시 자라고 있습니다.');return false;}api.stop();gather={id,start:now(),end:now()+Math.max(700,(n.seconds||1.4)*1000-(level('gather')-1)*80)};$('#lifeGather span').textContent=name(n.item)+' 채집 중';$('#lifeGather').hidden=false;return true;}

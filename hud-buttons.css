@@ -48,3 +48,6 @@ html[data-touch-hud] [data-hud-keycap]::before,html[data-touch-hud] .menu-key,ht
  [data-hud-keycap]::before,#hud .menu-key,#regionalMap .minimap-key{display:none!important}
 }
 
+
+/* v319: the item count sits inside the round slot (upper right of the icon), not past its edge. */
+.actions .consume-shortcut em{right:17%!important;bottom:auto!important;top:23%!important;line-height:1}

@@ -4,7 +4,7 @@ window.RYU_MONSTER_CARDS=(()=>{
  const freeze=Object.freeze;
  let records=freeze([]),mapLookup=null;
  const locations={
-  village:['달빛 마을',0],moon:['달빛 초원',10],desert:['노을 모래길',11],
+  village:['달빛 마을',0],moon:['달빛 초원',10],desert:['노을 모래길',11],sol1:['솔모래길 1',5],sol2:['솔모래길 2',5],
   'ice:blizzard':['눈보라 갈림길',16],'seollal:field':['달맞이 들녘',4],
   schoolAnnex:['미지의 숲',17],schoolNight:['밤의 은빛중학교',18]
  };
@@ -13,6 +13,11 @@ window.RYU_MONSTER_CARDS=(()=>{
  const traits={
   mossSlime:['보','달빛 마을 숲에 사는 온순한 슬라임. 등에 자란 이끼와 고사리로 풀숲에 몸을 숨긴다.'],
   scorpion:['가위','노을 모래길의 뜨거운 모래 속에 숨어 사는 전갈. 단단한 집게로 지나가는 상단을 위협한다.'],
+  desertFox:['가위','사막 끝자락의 모래언덕을 누비는 여우. 커다란 귀로 발소리를 듣고 순식간에 달려들어 문다.'],
+  mangtae:['바위','말 안 듣는 아이를 망태에 담아 간다는 할아버지. 지팡이를 휘두르고, 망태를 열어 잠이 쏟아지게 한다.'],
+  pondFrog:['보','솔모래길 웅덩이에 모여 사는 개구리. 떼 지어 우는 소리를 멀리까지 날려 보낸다.'],
+  frogKing:['보','시끄럽게 울다가 명령서를 받았다는 개구리들의 왕. 한쪽 눈에 안대를 하고 노란 왕복을 입었다. 울음을 날리고 땅을 내리쳐 주변을 흔든다.'],
+  tiger:['가위','사람이 되고 싶어 한복을 차려입은 호랑이. 가까이 오면 손톱으로 할퀴고, 멀리 있으면 단숨에 달려든다.'],
   slime:['보','별빛을 머금은 물방울이 모여 태어난 슬라임. 밤이 되면 몸속의 별가루가 반짝인다.'],
   rabbit:['가위','달빛 아래 초원을 뛰노는 토끼. 겁이 많아 사람을 보면 재빨리 달아난다.'],
   spirit:['보','반딧불이 모여 생긴 작은 정령. 멀리서 빛 구슬을 날려 다가오는 이를 쫓아낸다.'],
@@ -52,7 +57,9 @@ window.RYU_MONSTER_CARDS=(()=>{
   if(area==='guild'&&scene==='raid')return ['잊힌 합주당 · '+raidRooms[Number(stage)-1],0];
   return locations[map]||mapLookup?.(map);
  }
- function profile(map,maxHp){
+ function profile(map,maxHp,kind){
+  // v319: 카드의 체력도 몬스터 강하기 설정(monster-balance.js)의 배율을 곱한 실제 값.
+  if(kind&&window.RYU_MONSTER_BALANCE)maxHp=RYU_MONSTER_BALANCE.hp(map,kind,maxHp);
   const [label,emblem]=location(map);
   return freeze({map,label,habitat:label,emblem,maxHp,championMaxHp:maxHp*window.RYU_CHAMPIONS.rules.hpMultiplier});
  }
@@ -73,10 +80,16 @@ window.RYU_MONSTER_CARDS=(()=>{
  function initialize(dungeonTypes){
   if(records.length)return records;
   const moon=window.MOON_TYPES,cave=window.RYU_ICE_CAVE_STATS,school=window.RYU_RETRO_SCHOOL.mobs;
-  const single=(id,data,map,options)=>add(id,data.name,[profile(map,data.hp)],options);
+  const single=(id,data,map,options,kind=id)=>add(id,data.name,[profile(map,data.hp,kind)],options);
   // Card numbers (No.1, No.2 …) follow this order, which is the journey route: 달빛 마을, 노을 모래길, 초원갈림길 …
   single('mossSlime',{name:'이끼 슬라임',hp:55},'village');
   single('scorpion',{name:'모래 전갈',hp:96},'desert');
+  // v319: 솔모래길 1·2 (between 오아시스타운 and 솔바람 고을).
+  single('desertFox',moon.desertFox,'sol1');
+  single('mangtae',moon.mangtae,'sol1',{attackNote:'지팡이를 휘두르고, 가까이 오면 망태를 열어 잠들게 합니다.'});
+  single('pondFrog',moon.pondFrog,'sol2',{attackType:'원거리'});
+  single('frogKing',{name:window.RYU_SOL_MOBS.KING,hp:moon.pondFrog.hp*window.RYU_CHAMPIONS.rules.hpMultiplier},'sol2',{attackType:'원거리',attackNote:'떼창 개구리의 필드 보스로 나타납니다. 울음을 날리고, 땅을 내리쳐 범위 공격을 합니다.'});
+  single('tiger',moon.tiger,'sol2',{attackNote:'가까이에서는 손톱으로 할퀴고, 멀리서는 달려듭니다.'});
   for(const id of ['slime','rabbit','spirit','mushroom','golem']){
    const options=id==='spirit'?{attackType:'원거리'}:id==='rabbit'?{attackNote:'일반 달토끼는 도망칩니다. 챔피언은 가까이에서 공격합니다.'}:id==='mushroom'?{attackNote:'가까운 거리에서 수면 포자를 퍼뜨립니다.'}:undefined;
    single(id,{...moon[id],...(window.RYU_MOON_FIELD_STATS?.[id]||{})},'moon',options);
@@ -85,7 +98,7 @@ window.RYU_MONSTER_CARDS=(()=>{
   for(const [id,kind,stages,qualifier,attackType]of [
    ['caveFox','snowFox',[1,2,3],'얼음동굴','근거리'],['caveCrab','iceCrab',[1,2,3],'얼음동굴','근거리'],
    ['frostWisp','frostWisp',[2,3],'','원거리'],['glacierGuard','glacierGuard',[3],'','원거리']
-  ])add(id,moon[kind].name,stages.map(n=>profile('ice:cave:'+n,cave[kind].hp)),{qualifier,attackType});
+  ])add(id,moon[kind].name,stages.map(n=>profile('ice:cave:'+n,cave[kind].hp,kind)),{qualifier,attackType});
   for(const id of ['pouchImp','riceSpirit','drumGoblin'])single(id,moon[id],'seollal:field');
   for(const id of ['rootBeast','sporeWraith','mossGuardian'])single(id,school[id],'schoolAnnex');
   for(const id of ['girl','shade','echo'])single(id,school[id],'schoolNight');
@@ -110,6 +123,7 @@ window.RYU_MONSTER_CARDS=(()=>{
   const placed=bySpecies.get(m.definition?.id||m.spawnPoint?.monster);
   if(placed)return placed;
   const map=m.spawnMap||String(scene),kind=m.kind||m.type?.voice||byDungeonName.get(m.type?.name);
+  if(window.RYU_SOL_MOBS?.royal(m))return bySpecies.get('frogKing');
   if(kind==='conductor'&&m.boss)return bySpecies.get(m.guildRaid||map.startsWith('guild:raid:')?'raidConductor':'conductorBoss');
   if((kind==='snowFox'||kind==='iceCrab')&&/^ice[:-]cave(?:[:-]|$)/.test(map))return bySpecies.get(kind==='snowFox'?'caveFox':'caveCrab');
   return bySpecies.get(kind)||null;

@@ -68,7 +68,7 @@ window.RYU_SAMPLE_CUES=(()=>{
   'janggu-left':'drum-low','janggu-right':'drum-high','festival-tick':'tick'};
  return (kind,job='vocalist',variant=-1)=>{
   if(kind==='hurt')return job==='female'?'hurt-female':'hurt-male';
-  if(kind==='defeat')return ({mossSlime:'defeat-mossSlime-v2',scorpion:'defeat-scorpion-v2'})[job]||'defeat-'+job;
+  if(kind==='defeat')return ({mossSlime:'defeat-mossSlime-v2',scorpion:'defeat-scorpion-v2',desertFox:'defeat-snowFox',mangtae:'defeat-drumGoblin',pondFrog:'defeat-slime',tiger:'defeat-rootBeast'})[job]||'defeat-'+job;
   if(kind==='attack')return job==='rock'?'swing-heavy':job==='rnb'?'swing-light':'swing';
   if(kind==='skill'){
    if(variant===2)return cast[job]?'burst-'+job:'voice-wave';

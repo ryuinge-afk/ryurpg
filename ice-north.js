@@ -31,15 +31,15 @@ window.createIceNorth=function(api,old={},travel){
  function points(scene=state.scene){
   if(scene==='blizzard')return[{x:0,y:825,name:'서리 갈림길',portal:true,atlasView:'snow'},{x:0,y:-755,name:'얼음 마을',portal:true,atlasScene:'village'},{x:-1510,y:80,name:'서쪽 눈사태 · 통행 불가'},{x:1510,y:80,name:'동쪽 협곡 · 통행 불가'},...art.oreNodes.map(n=>({x:n.x,y:n.y+35,name:'빙하 광맥'}))];
   if(scene==='village')return[{x:0,y:825,name:'눈보라 갈림길',portal:true,atlasScene:'blizzard'},...Object.entries(art.doors).map(([id,v])=>({...v,name:{castle:'얼음성',forge:'대장간',cave:'얼음동굴'}[id],portal:true,atlasScene:id})),{...art.npcs.serin,name:'길잡이 세린',labelDy:-12},{x:525,y:275,name:'푸른 얼음다리',labelDy:12}];
-  if(scene==='castle'||scene==='forge'){const n=art.npcs[scene==='castle'?'elya':'bran'];return[{x:0,y:scene==='castle'?310:240,name:'얼음 마을',portal:true,atlasScene:'village'},{x:n.x,y:n.y,name:n.name}];}
-  return[{x:0,y:575,name:'얼음 마을로 나가기',portal:true,atlasScene:'village'},{x:0,y:-340,name:state.stage<3?'다음 구역':'수호자의 보물',portal:true}];
+  if(scene==='castle'||scene==='forge'){const n=art.npcs[scene==='castle'?'elya':'bran'];return[{x:0,y:scene==='castle'?310:240,name:'나가기',portal:true,atlasScene:'village'},{x:n.x,y:n.y,name:n.name}];}
+  return[{x:0,y:575,name:'나가기',portal:true,atlasScene:'village'},{x:0,y:-340,name:state.stage<3?'다음 구역':'수호자의 보물',portal:true}];
  }
  function nearest(portalsOnly=false){if(!active())return null;const scene=state.scene,candidates=[];
   for(const n of Object.values(art.npcs))if(n.scene===scene)candidates.push({...n,kind:n.id,label:'말 걸기',r:88});
   if(scene==='village')for(const[id,o]of Object.entries(art.doors))candidates.push({...o,kind:'iceDoor',scene:id,label:{castle:'얼음성 입장',forge:'대장간 입장',cave:'동굴 입장'}[id],r:75});
-  if(scene==='castle'||scene==='forge')candidates.push({x:0,y:scene==='castle'?310:240,kind:'iceExit',label:'마을로 나가기',r:65});
+  if(scene==='castle'||scene==='forge')candidates.push({x:0,y:scene==='castle'?310:240,kind:'iceExit',label:'나가기',r:65});
   if(scene==='blizzard')for(const n of art.oreNodes)candidates.push({...n,y:n.y+30,kind:'iceOre',label:'광석 채집',r:65});
-  if(scene==='cave'){candidates.push({x:0,y:575,kind:'iceExit',label:'마을로 나가기',r:70});if(caveCleared())candidates.push({x:0,y:-340,kind:state.stage<3?'iceNext':'iceChest',label:state.stage<3?'다음 구역':chestTaken?'마을로 귀환':'보물 열기',r:85});}
+  if(scene==='cave'){candidates.push({x:0,y:575,kind:'iceExit',label:'나가기',r:70});if(caveCleared())candidates.push({x:0,y:-340,kind:state.stage<3?'iceNext':'iceChest',label:state.stage<3?'다음 구역':chestTaken?'마을로 귀환':'보물 열기',r:85});}
   const n=candidates.filter(n=>(!portalsOnly||['iceDoor','iceExit','iceNext','iceChest'].includes(n.kind))&&near(n,n.r)).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0];return n?{...n,point:{x:n.x,y:n.y}}:null;
  }
  function panel(id,speech,title){close();dialog=id;api.clear();const n=art.npcs[id];$('#iceTitle').textContent=title||n.name;const eye=$('#icePanel .eyebrow');if(eye)eye.textContent=title?n.name:'빙하에 남은 노래';$('#icePortrait').src='assets/'+art.assets[id].file;$('#iceSpeech').textContent=speech;$('#iceContent').replaceChildren();$('#icePanel').classList.remove('hidden');}

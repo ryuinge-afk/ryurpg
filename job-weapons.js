@@ -1,9 +1,11 @@
 'use strict';
 window.RYU_JOB_WEAPONS = (() => {
+  // v319: 공격력은 메이플스토리처럼 곱하기로 들어간다 (총 공격력 1 ≈ 피해 1%, game.js derivedStats).
+  // starAttack: 대장장이 담이의 합성으로 별이 오를 때 붙는 공격력 (★2, ★3, ★4, ★5 누적). 새 등급은 한 줄만 더하면 된다.
   const grades = [
-    {name:'입문용', power:4, price:2000},
-    {name:'공연용', power:5, price:8000},
-    {name:'투어용', power:6, price:24000}
+    {name:'입문용', power:17, price:2000, starAttack:[2,4,7,10]},
+    {name:'공연용', power:26, price:8000, starAttack:[3,6,10,14]},
+    {name:'투어용', power:38, price:24000, starAttack:[4,8,13,20]}
   ];
   const families = {
     vocalist: [
@@ -42,7 +44,7 @@ window.RYU_JOB_WEAPONS = (() => {
     models.forEach(([name, desc], index) => {
       const id = 'stage' + job[0].toUpperCase() + job.slice(1) + (index + 1);
       const grade = grades[index];
-      items[id] = {slot:'무기', job, grade:grade.name, name, desc, power:grade.power, price:grade.price,
+      items[id] = {slot:'무기', job, grade:grade.name, name, desc, power:grade.power, starAttack:grade.starAttack, price:grade.price,
         imageFile:'job-weapons-v1/' + id + '.webp'};
     });
   }

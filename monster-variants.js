@@ -122,7 +122,9 @@ window.RYU_CHAMPIONS=(()=>{
   if(copyId===m.id){
    source(m);if(!original)templates.set(native,{spec:{...m},eligible});
   }else {m.sourceId=m.id;m.id=copyId;}
-  m.naturalX=m.x;m.naturalY=m.y;m.baseMax=m.max;m.baseDamage=m.damage;m.baseAggressive=!!m.aggressive;
+  // v319: 실제 체력·공격력은 몬스터 강하기 설정(monster-balance.js)의 맵별 배율을 곱한 값.
+  const strength=window.RYU_MONSTER_BALANCE?.rule(m.spawnMap,m.kind)||{hp:1,damage:1};
+  m.naturalX=m.x;m.naturalY=m.y;m.baseMax=Math.round(m.max*strength.hp);m.baseDamage=Math.round(m.damage*strength.damage*10)/10;m.baseAggressive=!!m.aggressive;
   return respawn(m,undefined,eligible,reserved);
  }
  function reconcile(map,mobs){

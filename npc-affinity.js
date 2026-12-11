@@ -32,7 +32,7 @@
     {id:'hangyeol',name:'낚시꾼 한결',aliases:['한결','angler'],location:'달빛 마을 · 낚시터',portrait:'assets/interiors/npc-1.png',favorites:['crucian','grilled'],
       greetingByStage:['물가에서는 잠깐 발소리를 낮춰 줘.','왔군. 오늘 물결은 잔잔해.','좋은 자리를 비워 뒀어. 곁에 앉아.','친구와 기다리면 입질이 없어도 괜찮지.','너와 함께한 하루가 가장 오래 기억에 남는 조과야.'],
       memory:'한결은 한 마리도 낚지 못한 날의 수첩을 보여 주었다. 그날 기록에는 물고기 대신 함께 웃은 친구들의 이름이 적혀 있었다.',quest:{name:'연못의 안부',cost:{anyFish:5},desc:'연못의 물고기를 살펴볼 수 있도록 아무 물고기나 5마리를 가져다 주세요.'}},
-    {id:'manager',name:'관리인',aliases:['아파트 관리인'],location:'달빛 아파트 · 로비',portrait:'assets/interiors/manager.png',favorites:['tea','woodPlank'],
+    {id:'manager',name:'관리인',aliases:['빌라 관리인'],location:'달빛 빌라 · 로비',portrait:'assets/interiors/manager.png',favorites:['tea','woodPlank'],
       greetingByStage:['어서 오세요. 로비를 이용하실 때는 천천히요.','오늘도 무사히 돌아오셨군요.','편히 쉬실 수 있게 복도를 정돈해 뒀어요.','친구가 오니 로비도 따뜻해지는군요.','어디를 다녀오든 이곳이 당신의 집이라는 걸 기억해요.'],
       memory:'관리인은 늦게 돌아올 주민을 위해 로비의 등 하나를 남겨 둔다. 오늘은 그 불빛 아래에서 함께 따뜻한 차를 마셨다.',quest:{name:'로비 화단의 돌',cost:{stone:3},desc:'무너진 화단 테두리를 고칠 작은 돌 3개를 가져다 주세요. 마을 바위를 두드리면 얻을 수 있어요.'}},
     {id:'yujin',name:'보컬 코치 유진',aliases:['유진'],location:'달빛 마을 · 연습실',portrait:'assets/interiors/npc-3.png',favorites:['waterBottle','herb'],
@@ -180,7 +180,7 @@
       const s=state[id];
       // An NPC without a request of their own (나디르: his work is 오아시스타운's trade quests).
       if(s&&!byId[id]?.quest)return {questUnlocked:false,questAccepted:false,questDone:false};
-      return s&&{questUnlocked:s.points>=40&&(s.questAccepted||api.questAllowed?.(id)!==false),questAccepted:s.questAccepted,questDone:s.questDone};
+      return s&&{questUnlocked:s.points>=40&&(s.questAccepted||api.questAllowed?.(id)!==false),questAccepted:s.questAccepted,questDone:s.questDone,points:s.points,cap:500};
     }
     function welcome(ids) {
       for(const id of ids)if(state[id])state[id].points=Math.max(40,state[id].points);

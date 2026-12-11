@@ -29,7 +29,9 @@ window.RYU_SUPPORT_SKILLS={
 window.createPlayerFeatures=function(api,old={}){
  const $=s=>document.querySelector(s),DAY=86400000,kstDay=(now=Date.now())=>Math.floor((now+9*3600000)/DAY);
  const claimed=Math.max(0,Math.min(30,Math.floor(Number(old.attendance?.claimed)||0))),lastDay=Math.floor(Number(old.attendance?.day)||0);
- const state={attendance:{claimed,day:lastDay,shownDay:Number(old.attendance?.shownDay)||0},title:null,titleAcquisitionVersion:1};
+ // v319: 7일 출석 체크 · 4주(28일). Kept apart from the old 30-day count; claiming opens with RYU_ATTENDANCE_OPEN.
+ const oldWeekly=old.attendance?.weekly||{},weekly={claimed:Math.max(0,Math.min(28,Math.floor(Number(oldWeekly.claimed)||0))),day:Math.floor(Number(oldWeekly.day)||0)};
+ const state={attendance:{claimed,day:lastDay,shownDay:Number(old.attendance?.shownDay)||0,weekly},title:null,titleAcquisitionVersion:1};
  const earned=old.titleAcquisitionVersion===1&&Array.isArray(old.ownedTitles)?old.ownedTitles:[];
  state.ownedTitles=[...new Set(earned.filter(id=>Object.hasOwn(RYU_TITLES,id)))];
  state.unreadTitles=[...new Set((Array.isArray(old.unreadTitles)?old.unreadTitles:[]).filter(id=>state.ownedTitles.includes(id)))];
@@ -38,7 +40,17 @@ window.createPlayerFeatures=function(api,old={}){
  const selectedTitles={...state.equippedTitles},titleScroll={suffix:0,prefix:0};
  let titleKind='suffix',modal=null,emotion=null;const newThisVisit=new Set();const buffs=new Map(),cooldowns=[0,0];
  const skills=window.RYU_SUPPORT_SKILLS;
- const rewards=Array.from({length:30},(_,i)=>({gold:1000+i*25,...(i===0?{item:'returnCrystal',count:1}:(i+1)%3===0?{item:(i+1)%9===0?'bakkas':'potion',count:2+Math.floor(i/6)}:{})}));
+ // Four weeks of seven days; every 7일 차 is the big one (펫 · 탈것).
+ const I=(id,n,name)=>({id,n,name});
+ const rewards=[
+  {gold:1000},{items:[I('potion',10,'회복약')]},{items:[I('manaPotion',10,'마나 회복약')]},{set:'버프 요리 세트',items:[I('baked',3,'구운 사과'),I('tea',3,'따뜻한 사과차')]},{gold:2000},{set:'회복액 세트',items:[I('herbTonic',5,'약초 회복액'),I('moonTonic',5,'달빛 회복액')]},{pet:'rabbit',art:'moonRabbit',name:'달토끼',kind:'펫'},
+  {gold:2000},{set:'회복 음료 세트',items:[I('pineTea',5,'솔잎차'),I('cactusJuice',5,'선인장 음료')]},{items:[I('grilled',5,'생선구이')]},{set:'주막 음식 세트',items:[I('gimbap',5,'김밥'),I('dongdongju',5,'동동주')]},{items:[I('dreamBox',3,'꿈의 상자')]},{items:[I('moonBandage',5,'달빛 응급붕대')]},{mount:'skateboard',name:'스케이트보드',kind:'탈것'},
+  {gold:3000},{set:'회복 음료 세트',items:[I('winterTea',5,'겨울 박하차'),I('starEssence',5,'별꽃 정수')]},{set:'버프 요리 세트',items:[I('baked',5,'구운 사과'),I('tea',5,'따뜻한 사과차'),I('grilled',5,'생선구이')]},{set:'주막 음식 세트',items:[I('radishBibimbap',5,'무생채비빔밥'),I('takju',5,'탁주')]},{items:[I('wishBottle',2,'소원 별병')]},{items:[I('starTea',5,'별가루 꿀차')]},{mount:'cloud',name:'구름',kind:'탈것'},
+  {gold:5000},{set:'명절 음식 세트',items:[I('tteokguk',5,'해오름 떡국'),I('sikhye',5,'살얼음 식혜'),I('yakgwa',5,'꽃모양 약과')]},{set:'든든한 식사 세트',items:[I('modeumGukbap',5,'모듬국밥'),I('yukhoe',5,'육회')]},{items:[I('twilightElixir',3,'황혼의 영약')]},{set:'회복 세트',items:[I('wakeCandy',5,'꿈깨는 사탕'),I('starTea',5,'별가루 꿀차')]},{set:'버프 요리 세트',items:[I('baked',10,'구운 사과'),I('tea',10,'따뜻한 사과차'),I('grilled',10,'생선구이')]},{mount:'flyingCarpet',name:'양탄자',kind:'탈것'}
+ ];
+ const rewardText=r=>r.gold?r.gold.toLocaleString('ko-KR')+' 골드':r.items?r.items.map(v=>v.name+' ×'+v.n).join(' · '):r.kind+' · '+r.name;
+ const attendanceOpen=()=>window.RYU_ATTENDANCE_OPEN===true;
+ let attendanceWeek=-1,attendancePick=-1;
  document.body.insertAdjacentHTML('beforeend','<section id="featurePanel" class="modal hidden" role="dialog" aria-modal="true"><div class="dialog-card feature-card"><button class="panel-close" aria-label="닫기">×</button><h2 id="featureHeading"></h2><div id="featureContent"></div></div></section><div id="supportSkills" class="support-skills hidden"><button data-support="0"><b></b><small></small></button><button data-support="1"><b></b><small></small></button></div>');
  const calendar=document.createElement('button');calendar.id='attendanceButton';calendar.className='attendance-calendar';calendar.innerHTML='<svg class="calendar-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="#f8edcd" stroke="#c7ad78" stroke-width="1.4"/><path d="M5 5h14a2 2 0 0 1 2 2v3H3V7a2 2 0 0 1 2-2Z" fill="#b65448"/><path d="M7 3v4M17 3v4" fill="none" stroke="#f4e4ba" stroke-width="1.8" stroke-linecap="round"/><g fill="#426153"><circle cx="7" cy="13" r="1"/><circle cx="12" cy="13" r="1"/><circle cx="17" cy="13" r="1"/><circle cx="7" cy="17" r="1"/><circle cx="12" cy="17" r="1"/><circle cx="17" cy="17" r="1"/></g></svg>';calendar.title='출석체크';calendar.setAttribute('aria-label','출석체크 열기');document.querySelector('#hud .tools').append(calendar);calendar.type='button';calendar.onclick=()=>{
   if(!api.canOpenCalendar())return;
@@ -47,17 +59,40 @@ window.createPlayerFeatures=function(api,old={}){
  };
  function autoAttendance(){const day=kstDay();if(state.attendance.shownDay===day||!api.started()||!api.canAutoOpen())return;state.attendance.shownDay=day;open('attendance');api.save();}
  const panel=$('#featurePanel'),body=$('#featureContent');function close(){modal=null;panel.classList.add('hidden');api.stop();}panel.querySelector('.panel-close').onclick=close;panel.onclick=e=>{if(e.target===panel)close();};
- function available(now=Date.now()){return state.attendance.claimed<30&&kstDay(now)>state.attendance.day;}
- function claim(now=Date.now()){if(!available(now)||!api.connected())return false;const r=rewards[state.attendance.claimed];if(!api.reward(r))return false;state.attendance.claimed++;state.attendance.day=kstDay(now);syncCalendar(now);api.save();api.toast(state.attendance.claimed+'일차 출석 보상을 받았습니다.');if(modal==='attendance')render();return true;}
- function open(id){api.stop();api.hideMenu();modal=id;panel.classList.remove('hidden');render();}
+ function available(now=Date.now()){const w=state.attendance.weekly;return attendanceOpen()&&w.claimed<rewards.length&&kstDay(now)>w.day;}
+ function claim(now=Date.now()){const w=state.attendance.weekly;if(!available(now)||!api.connected())return false;const i=w.claimed,r=rewards[i];if(!api.reward(r))return false;w.claimed++;w.day=kstDay(now);syncCalendar(now);api.save();api.toast((Math.floor(i/7)+1)+'주차 '+(i%7+1)+'일 차 출석 보상을 받았습니다.');if(modal==='attendance')render();return true;}
+ function open(id){api.stop();api.hideMenu();modal=id;if(id==='attendance'){attendanceWeek=-1;attendancePick=-1;}panel.classList.remove('hidden');render();}
  let attendanceConnection=false,attendanceViewDay=-1;
  function syncCalendar(now=Date.now()){
   const connected=api.connected();
   calendar.classList.toggle('menu-attention',api.started()&&connected&&available(now));
   if(modal==='attendance'&&(attendanceConnection!==connected||attendanceViewDay!==kstDay(now)))render();
  }
- function render(){body.scrollTop=0;panel.querySelector('.dialog-card').scrollTop=0;body.replaceChildren();body.className='';$('#featureHeading').textContent={attendance:'30일 출석체크',titles:'칭호',emotes:'감정표현',support:'보조 스킬'}[modal];
- if(modal==='attendance'){attendanceConnection=api.connected();attendanceViewDay=kstDay();const p=document.createElement('p');p.textContent='한국시간 매일 00:00 갱신 · 접속한 날 직접 보상 받기 · 빠진 날이 있어도 누적 진행';p.className='panel-note';body.append(p);const grid=document.createElement('div');grid.className='attendance-grid';rewards.forEach((r,i)=>{const b=document.createElement('button'),got=i<state.attendance.claimed;b.className=got?'claimed':'';b.innerHTML='<strong>'+(i+1)+'일</strong><span class="attendance-gold"><i></i>'+r.gold+'</span>'+(r.item?'<small>'+(r.item==='returnCrystal'?'귀환 주문서':r.item==='bakkas'?'박칵스':r.item==='potion'?'회복약':'별가루 꿀차')+' ×'+r.count+'</small>':'')+'<small>'+(got?'수령 완료':i===state.attendance.claimed?(available()?(attendanceConnection?'보상 받기':'접속 후 수령'):''):'')+'</small>';RYU_ITEM_ART.paint(b.querySelector('.attendance-gold i'),'coin');b.disabled=got||i!==state.attendance.claimed||!available()||!attendanceConnection;b.onclick=()=>claim();grid.append(b);});body.append(grid);}
+ function render(){body.scrollTop=0;panel.querySelector('.dialog-card').scrollTop=0;body.replaceChildren();body.className='';$('#featureHeading').textContent={attendance:'7일 출석 체크',titles:'칭호',emotes:'감정표현',support:'보조 스킬'}[modal];
+ if(modal==='attendance'){attendanceConnection=api.connected();attendanceViewDay=kstDay();body.className='attendance-week';
+  const w=state.attendance.weekly,next=Math.min(rewards.length-1,w.claimed),can=available()&&attendanceConnection;
+  if(attendanceWeek<0)attendanceWeek=Math.floor(next/7);
+  const tabs=document.createElement('div');tabs.className='attendance-tabs';tabs.setAttribute('role','tablist');
+  for(let k=0;k<4;k++){const t=document.createElement('button');t.type='button';t.textContent=(k+1)+'주차';t.setAttribute('role','tab');t.setAttribute('aria-selected',String(k===attendanceWeek));t.onclick=()=>{attendanceWeek=k;attendancePick=-1;render();};tabs.append(t);}
+  body.append(tabs);
+  const grid=document.createElement('div');grid.className='attendance-grid';
+  const icon=(src,n,big)=>{const f=document.createElement('span');f.className='attendance-icon'+(big?' big':'');if(src.art){RYU_ITEM_ART.paint(f,src.art);}else if(src.img){const im=document.createElement('img');im.src=src.img;im.alt='';im.draggable=false;f.append(im);}if(n){const b=document.createElement('b');b.textContent='×'+n;f.append(b);}return f;};
+  for(let d=0;d<7;d++){const i=attendanceWeek*7+d,r=rewards[i],got=i<w.claimed,today=can&&i===w.claimed,b=document.createElement('button');b.type='button';
+   b.className='attendance-day'+(d===6?' special':'')+(got?' claimed':'')+(today?' today':'')+(attendancePick===i?' picked':'');
+   b.setAttribute('aria-label',(d+1)+'일 차 · '+rewardText(r)+(got?' · 수령 완료':''));
+   const label=document.createElement('strong');label.textContent=(d+1)+'일 차';const pics=document.createElement('div');pics.className='attendance-pics';
+   if(r.gold)pics.append(icon({art:'coin'}));else if(r.items)for(const v of r.items)pics.append(icon({art:v.id},v.n));else pics.append(icon(r.mount?{img:RYU_TRAVEL_ART.icon(r.mount)}:{art:r.art},0,true));
+   const name=document.createElement('small');name.textContent=r.gold?r.gold.toLocaleString('ko-KR')+' 골드':r.set||(r.items?r.items[0].name:'');
+   b.append(label,pics);
+   if(d===6){const note=document.createElement('em');note.textContent='출석 특별 보상';const what=document.createElement('small');what.textContent=r.kind+' · '+r.name;b.append(note,what);}else b.append(name);
+   if(got){const done=document.createElement('span');done.className='attendance-done';done.textContent='수령 완료';b.append(done);}
+   b.onclick=()=>{if(today){claim();return;}attendancePick=attendancePick===i?-1:i;render();};
+   grid.append(b);}
+  body.append(grid);
+  const info=document.createElement('p');info.className='attendance-info';
+  info.textContent=attendancePick>=0?(Math.floor(attendancePick/7)+1)+'주차 '+(attendancePick%7+1)+'일 차 · '+rewardText(rewards[attendancePick]):can?'오늘 보상을 받을 수 있습니다.':attendanceOpen()&&w.claimed>=rewards.length?'4주 출석 보상을 모두 받았습니다.':attendanceOpen()&&w.claimed>0&&!available()?'오늘 보상을 이미 받았습니다. 내일 다시 방문해 주세요!':'';
+  info.hidden=!info.textContent;body.append(info);
+  const reset=document.createElement('p');reset.className='attendance-reset';reset.textContent='매일 00:00 초기화';body.append(reset);}
 
  if(modal==='support'){const list=[info(0),info(1)].filter(Boolean);if(!list.length)body.textContent='보컬리스트는 보조 스킬이 없습니다. 전직 후 2개가 열립니다.';for(const [i,s]of list.entries()){const p=document.createElement('p');p.textContent=(i+1)+'. '+s.name+' — '+s.desc+' · MP '+s.mp+' / 재사용 '+s.cool+'초';body.append(p);}}
  }

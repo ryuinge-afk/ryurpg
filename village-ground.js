@@ -3,8 +3,8 @@ self.RYU_VILLAGE_GROUND=(()=>{
  const pattern=(c,image)=>image?c.createPattern(image,'repeat'):null;
  function strokeWorldRoad(c,fill,points,width){c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=fill||'#c1a97d';c.lineWidth=width;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.restore();}
  function pavedRoads(layout){return [
-   [[[300,-640],[300,45]],108],[[[layout.guild.x,layout.guild.y],[-1130,-300],[-1130,45]],92],
-   [[[-1580,45],[1580,45]],132],[[[-540,-700],[-540,45]],118],[[[-790,-170],[-790,45]],112],
+   [[[320,-640],[320,45]],108],[[[layout.guild.x,layout.guild.y],[-1130,-300],[-1130,45]],92],
+   [[[-1580,45],[1580,45]],132],[[[-300,-700],[-300,45]],104],[[[-790,-170],[-790,45]],112],
    [[[40,-190],[40,45]],112],[[[-245,45],[-245,850]],122],[[[-1210,600],[-245,600]],118],
    [[[1050,-470],[1050,45]],112]
  ];}

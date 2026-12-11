@@ -37,7 +37,7 @@ window.createPlacedMonsters=function(api){
  function create(map,point){
   const def=catalog.get(point.monster),meadow=map==='desert'&&RYU_MEADOW_SLIMES[def.kind];
   const m={...def.flags,id:point.id,kind:def.kind,spawnMap:map,spawnName:def.name,spawnPoint:point,definition:def,
-   x:point.x,y:point.y,homeX:point.x,homeY:point.y,baseMax:meadow?meadow.hp:def.hp,baseDamage:meadow?meadow.damage:def.damage,baseAggressive:!['mossSlime','slime','rabbit'].includes(def.kind),
+   x:point.x,y:point.y,homeX:point.x,homeY:point.y,baseMax:RYU_MONSTER_BALANCE.hp(map,def.kind,meadow?meadow.hp:def.hp),baseDamage:RYU_MONSTER_BALANCE.damage(map,def.kind,meadow?meadow.damage:def.damage),baseAggressive:!['mossSlime','slime','rabbit'].includes(def.kind),
    t:0,phase:(point.id%71)*.2,walking:false,flip:false,waiting:true,retry:0,dead:0,hp:0};
   return m;
  }

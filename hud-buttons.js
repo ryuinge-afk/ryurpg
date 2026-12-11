@@ -74,12 +74,13 @@
    const sx=view.scale*(pos.sx||1),sy=view.scale*(pos.sy||1);
    const w=size[0]*sx,h=size[1]*sy;
    el.style.scale=(w/native.width)+' '+(h/native.height);shifted.add(el);
-   const x=view.x(pos.x),y=view.y(pos.y);
+   const cluster=CLUSTER.has(id),x=cluster?view.cx(pos.x):view.x(pos.x),y=cluster?view.cy(pos.y):view.y(pos.y);
    moveCenter(el,mark,clamp(x,w/2,view.w-w/2),clamp(y,h/2,view.h-h/2));
  }
  // Buffs are not put on the layout's fixed spots: they line up under the minimap from the right edge, the first one
  // gained on the right and each newer one to its left (see interface-282.css and buff-order-282.js).
  const BUFF_SLOTS=['buffMeal','buffPractice','buffFortune','buffSupport1','buffSupport2'];
+ const CLUSTER=new Set(['attack','skill','classSkill','secondBurst','buff','consume1','consume2','support1','support2']);
  function renderExtras(p,view){
   if(!p.buttons?.length&&!extraLayer)return;
   if(!extraLayer){extraLayer=document.createElement('div');extraLayer.className='authored-hud-keys';document.body.append(extraLayer);}
@@ -92,7 +93,8 @@
    el.classList.toggle('authored-skill-slot',skillSlot);
    if(skillSlot){el.dataset.emptyLabel=label;if(!el.firstElementChild)window.RYU_BIND_SKILL_SLOT?.(b.id,el);}else if(el.textContent!==label)el.textContent=label;
    const w=(skillSlot?size:64)*(b.sx||1)*view.scale,h=(skillSlot?size:42)*(b.sy||1)*view.scale;
-   Object.assign(el.style,{width:w+'px',height:h+'px',left:clamp(view.x(b.x),w/2,view.w-w/2)+'px',top:clamp(view.y(b.y),h/2,view.h-h/2)+'px'});
+   const cluster=['skillSlot','voice','attack'].includes(b.action),bx=cluster?view.cx(b.x):view.x(b.x),by=cluster?view.cy(b.y):view.y(b.y);
+   Object.assign(el.style,{width:w+'px',height:h+'px',left:clamp(bx,w/2,view.w-w/2)+'px',top:clamp(by,h/2,view.h-h/2)+'px'});
    if(skillSlot)el.style.setProperty('--slot-size',Math.min(w,h)+'px');
    if(!skillSlot)el.onclick=()=>{const target=document.querySelector(actions[b.action][1]);if(target&&!target.disabled)target.click();};
   }
@@ -162,8 +164,9 @@
   if(view.touchWide&&!p.positions?.joystick)move('joystick',p,view);
   renderExtras(p,view);
   applySkillAccess(p,view);
+  alignRail(p);
   const tracker=document.getElementById('questTracker');
-  if(tracker&&observedTracker!==tracker){questSize.disconnect();questSize.observe(tracker);observedTracker=tracker;}
+  if(tracker&&observedTracker!==tracker){questSize.disconnect();questSize.observe(tracker);if(tracker.parentElement)questSize.observe(tracker.parentElement);observedTracker=tracker;}
   if(view.phoneWide&&tracker){
    const r=tracker.getBoundingClientRect(),map=anchor('map')?.getBoundingClientRect();
    const buttons=['attack','skill','buff','consume1','consume2','support1','support2','classSkill','secondBurst'].map(anchor);
@@ -174,12 +177,35 @@
     moveCenter(tracker,tracker,Math.max(r.width/2+4,right-r.width/2),Math.max(4,map.top)+r.height/2);
    }
   }
+  // v319: a long quest list (several requirements, one per line) never runs under the skill and attack buttons:
+  // the tracker stops above the first button below it in its column and scrolls instead.
+  if(tracker){const r=tracker.getBoundingClientRect();
+   if(r.width&&r.height){const buttons=['attack','skill','buff','consume1','consume2','support1','support2','classSkill','secondBurst'].map(anchor).filter(el=>el&&!el.hasAttribute('data-job-locked'));
+    let limit=innerHeight-6;
+    for(const el of [...buttons,...(extraLayer?.children||[])]){const b=el.getBoundingClientRect();if(b.width&&b.height&&b.left<r.right&&b.right>r.left&&b.top>r.top+40)limit=Math.min(limit,b.top-6);}
+    // The HUD can be scaled: the limit is measured on screen, max-height is set in the tracker's own pixels.
+    const k=r.height/(tracker.offsetHeight||r.height)||1,max=String(Math.max(80,Math.floor((limit-r.top)/k)));
+    if(tracker.dataset.fitMax!==max){tracker.dataset.fitMax=max;tracker.style.setProperty('max-height',max+'px','important');tracker.style.setProperty('overflow-y','auto','important');}}}
   if(p.positions?.menu)window.RYU_FIT_QUICK_MENU?.();
   for(const el of keycaps){el.removeAttribute('data-hud-keycap');el.removeAttribute('aria-keyshortcuts');}keycaps.clear();
   if(pc())for(const [id,code] of Object.entries({...keys.defaults,...layout.landscape.keys,attack:'Space'})){
    const el=anchor(id)||extraLayer?.querySelector('[data-layout-key="'+id+'"]');
    if(el&&code&&!keys.menus[code]&&(code!=='Space'||id==='attack')){el.dataset.hudKeycap=keys.label(code);el.setAttribute('aria-keyshortcuts',keys.label(code));keycaps.add(el);}
   }
+ }
+ // The four small buttons beside the minimap (설정 · 전체화면 · 가이드 · 출석) stand in one column with equal gaps,
+ // the first lined up with the minimap's top edge and the last with its bottom edge, on whole pixels.
+ function alignRail(p){
+  if(!p.positions?.map)return;
+  const map=anchor('map')?.getBoundingClientRect();if(!map?.height)return;
+  const rail=['settings','fullscreen','guide','attendance'].filter(id=>p.positions?.[id]&&!p.hidden?.includes(id)).map(id=>({el:box(id),mark:anchor(id)}))
+   .filter(v=>v.el&&v.mark&&!v.el.hasAttribute('data-hud-removed')&&v.mark.getBoundingClientRect().height);
+  if(rail.length<2)return;
+  const rects=rail.map(v=>v.mark.getBoundingClientRect()),h=Math.max(...rects.map(r=>r.height));
+  // A whole-pixel step keeps every gap the same; the column then ends within a pixel of the minimap's bottom edge.
+  const step=Math.max(Math.ceil(h)+3,Math.round((map.height-h)/(rail.length-1))),top=Math.round(map.top),x=Math.round(rects.reduce((n,r)=>n+r.left+r.width/2,0)/rects.length);
+  // moveCenter works from the untranslated spot, so the first placement is undone before the second.
+  rail.forEach((v,i)=>{v.el.style.removeProperty('translate');moveCenter(v.el,v.mark,x,top+i*step+h/2);});
  }
  function queue(){if(layout&&!scheduled)scheduled=requestAnimationFrame(place);}
  const mutation=new MutationObserver(queue);

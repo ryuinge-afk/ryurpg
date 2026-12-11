@@ -1,4 +1,6 @@
-window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1,initial=1,showTotal=true,verb='구매',inspect=false,run,actions=[],art=null,plain=false,kind='',durability=null}){
+window.RYU_PURCHASE={open({itemId,star=1,name,desc='',effect='',price=0,priceText,max=1,initial=1,showTotal=true,verb='구매',inspect=false,run,actions=[],art=null,plain=false,kind='',durability=null}){
+ // v319: 별이 오른 장비(「장비 id~별」)는 원래 장비의 그림·설명에 별을 붙여 보여 준다.
+ {const m=/^(.+)~([2-5])$/.exec(String(itemId||''));if(m){itemId=m[1];star=Number(m[2]);}}
  if(document.querySelector('#purchaseReview'))return;
  const previous=document.activeElement,panel=document.createElement('section');
  panel.id='purchaseReview';panel.className='modal';
@@ -25,9 +27,11 @@ window.RYU_PURCHASE={open({itemId,name,desc='',effect='',price=0,priceText,max=1
  };
  panel.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')e.stopPropagation();});
  panel.querySelector('h2').textContent=name;
+ // v319: 별이 오른 장비 이름 뒤의 ★는 노란 별 일러스트로.
+ {const m=/^(.*\S)\s(★{2,5})$/.exec(String(name||''));if(m){const h=panel.querySelector('h2'),row=document.createElement('span');h.textContent=m[1];row.className='gear-stars';row.setAttribute('aria-label',m[2]);for(let i=0;i<m[2].length;i++)row.append(document.createElement('i'));h.append(row);}}
  panel.querySelector('header small').textContent=inspect?'':verb==='판매'?'아이템 판매':verb==='보관'||verb==='찾기'?'달빛 은행':'상품 정보';
  const description=panel.querySelector('.purchase-description');
- const info=plain?null:window.RYU_ITEM_INFO?.(itemId,name);
+ const info=plain?null:window.RYU_ITEM_INFO?.(itemId,name,star);
  if(info){desc=info.desc||desc;effect=info.effect||effect;durability=durability||info.durability||null;}
  // Three clear lines: kind (회복약, 요리, 하의…), description, then 효과.
  const kindText=kind||(plain?'':window.RYU_ITEM_KIND?.(itemId,name))||'';

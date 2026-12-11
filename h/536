@@ -1,0 +1,83 @@
+[
+  {
+    "id": "bamboo",
+    "box": {
+      "left": 49,
+      "top": 39,
+      "width": 365,
+      "height": 357
+    }
+  },
+  {
+    "id": "oak",
+    "box": {
+      "left": 461,
+      "top": 39,
+      "width": 362,
+      "height": 354
+    }
+  },
+  {
+    "id": "jade",
+    "box": {
+      "left": 866,
+      "top": 41,
+      "width": 357,
+      "height": 354
+    }
+  },
+  {
+    "id": "moon",
+    "box": {
+      "left": 48,
+      "top": 434,
+      "width": 366,
+      "height": 364
+    }
+  },
+  {
+    "id": "star",
+    "box": {
+      "left": 460,
+      "top": 433,
+      "width": 370,
+      "height": 363
+    }
+  },
+  {
+    "id": "baitDough",
+    "box": {
+      "left": 901,
+      "top": 561,
+      "width": 272,
+      "height": 234
+    }
+  },
+  {
+    "id": "baitHerb",
+    "box": {
+      "left": 56,
+      "top": 879,
+      "width": 315,
+      "height": 308
+    }
+  },
+  {
+    "id": "baitMoon",
+    "box": {
+      "left": 481,
+      "top": 882,
+      "width": 303,
+      "height": 305
+    }
+  },
+  {
+    "id": "baitStar",
+    "box": {
+      "left": 897,
+      "top": 881,
+      "width": 301,
+      "height": 319
+    }
+  }
+]

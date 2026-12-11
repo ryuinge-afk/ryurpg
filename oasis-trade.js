@@ -16,7 +16,7 @@ window.RYU_TRADE=(()=>{
  const sellPrice=(id,merchant)=>{const m=markets[merchant];return isBox(id)&&m?Math.round(boxes[id].price*(1+.05*m.step)):0;};
  const slow=count=>Math.min(MAX_SLOW,Object.entries(boxes).reduce((sum,[id,v])=>sum+v.slow*(Number(count(id))||0),0));
  if(window.RYU_ITEM_ART){
-  for(const [id,v] of Object.entries(boxes)){RYU_ITEM_ART.names[id]=v.name;RYU_ITEM_ART.files[id]='items/'+id+'.svg';RYU_ITEM_ART.byName[v.name]=id;}
+  for(const [id,v] of Object.entries(boxes)){RYU_ITEM_ART.names[id]=v.name;RYU_ITEM_ART.files[id]='items/'+id+'.png';RYU_ITEM_ART.byName[v.name]=id;}
  }
  return {boxes,items:{...boxes},markets,LIMIT,MAX_SLOW,isBox,sellPrice,slow,xp:gold=>Math.round(gold*.1)};
 })();

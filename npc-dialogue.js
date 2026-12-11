@@ -36,14 +36,16 @@ window.createNpcDialogue = function (api) {
   const registry = window.RYU_NPC_AFFINITY;
   const books = {
     bond: {key: 'RYU_NPC_DAILY_STORIES', file: 'npc-daily-stories.js?v=318'},
-    region: {key: 'RYU_REGIONAL_STORIES', file: 'npc-regional-stories.js?v=263'}
+    region: {key: 'RYU_REGIONAL_STORIES', file: 'npc-regional-stories.js?v=319c'}
   };
 
 // The greeting, daily question and place lore use the same speech box.
 const regionalHello = {
-  "서리 율": "어서 오시오.",
+  "좌수 기필": "어서 오시오.",
   "주모 분옥": "먼 길 오셨지요? 어서 들어와요.",
-  "옹기장이 도암": "어서 오시오, 손님.",
+  "보석 세공사 라딘": "이 근방에 나보다 보석 세공을 잘하는 사람은 없을 걸세.",
+  "옹기장이 도암": "어서 오세요, 손님.",
+  "대장장이 담이": "어서 오세요! 불똥 튀니까 조금만 물러서 계세요.",
   "음반점 태식": "어서 와요. 오늘도 들렀네요.",
   "문방구 은희": "왔니? 어서 와.",
   "분식집 미자": "어서 와요, 학생.",

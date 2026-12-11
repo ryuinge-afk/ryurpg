@@ -3,7 +3,7 @@
 // Each town has a treasure hunter named after a gem; 루비 of 달빛 마을 gives the Lv.5 festival request 금은보화를 찾아서.
 // Ten famous gems come out of the ground as rough stones; a gem cutter will use them later. Each sells for 250 gold.
 const RYU_GEMS=[['gemRuby','루비',350,.72],['gemSapphire','사파이어',220,.72],['gemEmerald','에메랄드',145,.62],['gemDiamond','다이아몬드',195,.25],
- ['gemAmethyst','자수정',275,.55],['gemTopaz','토파즈',40,.85],['gemGarnet','가넷',5,.65],['gemOpal','오팔',300,.3],['gemAquamarine','아쿠아마린',185,.55],['gemPeridot','페리도트',85,.6]];
+ ['gemAmethyst','에머지스트',275,.55],['gemTopaz','토파즈',40,.85],['gemGarnet','가넷',5,.65],['gemOpal','오팔',300,.3],['gemAquamarine','아쿠아마린',185,.55],['gemPeridot','페리도트',85,.6]];
 window.RYU_TREASURE_ITEMS=Object.freeze({
  // Shovels wear out: each finished dig uses 1 durability, they cannot be repaired, and they break at 0.
  // speed: how fast the gauge moves (10 = 강철 삽, three times the first version); lower is easier to hold.
@@ -14,26 +14,41 @@ window.RYU_TREASURE_ITEMS=Object.freeze({
  ironShovel:{name:'강철 삽',category:'shovel',power:2,price:5000,speed:10,fill:1,durability:50,desc:'묵직하고 튼튼한 강철 삽. 돌길처럼 단단한 땅도 거뜬히 판다.'},
  armyShovel:{name:'군용 야전삽',category:'shovel',power:2,price:10000,speed:8,fill:.7,durability:100,desc:'휴대하기 좋은, 어느 나라의 군인들이 쓰는 삽. 행동이 느려지는 것 같다.'},
  doubleShovel:{name:'삽삽',category:'shovel',power:2,price:10000,speed:20,fill:2.5,durability:20,desc:'머리가 두 개 달린 삽. 빨리 캐낼 수 있지만, 그만큼 쓰기 어렵다.'},
- // Earlier finds that are no longer dug up stay valid in bags.
- oldCoin:{name:'오래된 동전',category:'other',price:150,legacy:true,desc:'흙 속에서 잠들어 있던 동전. 누가 언제 묻었는지 아무도 모른다.'},
- roughGem:{name:'반짝이는 원석',category:'other',price:625,legacy:true,desc:'흙을 털어 내자 안쪽에서 빛이 새어 나오는 원석.'},
- treasureChest:{name:'작은 보물 상자',category:'other',price:5000,legacy:true,desc:'자물쇠가 녹슨 작은 상자. 흔들면 짤랑거리는 소리가 난다.'},
+ // v319: 오래된 동전, 작은 보물 상자 and 반짝이는 원석 were removed (game.js clears them from bags and the bank).
  ...Object.fromEntries(RYU_GEMS.map(([id,name,hue,sat])=>[id,{name:name+' 원석',category:'other',price:625,hue,sat,
-  desc:'흙 속에서 캐낸 '+name+' 원석. 아직 다듬지 않아 거칠지만 안쪽에서 빛이 비친다.'}]))
+  desc:'가공되지 않은 '+name+'의 원석.'}]))
 });
+// v319: 발굴표 — everything the ground can give, as a chance per dig (percent) for a 나무 삽 and for a 강철 삽 or better.
+// To add a find, add one line: {item:'아이템 id',name:'이름',chance:[나무 삽,강철 삽 이상]} (name only for items outside 발굴 아이템). Gold is {gold:[least,most]}; nothing is {none:true}.
+window.RYU_DIG_TABLE=[
+ {none:true,chance:[5,3]},
+ {gold:[1,5],chance:[44,35]},
+ {item:'stone',name:'작은 돌',chance:[17.5,18]},
+ // v319: 광석은 어디서든 나온다 (솔바람 고을 대장간에서 제련). 늘어난 만큼 골드와 작은 돌 확률을 나눠서 줄였다.
+ {item:'ironOre',name:'철광석',chance:[6,8]},{item:'silverOre',name:'은광석',chance:[2.5,3.5]},{item:'goldOre',name:'금광석',chance:[1,1.5]},{item:'branch',name:'나뭇가지',chance:[12,12]},{item:'emptyBottle',name:'빈 병',chance:[4,4]},
+ {item:'gemGarnet',chance:[1.17,2.18]},{item:'gemAmethyst',chance:[1.17,2.18]},{item:'gemPeridot',chance:[1.17,2.18]},{item:'gemTopaz',chance:[1.17,2.18]},
+ {item:'gemAquamarine',chance:[.97,1.82]},{item:'gemOpal',chance:[.78,1.46]},
+ {item:'gemRuby',chance:[.47,.87]},{item:'gemSapphire',chance:[.47,.87]},{item:'gemEmerald',chance:[.47,.87]},
+ {item:'gemDiamond',chance:[.19,.36]}
+];
 // The treasure hunters are one family; each town has a member named after a gem, wearing that gem's colour.
+// v319: painted pictures (png) for the ores and the shovels.
+window.RYU_TREASURE_PNG=new Set(['gemGarnet','gemAmethyst','gemPeridot','gemTopaz','gemAquamarine','gemOpal','gemRuby','gemSapphire','gemEmerald','gemDiamond','woodShovel','ironShovel','armyShovel','doubleShovel']);
 window.RYU_TREASURE_HUNTERS=Object.freeze({
- village:{gem:'루비',hue:350,sat:.72},moon:{gem:'지르콘',hue:190,sat:.6},star:{gem:'사파이어',hue:220,sat:.72},
- ice:{gem:'크리스탈',hue:265,sat:.3},oasis:{gem:'토파즈',hue:40,sat:.85},joseon:{gem:'에메랄드',hue:145,sat:.62},retro:{gem:'코발트',hue:215,sat:.9},
- school:{gem:'가넷',hue:5,sat:.65},seoul:{gem:'다이아',hue:195,sat:.25},chinaTown:{gem:'페리도트',hue:85,sat:.6},japanTown:{gem:'아메시스트',hue:275,sat:.55},
- christmas:{gem:'오팔',hue:330,sat:.38},seollal:{gem:'아쿠아마린',hue:175,sat:.55}
+ // v319: only gems that are in the game; 지르콘(moon), 크리스탈(ice) and 코발트(retro) were removed, and 가넷 moved from 은빛중학교 to 추억 골목.
+ village:{gem:'루비',hue:350,sat:.72,sex:'F'},star:{gem:'사파이어',hue:220,sat:.72,sex:'F'},
+ oasis:{gem:'토파즈',hue:40,sat:.85,sex:'F'},joseon:{gem:'에메랄드',hue:145,sat:.62,sex:'M'},
+ retro:{gem:'가넷',hue:5,sat:.65,sex:'F'},seoul:{gem:'다이아',hue:195,sat:.25,sex:'F'},chinaTown:{gem:'페리도트',hue:85,sat:.6,sex:'M'},japanTown:{gem:'에머지스트',hue:275,sat:.55,sex:'M'},
+ christmas:{gem:'오팔',hue:330,sat:.38,sex:'F'},seollal:{gem:'아쿠아마린',hue:175,sat:.55,sex:'M'}
 });
 window.createTreasureDig=(api,old={})=>{
  const ITEMS=RYU_TREASURE_ITEMS,shovels=Object.keys(ITEMS).filter(id=>ITEMS[id].category==='shovel'),gems=Object.keys(ITEMS).filter(id=>id.startsWith('gem'));
  const QUEST={title:'금은보화를 찾아서',level:5,need:3};
  const nameOf=gem=>'트레저헌터 '+gem;
  const hunters=Object.fromEntries(Object.entries(RYU_TREASURE_HUNTERS).map(([area,v])=>[area,{...v,area,name:nameOf(v.gem)}]));
- const ruby=Object.assign(hunters.village,{x:-365,y:205});
+ const ruby=Object.assign(hunters.village,{x:-575,y:300});
+ // v319: 에메랄드 stands on 솔바람 고을's plaza, where everyone coming up from the south road passes.
+ Object.assign(hunters.joseon,{x:215,y:150});
  const isHunter=name=>Object.values(hunters).some(h=>h.name===name);
  // 금은보화를 찾아서 is 루비's answer to the festival invitation: she offers it once the villagers are being asked.
  const questOpen=()=>api.questOpen?api.questOpen():true;
@@ -51,10 +66,9 @@ window.createTreasureDig=(api,old={})=>{
   if(!Number.isFinite(h.x)){const spot=api.hostSpot(area);if(!spot)return null;h.x=spot.x+(h.offsetX??92);h.y=spot.y+(h.offsetY??22);}return h;}
  const near=()=>{const h=here(),p=api.player();return !!h&&Math.hypot(p.x-h.x,(p.y-h.y)*1.4)<72;};
  const power=()=>ITEMS[state.shovel]?.power||0;
- // Gems by rarity: common ones turn up more often than ruby, sapphire, emerald and diamond.
- const gemWeights={gemGarnet:3,gemAmethyst:3,gemPeridot:3,gemTopaz:3,gemAquamarine:2.5,gemOpal:2,gemRuby:1.2,gemSapphire:1.2,gemEmerald:1.2,gemDiamond:.5};
- function pickGem(){const total=gems.reduce((n,id)=>n+(gemWeights[id]||1),0);let r=Math.random()*total;for(const id of gems){r-=gemWeights[id]||1;if(r<=0)return id;}return gems[0];}
- function roll(){const r=Math.random(),strong=power()>=2;const t=strong?[.03,.45,.85]:[.05,.55,.92];return r<t[0]?null:r<t[1]?'gold':r<t[2]?'stone':'gem';}
+ // One line of 발굴표 (RYU_DIG_TABLE), by the chances for the shovel in use.
+ function roll(){const tier=power()>=2?1:0,rows=(window.RYU_DIG_TABLE||[]).filter(v=>(v.chance?.[tier]||0)>0),total=rows.reduce((n,v)=>n+v.chance[tier],0);
+  let r=Math.random()*total;for(const v of rows){r-=v.chance[tier];if(r<=0)return v.none?null:v;}return null;}
  function canDig(){return !!state.shovel&&!digging;}
  // Digging plays like boiling in the kitchen: holding the attack button pushes the shovel harder, letting go eases off.
  // Keep the marker inside the green band for 2.6 seconds to break the ground. Leaving the band after reaching it ends the dig.
@@ -63,7 +77,7 @@ window.createTreasureDig=(api,old={})=>{
  // (강철 삽 x3 of the first version, the cheaper 나무 삽 x3.6, better shovels later below x3).
  // Fill: a better shovel fills the progress bar faster (나무 삽 3.0 s in the band, 강철 삽 2.4 s).
  const pace=()=>{const v=ITEMS[state.shovel]||ITEMS.woodShovel;return {speed:v.speed/10*3,need:2.4/v.fill};};
- const shovelArt={};for(const id of shovels){const im=new Image();im.src='assets/treasure-v1/'+(ITEMS[id].art||id)+'.svg';shovelArt[id]=im;}
+ const shovelArt={};for(const id of shovels){const im=new Image();const art=ITEMS[id].art||id;im.src='assets/treasure-v1/'+art+(RYU_TREASURE_PNG.has(art)?'.png':'.svg');shovelArt[id]=im;}
  function startDig(holding=false){
   if(!state.shovel){api.toast('삽을 장착해야 땅을 팔 수 있습니다.');return false;}
   const ground=api.ground();
@@ -94,10 +108,13 @@ window.createTreasureDig=(api,old={})=>{
   if(d.dwell<pace().need)return;
   digging=null;readyAt=performance.now()+600;state.digs++;window.RYU_LIFE_XP?.('dig');
   const used=state.shovel;if(used&&state.wear[used]>0)state.wear[used]--;
-  const hit=roll();let text='아무것도 나오지 않았습니다.',found=false;
-  if(hit==='gold'){const n=1+Math.floor(Math.random()*5);api.gold(n);text=n+' 골드를 발견했습니다.';found=true;}
-  else if(hit==='stone'){if(api.give('stone',1)){text='작은 돌을 캐냈습니다.';found=true;}else text='가방이 가득 차서 돌을 두고 왔습니다.';}
-  else if(hit==='gem'){const id=pickGem();if(api.give(id,1)){text=ITEMS[id].name+'을(를) 발견했습니다.';found=true;}else text='가방이 가득 차서 '+ITEMS[id].name+'을(를) 두고 왔습니다.';}
+  // 보석 세공사의 심부름: on 노을 모래길, 토파즈's lost stones turn up in 15% of the digs that find something.
+  let hit=roll();const lost=hit&&api.lostGem?.();if(lost&&Math.random()<.15)hit={item:lost};
+  let text='아무것도 나오지 않았습니다.',found=false;
+  if(hit?.gold){const [a,b]=hit.gold,n=a+Math.floor(Math.random()*(b-a+1));api.gold(n);text=n+' 골드를 발견했습니다.';found=true;}
+  else if(hit?.item){const id=hit.item,name=ITEMS[id]?.name||hit.name||window.RYU_ITEM_ART?.names?.[id]||id;if(api.give(id,1)){text=josa(name,'을','를')+(id==='stone'?' 캐냈습니다.':' 발견했습니다.');found=true;}else text='가방이 가득 차서 '+josa(id==='stone'?'돌':name,'을','를')+' 두고 왔습니다.';}
+  // v319: 퀘스트로 찾는 물건(아버지의 망치)은 솔모래길에서 땅을 팔 때마다 따로 확률을 굴린다.
+  {const extra=api.afterDig?.();if(extra){text+=' '+extra;found=true;}}
   // 루비 퀘스트: every successful dig counts, whatever comes out of the ground.
   if(state.quest===1){state.found=Math.min(QUEST.need,state.found+1);text+=' (발굴 성공 '+state.found+' / '+QUEST.need+')';}
   if(used&&state.wear[used]<=0&&state.spare[used]>0){state.spare[used]--;if(!state.spare[used])delete state.spare[used];state.wear[used]=ITEMS[used].durability;
@@ -132,7 +149,7 @@ window.createTreasureDig=(api,old={})=>{
   ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle='#d9b968';ctx.fill();
   ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);const inner=ctx.createRadialGradient(cx-6,cy-8,2,cx,cy,20);inner.addColorStop(0,inZone?'#5f9e73':'#4a6a5e');inner.addColorStop(1,'#1d302a');ctx.fillStyle=inner;ctx.fill();
   const art=shovelArt[state.shovel];
-  if(art?.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(cx,cy);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-15,-15,30,30);ctx.restore();}
+  if(art?.naturalWidth){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.translate(cx,cy);ctx.rotate(-.5+d.value*.9+(d.heat?Math.sin(d.age*22)*.08:0));ctx.drawImage(art,-15,-15,30,30);ctx.restore();}
   // strength gauge
   const bx=70,bw=W-84,by=24,bh=15;
   ctx.font='700 10px "Noto Sans KR",sans-serif';ctx.textBaseline='alphabetic';
@@ -178,24 +195,18 @@ window.createTreasureDig=(api,old={})=>{
   if(state.quest===2)return {name:QUEST.title,owner:ruby.name,done:true};
   return {name:QUEST.title,owner:ruby.name,active:state.quest===1,waiting:state.quest===0&&(!questOpen()||api.level()<QUEST.level),
    detail:state.quest===1?(state.found>=QUEST.need?ruby.name+'에게 퀘스트 완료하기':'공격 버튼을 2초간 꾹 눌러 발굴 '+QUEST.need+'회 성공하기'):'달빛 광장의 '+ruby.name+'에게 말 걸기 · 보상 500 골드',
-   done:state.found,total:QUEST.need};
+   done:state.found,total:QUEST.need,
+   // v319: 퀘스트 창의 목표·보상 (NPC 창과 같은 보상).
+   goals:state.quest===1?[state.found>=QUEST.need?ruby.name+'에게 퀘스트 완료하기':'발굴 '+QUEST.need+'회 성공하기']:[ruby.name+'에게 말 걸기'],
+   rewards:['500 골드','경험치 '+api.rewardXP().toLocaleString('ko-KR'),'나무 삽']};
  }
- // Same outfit for the whole family: only the brown clothes and hair take the member's gem colour.
- const base=new Image();base.src='assets/interiors/npc-4.png';const tinted=new Map();
- function tint(h){
-  if(tinted.has(h.gem))return tinted.get(h.gem);if(!base.naturalWidth)return null;
-  const c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const g=c.getContext('2d');g.drawImage(base,0,0);
-  const img=g.getImageData(0,0,c.width,c.height),d=img.data;
-  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,max=Math.max(r,gg,b),min=Math.min(r,gg,b),l=(max+min)/2,sat=max===min?0:(max-min)/(1-Math.abs(2*l-1));
-   let hue=0;if(max!==min){hue=max===r?((gg-b)/(max-min))%6:max===gg?(b-r)/(max-min)+2:(r-gg)/(max-min)+4;hue=(hue*60+360)%360;}
-   if(!(hue>=0&&hue<=48&&sat>.12&&l<.5))continue;
-   const L=Math.min(.82,l*(h.sat<.35?1.75:1.25)),S=h.sat,C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs((h.hue/60)%2-1)),m=L-C/2,k=Math.floor(h.hue/60)%6;
-   const [rr,g2,bb]=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][k];d[i]=(rr+m)*255;d[i+1]=(g2+m)*255;d[i+2]=(bb+m)*255;}
-  g.putImageData(img,0,0);tinted.set(h.gem,c);return c;
- }
+ // v319: the family's painted pictures, one for the men and one for the women (sex in RYU_TREASURE_HUNTERS).
+ const look={M:new Image(),F:new Image()};look.M.src='assets/treasure-v1/hunterM.png';look.F.src='assets/treasure-v1/hunterF.png';
+ const portraitOf=h=>'assets/treasure-v1/hunter'+(h?.sex==='M'?'M':'F')+'.png';
+ function tint(h){const im=look[h.sex==='M'?'M':'F'];return im.naturalWidth?im:null;}
  function drawHunter(ctx,h){
   api.shadow(h.x,h.y);const art=tint(h);
-  if(art){const height=84,width=height*art.width/art.height;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(art,Math.round(h.x-width/2),Math.round(h.y-height),Math.round(width),Math.round(height));ctx.restore();}
+  if(art){const height=84,width=height*art.width/art.height;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(art,Math.round(h.x-width/2),Math.round(h.y-height),Math.round(width),Math.round(height));ctx.restore();}
   else{ctx.fillStyle='hsl('+h.hue+' 55% 45%)';ctx.fillRect(h.x-11,h.y-54,22,54);}
   api.label(h.name,h.x,h.y-96);
  }
@@ -221,7 +232,7 @@ window.createTreasureDig=(api,old={})=>{
   if(!state.shovel)state.shovel=id;api.save();return true;}
  // 퀘스트 취소: the found count resets; the quest shovel stays with the player.
  function cancelQuest(){if(state.quest!==1)return false;state.quest=0;state.found=0;api.save();return true;}
- return {ruby,grantShovel,gemOrder:()=>Object.keys(gemWeights).sort((a,b)=>gemWeights[b]-gemWeights[a]),cancelQuest,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0,count:countOf(id),spare:state.spare[id]||0}),digging:()=>!!digging,
+ return {ruby,portraitOf,grantShovel,gemOrder:()=>(window.RYU_DIG_TABLE||[]).filter(v=>/^gem[A-Z]/.test(v.item||'')).sort((a,b)=>b.chance[1]-a.chance[1]).map(v=>v.item),cancelQuest,here,near,canDig,startDig,heat,tick,drawGauge,choices,questRow,draw,drawAway,products,buy,wear:id=>({left:state.wear[id]||0,max:ITEMS[id]?.durability||0,count:countOf(id),spare:state.spare[id]||0}),digging:()=>!!digging,
   owned:()=>[...state.owned],equipped:()=>state.shovel,equip:id=>{if(id!==null&&!state.owned.includes(id))return false;state.shovel=id;api.save();return true;},
   serialize:()=>({...state,owned:[...state.owned],wear:{...state.wear},spare:{...state.spare}}),debug:()=>({...state,digging})};
 };

@@ -20,7 +20,8 @@ window.RYU_SCENERY=(()=>{
  const items=Object.keys(RYU_RIFT_ITEMS),colors=['#72e4c5','#a7dfff','#cfb2ff','#c5a7f7'];
  const nodes=[['auroraFern',-330,190],['auroraFern',-720,40],['auroraFern',540,390],['starBell',-230,-100],['starBell',310,80],['starBell',690,180],['dreamMushroom',-600,310],['dreamMushroom',360,490],['voidLotus',-180,530],['voidLotus',670,-100]].map(([item,x,y],i)=>({id:'rift-plant-'+i,item,x,y,scene:'rift',cell:items.indexOf(item),seconds:{auroraFern:2,starBell:2.4,dreamMushroom:3,voidLotus:4}[item],respawn:{auroraFern:120000,starBell:150000,dreamMushroom:180000,voidLotus:240000}[item],amount:item==='voidLotus'?1:2}));
  const props=[
-  {id:'fountain',cell:1,x:65,y:305,w:140,rx:54,ry:25},
+  // v319: the basin's whole ground footprint (front rim to back rim), so the hero cannot step into the water.
+  {id:'fountain',cell:1,x:65,y:305,w:140,rx:68,ry:38,cy:40},
   {id:'bench-west',cell:0,x:-610,y:390,w:88,rx:36,ry:12},
   {id:'bench-east',cell:0,x:225,y:335,w:88,rx:36,ry:12},
   {id:'bench-stage',cell:0,x:-950,y:680,w:88,rx:36,ry:12},
@@ -44,5 +45,5 @@ window.RYU_SCENERY=(()=>{
   const r=villageRects[o.cell],scale=o.editorScale||1;
   if(o.id==='fountain')return visible(o.x,o.y+12*scale,174*scale,174*scale);
   return visible(o.x,o.y+3,o.w+6,o.w*r[3]/r[2]+6);
- }).map(o=>({y:o.y,draw:()=>drawProp(c,o)})),blocked:(x,y)=>props.some(o=>((x-o.x)/o.rx)**2+((y-o.y+o.ry*.4)/o.ry)**2<1)};
+ }).map(o=>({y:o.y,draw:()=>drawProp(c,o)})),blocked:(x,y)=>props.some(o=>{const k=o.editorScale||1;return ((x-o.x)/(o.rx*k))**2+((y-o.y+(o.cy??o.ry*.4)*k)/(o.ry*k))**2<1;})};
 })();

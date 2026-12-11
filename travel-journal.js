@@ -4,15 +4,15 @@ window.RYU_JOURNAL = (() => {
   christmas:['크리스마스 마을',2,0,0],snow:['서리 갈림길',12,1,0],blizzard:['눈보라 갈림길',16,1,-1],ice:['얼음 마을',3,1,-2],
   moon:['초원갈림길',10,2,0],star:['별빛 마을',1,2,-1],rift:['???',13,1.7,1],
   village:['달빛 마을',0,3,0],seollal:['해오름 마을',4,3,-1],grassland:['노을 초원길',0,3+2/3,0],desert:['노을 모래길',11,3+4/3,0],
-  oasis:['오아시스타운',11,5,0],joseon:['솔바람 고을',5,6,0],retro:['추억 골목',6,7,0],school:['은빛중학교',14,7,-1],
+  oasis:['오아시스타운',11,5,0],sol1:['솔모래길 1',5,5+1/3,0],sol2:['솔모래길 2',5,5+2/3,0],joseon:['솔바람 고을',5,6,0],retro:['추억 골목',6,7,0],school:['은빛중학교',14,7,-1],
   schoolNight:['야간 학교',18,7,-2],schoolAnnex:['미지의 숲',17,8,-2],
   seoul:['서울 2026',7,8,0],chinaTown:['청등 수향 마을',8,9,0],japanTown:['벚꽃 신사 마을',9,10,0]
  };
  // Hunting roads drawn as a blue dot on the world map instead of a crest.
- const fieldDots=new Set(['grassland','desert']);
+ const fieldDots=new Set(['grassland','desert','sol1','sol2']);
  const mapColors={facility:'#ffda57',portal:'#be98ff',self:'#ffffff',party:'#ff72c8',outline:'#221b32'};
  for(const [kind,color] of Object.entries(mapColors))document.documentElement.style.setProperty('--map-'+kind,color);
- const edges=[['village','moon'],['moon','star'],['moon','snow'],['moon','rift'],['snow','christmas'],['snow','blizzard'],['blizzard','ice'],['village','seollal'],['village','grassland'],['grassland','desert'],['desert','oasis'],['oasis','joseon'],['joseon','retro'],['retro','school'],['school','schoolAnnex'],['school','schoolNight'],['retro','seoul'],['seoul','chinaTown'],['chinaTown','japanTown']];
+ const edges=[['village','moon'],['moon','star'],['moon','snow'],['moon','rift'],['snow','christmas'],['snow','blizzard'],['blizzard','ice'],['village','seollal'],['village','grassland'],['grassland','desert'],['desert','oasis'],['oasis','sol1'],['sol1','sol2'],['sol2','joseon'],['joseon','retro'],['retro','school'],['school','schoolAnnex'],['school','schoolNight'],['retro','seoul'],['seoul','chinaTown'],['chinaTown','japanTown']];
  const element=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
  function crest(id){const n=regions[id]?.[1]||0;const el=element('i','crest entry-art');el.style.backgroundPosition=(n%5*25)+'% '+(Math.floor(n/5)*100/3)+'%';el.setAttribute('aria-hidden','true');return el}
  function rootRegion(scene,ice,from){if(scene==='ice'&&ice==='blizzard')return 'blizzard';if(regions[scene])return scene;if(scene==='retroArcade')return 'retro';return /seoul/i.test(scene+' '+from)?'seoul':'village'}
@@ -88,11 +88,12 @@ window.RYU_JOURNAL = (() => {
    const cut=desc.match(/^(.*?)\s*·\s*((?:보상|EXP)\b.*|보상.*)$/);
    if(cut){desc=cut[1];reward=[cut[2].replace(/^보상\s*/,''),reward].filter(Boolean).join(' · ');}
    const bond=window.RYU_NPC_AFFINITY?.npcs.find(n=>n.quest?.name===q.title),how=[];
-   if(q.state==='active'&&desc)how.push(desc);
+   // v319: 설명(desc)이 있는 퀘스트는 받기 전에도 「○○에게 이야기 듣기」를 목표 칸에 둔다.
+   if((q.state==='active'||q.desc)&&desc)how.push(desc);
    if(bond&&window.RYU_QUEST_GUIDE)how.push(...RYU_QUEST_GUIDE.lines(bond.quest.cost));
-   const about=q.state==='active'?(bond?.quest.desc||''):desc;
+   const about=q.desc||(q.state==='active'?(bond?.quest.desc||''):desc);
    const part=(label,text)=>{if(!text)return;const p=element('p','entry-note entry-part');p.append(element('span','entry-label',label),document.createTextNode(text));copy.append(p);};
-   part('설명',about);part('진행 방식',how.join(' '));part('보상',reward);}
+   part('설명',about);part('목표',how.join(' '));part('보상',reward);}
   if(q.progress){const [n,max]=q.progress;const info=element('div','entry-note'),meter=element('progress');meter.max=Math.max(max,1);meter.value=n;meter.setAttribute('aria-label','목표 진행도');info.append(meter,element('span','',n+' / '+max));copy.append(info)}
   // Track and 퀘스트 취소 sit side by side; only quests in progress that can be dropped get the cancel button.
   if(!stamp&&['active','available'].includes(q.state)&&options.trackButton){const acts=element('div','entry-actions');acts.append(options.trackButton(q));if(q.state==='active'&&q.cancelKey&&options.cancelButton)acts.append(options.cancelButton(q));copy.append(acts);}row.append(crest(q.area),copy);if(stamp)row.append(element('span','seal','완료'));return row

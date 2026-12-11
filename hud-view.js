@@ -47,8 +47,11 @@ window.RYU_HUD_VIEW = (() => {
     const minimum=touchWide?Math.min(.80,sw/720,sh/445):phoneWide?Math.min(.65,sw/780):0;
     const scale=vertical?Math.min(1.4,fit):Math.min(1.25,Math.max(minimum,fit));
     const cameraScale=vertical?Math.min(w/reference.width,h/reference.height):phoneWide?Math.min(w/844,h/390):Math.min(w/1280,h/800)*(fine?1.2:1);
+    // The attack and skill buttons keep their exact distances from the nearest corner, so the cluster never pulls apart.
+    const corner=(p,ref,len)=>p*ref*scale+(p>.5?len-ref*scale:0);
     return {w,h,safe,reference,scale,phoneWide,touchWide,cameraScale,
-      x:p=>safe.left+axis(p,reference.width,sw,scale),y:p=>safe.top+axis(p,reference.height,sh,scale)};
+      x:p=>safe.left+axis(p,reference.width,sw,scale),y:p=>safe.top+axis(p,reference.height,sh,scale),
+      cx:p=>safe.left+corner(p,reference.width,sw),cy:p=>safe.top+corner(p,reference.height,sh)};
   }
   return {portrait,landscape,viewport};
 })();

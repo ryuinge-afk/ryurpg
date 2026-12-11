@@ -1,0 +1,231 @@
+/* v319: 대장장이 담이의 장비 합성 창 — 보석 세공·제련 창과 같은 모양, 배치는 트릭스터 교환 창처럼 위에서 아래로. */
+#synthWorkshop .cook-inventory .cook-item-grid{border:1px solid #ccc4a9;background:linear-gradient(#fffef7,#faf9ee);gap:0;padding:4px;grid-template-rows:repeat(4,44px);box-shadow:inset 0 1px #fff}
+#synthWorkshop .cook-inventory .cook-item-grid>.inventory-item{isolation:isolate;position:relative;margin:0;background:none!important;border:0!important;border-radius:0;box-shadow:none!important;display:grid;place-items:center;align-content:center;gap:0;padding:0;min-height:0;overflow:visible}
+#synthWorkshop .cook-inventory .cook-item-grid>.inventory-item::after{content:"";pointer-events:none;position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(72%,44px);height:19%;max-height:10px;border-radius:50%;background:radial-gradient(ellipse at 50% 56%,#afa588 0%,#cbc2a6 28%,#e4ddc3 52%,#f6f1db 68%,transparent 76%);z-index:-1}
+#synthWorkshop .cook-inventory .cook-item-grid>.inventory-slot-empty::after{opacity:.68}
+#synthWorkshop .cook-inventory .cook-item-grid>.inventory-item:not(.inventory-slot-empty):is(:hover,:focus-visible){outline:1px solid #979bc4;outline-offset:-2px;background:#cfd0ed45!important}
+#synthWorkshop .cook-inventory .cook-item-grid>.inventory-item i{margin:0 0 3px;background-color:transparent;border:0;box-shadow:none;width:min(33px,82%);height:33px;position:relative}
+#synthWorkshop .cook-inventory .cook-item-grid>.inventory-item i b{background:none;min-width:0;right:-3px;bottom:0;padding:0;color:#fff;font:bold 10px/11px Arial,sans-serif;text-shadow:-1px -1px #31283a,1px -1px #31283a,-1px 1px #31283a,1px 1px #31283a}
+#synthWorkshop .cook-inventory .cook-item-grid>.inventory-item strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#synthWorkshop:has(.cooking-workspace) .dialog-card{width:min(740px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto}
+#synthWorkshop:has(.cooking-workspace) #townText:empty, #synthWorkshop:has(.cooking-workspace) #townActions:empty{display:none}
+#synthWorkshop .cooking-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;margin-top:0}
+#synthWorkshop .cooking-workspace>.cook-station{display:flex;flex-direction:column;gap:6px;padding:0!important;margin:0!important;min-width:0;background:none;border:0}
+#synthWorkshop .cook-inventory .cook-item-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,33px)!important;width:100%;box-sizing:border-box;gap:0}
+#synthWorkshop .cook-item-grid>.inventory-item{touch-action:manipulation;cursor:pointer}
+#synthWorkshop .cook-item-grid>.unneeded>.item-art{opacity:.35}
+#synthWorkshop .cook-item-grid>.inventory-item>i{width:min(27px,82%);height:27px}
+@media (max-width:400px){#synthWorkshop .cooking-workspace{gap:8px}#synthWorkshop .cook-inventory .cook-item-grid{grid-template-rows:repeat(4,29px)!important}}
+#synthWorkshop:has(.cooking-workspace) > .town-panel{width: min(690px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);}
+#synthWorkshop .cooking-workspace{--cook-gap: 14px;
+  display: grid;
+  grid-template: "recipes inventory" auto "recipes station" auto / minmax(0, .7fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: var(--cook-gap);
+  text-align: left;}
+#synthWorkshop .cooking-workspace h3{margin: 0;
+  color: #45371f;
+  font-size: 15px;
+  line-height: 1.4;}
+#synthWorkshop .cooking-workspace > .recipe-picker{grid-area: recipes;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;}
+#synthWorkshop .recipe-picker h3{margin-bottom: 3px;}
+#synthWorkshop .recipe-picker button{display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 41px;
+  padding: 4px 9px;
+  border: 1px solid #bbaa88;
+  border-radius: 5px;
+  color: #473b2b;
+  background: linear-gradient(#faf4e2,#eee3c9);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.3;
+  word-break: keep-all;}
+#synthWorkshop .recipe-picker button.active{color: #fff9e5;
+  background: #375b49;
+  border-color: #46654e;
+  box-shadow: inset 0 0 0 1px #759273;}
+#synthWorkshop .recipe-picker button:disabled{opacity: .7;}
+#synthWorkshop .recipe-picker button.active:disabled{opacity: 1;}
+#synthWorkshop .recipe-picker .item-art{flex: 0 0 29px; width: 29px; height: 29px;}
+#synthWorkshop .cook-inventory{grid-area: inventory;}
+#synthWorkshop .cook-inventory-head, #synthWorkshop .cook-recipe-head{display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;}
+#synthWorkshop .cook-inventory-head{min-height: 29px; margin-bottom: 6px;}
+#synthWorkshop .cook-inventory-head .inventory-tabs{display: flex;
+  flex: 0 0 auto;
+  position: static;
+  gap: 3px;
+  height: auto;
+  margin: 0;}
+#synthWorkshop .cook-inventory-head .inventory-tabs button{width: 41px; min-height: 28px; font-size: 12px;}
+#synthWorkshop .cook-inventory .cook-item-grid{grid-template-rows: repeat(4, 38px) !important;
+  position: static;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  border-radius: 5px;
+  box-sizing: border-box;}
+#synthWorkshop .cook-inventory .cook-item-grid > .inventory-item i{width: min(33px, 82%); height: 33px;}
+#synthWorkshop .cook-inventory .cook-item-grid > .unneeded i{opacity: .55;}
+#synthWorkshop .cooking-workspace > .cook-station{grid-area: station;
+  overflow: visible;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 10px !important;
+  border-top: 1px solid #beae87;}
+#synthWorkshop .cook-recipe-head .cook-method{color: #735d38; font-size: 12px; white-space: nowrap;}
+#synthWorkshop .cook-station .cook-effect{color: #665535; font-size: 12px; line-height: 1.45;}
+#synthWorkshop .cook-ingredient-slots{display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 0;}
+#synthWorkshop .cook-ingredient-slots button{display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 27px auto auto;
+  justify-items: center;
+  align-content: center;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 65px;
+  padding: 4px 2px;
+  color: #4b402f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;}
+#synthWorkshop .cook-ingredient-slots .item-art{width: 26px; height: 26px; opacity: .7;}
+#synthWorkshop .cook-ingredient-slots .filled .item-art{opacity: 1;}
+#synthWorkshop .cook-ingredient-slots button b{color: #755c32; font: 700 11px/1.1 system-ui, sans-serif;}
+#synthWorkshop .cook-ingredient-slots .unavailable b{color: #8b4835;}
+#synthWorkshop .cook-station .cook-quantity{justify-content: flex-start; gap: 6px;}
+#synthWorkshop .cook-quantity > button{width: 31px; min-width: 31px; height: 29px; min-height: 29px; font: 700 17px/1 sans-serif;}
+#synthWorkshop .cook-quantity > b, #synthWorkshop .cook-quantity > small{font-size: 12px;}
+#synthWorkshop .cook-station > .cook-start, #synthWorkshop .cook-game-actions button{min-height: 35px;
+  height: auto;
+  padding: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;}
+#synthWorkshop .cook-station > .cook-start:disabled{opacity: .63;}
+#synthWorkshop .cook-batch-progress, #synthWorkshop .cook-hold-progress{width: 100%;
+  height: 7px;
+  accent-color: #498762;}
+#synthWorkshop .cook-instruction{margin: 0; color: #4b402f; font-size: 13px; line-height: 1.5; word-break: keep-all;}
+#synthWorkshop .cook-game-meter{position: relative;
+  box-sizing: border-box;
+  height: 22px;
+  margin: 7px 5px;
+  border: 2px solid #705c42;
+  border-radius: 9px;
+  background: linear-gradient(to right,#e2cfad,#f4e6ca 50%,#e2cfad);
+  box-shadow: inset 0 1px 3px #4c371849;}
+#synthWorkshop .cook-zone{position: absolute;
+  top: 0; bottom: 0;
+  left: 39%; width: 22%;
+  border-inline: 2px solid #32624b;
+  background: repeating-linear-gradient(120deg,#88b28b 0 5px,#a7c7a6 5px 10px);
+  box-sizing: border-box;}
+#synthWorkshop .boil .cook-zone{left: 43%; width: 26%;}
+#synthWorkshop .cook-zone.first-hit, #synthWorkshop .on-target .cook-zone{filter: saturate(1.4);}
+#synthWorkshop .cook-pointer{position: absolute;
+  top: -5px; bottom: -5px;
+  width: 5px;
+  transform: translateX(-50%);
+  border: 1px solid #442e20;
+  border-radius: 3px;
+  background: #fff8de;
+  box-shadow: 0 1px 2px #3b281a70;}
+#synthWorkshop .cook-game-status{display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  min-height: 18px; font-size: 13px;}
+#synthWorkshop .cook-game-status strong{color: #3b5b46;}
+#synthWorkshop .cook-game-status small{margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums;}
+#synthWorkshop .cook-game-actions{display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.35fr); gap: 5px;}
+#synthWorkshop .cook-game-actions button{box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; margin: 0; touch-action: none; user-select: none;}
+#synthWorkshop .cook-game-actions [aria-pressed="true"]{background: #b88d4a;}
+#synthWorkshop .cooking-workspace :is(button,[role="button"]):focus-visible{outline: 2px solid #3a7563; outline-offset: -2px;}
+@media (max-width: 520px){#synthWorkshop:has(.cooking-workspace) > .town-panel{--ml-px: 9px; --ml-py: 11px;}#synthWorkshop .cooking-workspace{--cook-gap: 8px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.65fr);}#synthWorkshop .cooking-workspace h3{font-size: 13px;}#synthWorkshop .recipe-picker button{min-height: 42px; padding: 3px 4px; gap: 4px; font-size: 12px;}#synthWorkshop .recipe-picker .item-art{flex-basis: 22px; width: 22px; height: 22px;}#synthWorkshop .cook-inventory-head .inventory-tabs button{width: 34px; min-height: 27px; font-size: 11px;}#synthWorkshop .cook-inventory .cook-item-grid{grid-template-rows: repeat(4, 32px) !important;}#synthWorkshop .cook-inventory .cook-item-grid > .inventory-item i{width: min(27px, 82%); height: 27px;}#synthWorkshop .cook-ingredient-slots{gap: 3px;}#synthWorkshop .cook-ingredient-slots button{min-height: 60px; padding-inline: 1px; font-size: 11px;}#synthWorkshop .cook-station .cook-effect{font-size: 11px;}}
+#synthWorkshop .recipe-picker-head{display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; margin-bottom: 3px;}
+#synthWorkshop .recipe-picker-head h3{white-space: nowrap;}
+#synthWorkshop .recipe-picker-head h3{margin: 0;}
+#synthWorkshop .recipe-kinds{display: flex; gap: 3px;}
+#synthWorkshop .recipe-picker .recipe-kinds button{min-height: 26px; padding: 2px 9px; font-size: 12px; justify-content: center;}
+#synthWorkshop .recipe-picker .recipe-list{display: flex; flex-direction: column; gap: 5px; max-height: min(360px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;}
+#synthWorkshop .cook-inventory .cook-item-grid{grid-template-rows: none !important;
+  grid-auto-rows: 38px;
+  max-height: calc(4 * 38px + 3 * var(--inventory-gap, 6px) + 16px);
+  overflow-y: auto !important;
+  overscroll-behavior: contain;}
+#synthWorkshop .cook-inventory .cook-item-grid > .placed{box-shadow: inset 0 0 0 2px #6f9b5c;}
+#synthWorkshop .cook-station .cook-failure{margin: 0; padding: 7px 9px; border-radius: 5px; color: #7a2d1c; background: #f6dccf; border: 1px solid #d9a58f; font-size: 12.5px; font-weight: 700; line-height: 1.45;}
+#synthWorkshop .angling-card{width: min(740px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto;}
+#synthWorkshop .recipe-picker .recipe-section{display: block; margin: 6px 2px 0; color: #735d38; font-size: 11.5px; font-weight: 700; letter-spacing: .5px;}
+#synthWorkshop .recipe-picker .recipe-section:first-child{margin-top: 0;}
+#synthWorkshop .recipe-picker .craft-icon{flex: 0 0 29px; width: 29px; height: 29px; display: grid; place-items: center;}
+#synthWorkshop .recipe-picker .craft-icon img{max-width: 29px; max-height: 29px; object-fit: contain;}
+#synthWorkshop .recipe-picker button > span:last-child{display: flex; flex-direction: column;}
+#synthWorkshop .recipe-picker .craft-lock{color: #7a6440; font-size: 10.5px; font-weight: 600;}
+#synthWorkshop .recipe-picker button.active .craft-lock{color: #e9f1d8;}
+#synthWorkshop .ingredient-need{display: grid; grid-template-rows: 27px auto auto; justify-items: center; align-content: center; gap: 2px; min-height: 62px; padding: 4px 2px; border: 1px dashed #bba67d; border-radius: 5px; color: #4b402f; font-size: 12px; font-weight: 600; text-align: center;}
+#synthWorkshop .ingredient-need.filled{border-style: solid; border-color: #6f8f62; background: #e5ead9;}
+#synthWorkshop .ingredient-need.unavailable b{color: #8b4835;}
+#synthWorkshop .ingredient-need .item-art{width: 26px; height: 26px;}
+#synthWorkshop .ingredient-need b{font: 700 11px/1.1 system-ui, sans-serif; color: #755c32;}
+#synthWorkshop .cook-quantity > small{margin-left: auto; color: #735d38;}
+#synthWorkshop .angling-note:empty{display: none;}
+#synthWorkshop .angling-body{display: block !important; grid-template-columns: none !important;}
+
+/* v318: 라딘의 보석 세공 — the fishing workshop's layout with a summary of the stones left with 라딘. */
+#synthWorkshop .gem-card .angling-summary{align-items:center}
+#synthWorkshop .gem-order{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;min-width:0}
+#synthWorkshop .gem-order b{font-size:13px;color:#3d3122}
+#synthWorkshop .gem-order small{grid-column:1;font-size:11px;color:#6d5a40}
+#synthWorkshop .gem-order .gem-collect{grid-column:2;grid-row:1;padding:6px 12px;font-size:12px;white-space:nowrap}
+#synthWorkshop .gem-cut-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+#synthWorkshop .gem-cut-actions button{display:block;padding:7px 6px;min-width:0;min-height:36px;border-radius:7px;text-align:center;line-height:1.3;word-break:keep-all}
+#synthWorkshop .gem-cut-actions button b{display:inline;font-size:13px}
+#synthWorkshop .gem-cut-actions button small{display:inline-block;margin-left:5px;font-size:11px;opacity:.9;white-space:nowrap}
+#synthWorkshop .cook-station .missing{margin:6px 0 0;font-size:11px;color:#a9542e}
+#synthWorkshop .gem-card .angling-summary{margin:8px 0 10px}
+@media (max-width:600px){#synthWorkshop .gem-cut-actions button small{display:block;margin:2px 0 0;white-space:normal}}
+/* 배치: 넓은 화면은 왼쪽 합성대·오른쪽 인벤토리, 좁은 화면은 합성대 위·인벤토리 아래 */
+#synthWorkshop .cooking-workspace{grid-template:"station inventory" auto / minmax(0,1.05fr) minmax(0,1fr)}
+#synthWorkshop .cooking-workspace>.cook-station{border-top:0;padding-top:0!important;gap:6px}
+#synthWorkshop .synth-label{font-size:13px;margin:2px 0 0}
+#synthWorkshop .synth-target,#synthWorkshop .synth-result{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 10px;border:1px dashed #bba67d;border-radius:6px;background:#fffdf4;box-sizing:border-box}
+#synthWorkshop .synth-target.filled{border-style:solid;border-color:#6f8f62;background:#eef1e2}
+#synthWorkshop .synth-result.filled{border-style:solid;border-color:#c39a4a;background:#fbf2d8}
+#synthWorkshop .item-art{position:relative}
+#synthWorkshop .synth-target .item-art,#synthWorkshop .synth-result .item-art{flex:0 0 38px;width:38px;height:38px}
+#synthWorkshop .synth-target-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+#synthWorkshop .synth-target-copy b{font-size:13px;color:#3d3122;word-break:keep-all}
+#synthWorkshop .synth-target-copy small{font-size:11px;color:#6d5a40;line-height:1.35;word-break:keep-all}
+#synthWorkshop .synth-empty{margin:auto;color:#9a8763;font-size:12px}
+#synthWorkshop .synth-slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+#synthWorkshop .synth-slots>button span{font-size:11px;line-height:1.2}
+#synthWorkshop .synth-slot-empty{min-height:65px}
+#synthWorkshop .synth-arrow{text-align:center;color:#b48a3c;font-size:13px;line-height:1;margin:-1px 0}
+#synthWorkshop .synth-actions{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#synthWorkshop .synth-fee{display:flex;justify-content:space-between;align-items:baseline;padding:5px 8px 0;border-top:1px solid #d8c9a3;font-size:12px;color:#5d4b2e}
+#synthWorkshop .synth-fee b{font-variant-numeric:tabular-nums;color:#3d3122}
+@media (max-width:600px){#synthWorkshop .cooking-workspace{grid-template:"station" auto "inventory" auto / minmax(0,1fr)}}
+/* 「취소」는 확인 창의 취소 버튼과 같은 모양, 「합성」과 같은 높이 */
+#synthWorkshop .synth-actions button{margin:0;min-height:40px;padding:7px 6px;border-radius:7px;font:inherit;font-size:14px;line-height:1.3}
+#synthWorkshop .synth-actions .synth-cancel{color:#3c4f47;background:#faf3df;border:1px solid #bba882;cursor:pointer}
+#synthWorkshop .synth-actions .synth-cancel:disabled{opacity:.55;cursor:default}
+/* 아이폰 노치·홈 표시줄 영역을 피한다: 창 높이에서 위아래 안전 영역을 뺀다 */
+#synthWorkshop:has(.cooking-workspace) .dialog-card.angling-card{max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}

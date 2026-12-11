@@ -70,7 +70,7 @@ window.RYU_FISHING = (() => {
   inert=[...mount.children].filter(el=>el!==root&&!['SCRIPT','STYLE','LINK'].includes(el.tagName)).map(el=>[el,el.inert]);for(const [el]of inert)el.inert=true;
   document.body.classList.add('first-person-fishing-open');
   session={options,mode:options.mode};root.querySelector('#fpLocation').textContent=({ice:'눈꽃 얼음낚시',star:'별빛 낚시터',seollal:'연꽃 나루 낚시터',oasis:'오아시스 낚시터'})[options.mode]||'달빛 연못';
-  ui.background.src=image(options.mode).src;ui.background.alt=({ice:'오로라 아래 얼음 구멍과 빨간 썰매',star:'초승달과 천문대가 비치는 별빛 호수',oasis:'맑은 물이 고인 연못',seollal:'연꽃과 대나무 뗏목 너머 한옥 나루'})[options.mode]||'달빛 아파트와 음악 연습실의 불빛이 비치는 연못';image('grip');resize();newRound();showGuide();last=0;raf=requestAnimationFrame(frame);return true;
+  ui.background.src=image(options.mode).src;ui.background.alt=({ice:'오로라 아래 얼음 구멍과 빨간 썰매',star:'초승달과 천문대가 비치는 별빛 호수',oasis:'맑은 물이 고인 연못',seollal:'연꽃과 대나무 뗏목 너머 한옥 나루'})[options.mode]||'달빛 빌라와 음악 연습실의 불빛이 비치는 연못';image('grip');resize();newRound();showGuide();last=0;raf=requestAnimationFrame(frame);return true;
  }
  function close(){
   if(!session||closing)return;closing=true;if(ui.guide)ui.guide.hidden=true;cancelAnimationFrame(raf);held=false;pointer=null;root.classList.add('fp-leaving');

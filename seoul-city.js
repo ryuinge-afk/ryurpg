@@ -13,19 +13,19 @@ window.RYU_SEOUL = (() => {
   const duckExit={x:0,y:275,name:'선착장으로',label:'오리배 내리기',duckExit:true};
   const cafe={x:-250,y:407,name:'한강 카페',label:'카페 입장',to:'seoulCafe',portal:true,atlasView:'seoulCafe'};
   const store={x:246,y:412,name:'서울 편의점',label:'편의점 입장',to:'seoulStore',portal:true,atlasView:'seoulStore'};
-  const retailExit={x:0,y:273,name:'출구',label:'나가기',to:'seoul',portal:true};
+  const retailExit={x:0,y:273,name:'나가기',label:'나가기',to:'seoul',portal:true};
   const apartment={x:-425,y:-202,name:'서울 아파트',label:'서울 아파트 입장',to:'seoulApartment',portal:true};
   const asiaGate=(x,to,name)=>({x,y:-24,to,name,label:name+' 이동',portal:true,atlasView:to});
   const east=asiaGate(1548,'chinaTown','청등 수향 마을');
   const chinaWest=asiaGate(-1548,'seoul','서울 2026'),chinaEast=asiaGate(1548,'japanTown','벚꽃 신사 마을');
   const japanWest=asiaGate(-1548,'chinaTown','청등 수향 마을');
   const market={x:1190,y:307,name:'낙원악기상가',label:'악기상가 입장',to:'seoulNakwon',portal:true,atlasView:'seoulNakwon'};
-  const marketExit={x:0,y:273,name:'악기상가 출구',label:'상가 나가기',to:'seoul',portal:true};
+  const marketExit={x:0,y:273,name:'나가기',label:'나가기',to:'seoul',portal:true};
   const dungeon={x:397,y:-114,name:'으슥한 문',label:'던전 입장',to:'dungeon',portal:true};
-  const arcadeExit={x:0,y:273,name:'오락실 출구',label:'오락실 나가기',to:'retro',portal:true};
+  const arcadeExit={x:0,y:273,name:'나가기',label:'나가기',to:'retro',portal:true};
   const cabinets=['비행기 슈팅','테트리스','벽돌깨기'].map((name,index)=>({x:[-232,12,262][index],y:-7,name,label:name+' 게임하기',arcade:index}));
   const west = {x: -1548, y: -24, name: '추억 골목', to: 'retro', portal: true, atlasView: 'retro'};
-  const exit = {x: 0, y: 270, name: '63빌딩 출구', to: 'seoul', portal: true, atlasView: 'seoul'};
+  const exit = {x: 0, y: 270, name: '나가기', to: 'seoul', portal: true, atlasView: 'seoul'};
   const npc = (index, x, y, name, words) => ({index, x, y, name, words});
   const residents = {
     seoulRiver:[],
@@ -141,7 +141,7 @@ window.RYU_SEOUL = (() => {
   function nearest(id, p, portalsOnly=false) {
     const point = [...landmarks[id].filter(o => o !== west), ...residents[id]]
       .filter(o => (!portalsOnly||o.to||o===apartment||o===dock||o.duckExit)&&distance(p, o) < (o.to ? 92 : 73)).sort((a, b) => distance(p, a) - distance(p, b))[0];
-    return point && {kind:point===apartment?'seoulApartment':point.to?'seoulDoor':point.dock?'duckDock':point.duckExit?'duckExit':point.shop?'seoulShop':point.arcade!=null?'retroGame':'eraNpc',label:point.label||(point.to?(id==='seoul'?'63빌딩 입장':'전망대 나가기'):point.shop===true?'악기 보기':point.shop?'상품 보기':'말 걸기'),point};
+    return point && {kind:point===apartment?'seoulApartment':point.to?'seoulDoor':point.dock?'duckDock':point.duckExit?'duckExit':point.shop?'seoulShop':point.arcade!=null?'retroGame':'eraNpc',label:point.label||(point.to?(id==='seoul'?'63빌딩 입장':'나가기'):point.shop===true?'악기 보기':point.shop?'상품 보기':'말 걸기'),point};
   }
 
   function stripes(ctx, x, y, vertical) {

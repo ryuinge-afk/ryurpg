@@ -32,7 +32,7 @@ window.MOON_TYPES={
 window.RYU_MOON_FIELD_STATS=Object.freeze({slime:{hp:430,damage:30},rabbit:{hp:480,damage:30},spirit:{hp:560,damage:40},mushroom:{hp:640,damage:36},golem:{hp:3000,damage:75}});
 window.MOON_RECIPES=[
  {id:'starTea',cost:{stardust:5},desc:'HP·MP 60% 회복'},
- {id:'moonMic',name:'달빛 마이크',cost:{moonFur:10},gold:500,desc:'무기 · 공격력 +3 · 리듬감 +10'},
+ {id:'moonMic',name:'달빛 마이크',cost:{moonFur:10},gold:500,desc:'무기 · 공격력 +50 · 치명타 확률 +3%p'},
  {id:'wishBottle',cost:{meteorShard:1},desc:'10분간 별똥별·유성 골렘 출현 증가'},
  {id:'dreamBox',cost:{dreamSpore:5},desc:'랜덤 소비 아이템'},
  {id:'moonRabbit',name:'달토끼 펫 알',cost:{stardust:10,moonFur:10,lightWing:5},desc:'펫 메뉴에 달토끼 등록'}

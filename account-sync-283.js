@@ -68,23 +68,57 @@ async function signedIn(state) {
   return user && user.uid === state.uid && !user.isAnonymous ? { user, db: getDatabase(appFor(state.app)) } : null;
 }
 
-let lastUploaded = '', busy = false, conflict = null;
+let lastUploaded = '', busy = false, checking = false, lastInput = 0;
+
+// v319: the most recent record always wins. A copy saved later on another device replaces this one at once (no
+// question), and a device nobody is playing never uploads, so an idle window cannot overwrite real progress.
+const newer = (remote, state) => !!remote?.data && remote.rev > (state.rev || 0) && remote.device !== device;
+function markPlayed() {
+  const state = sync.read();
+  if (!state || state.played) return;
+  state.played = Date.now(); sync.write(state);
+}
+function applyRemote(remote, state) {
+  restore(remote.data);
+  state.rev = remote.rev; state.at = Date.now(); delete state.played; sync.write(state);
+  location.reload();
+}
+async function checkRemote() {
+  const state = sync.read();
+  if (!state || checking || busy) return;
+  checking = true;
+  try {
+    const session = await signedIn(state);
+    if (!session) { status('다시 로그인해야 합니다.'); return; }
+    const remote = (await get(ref(session.db, ROOT + state.uid))).val();
+    if (newer(remote, state)) applyRemote(remote, state);
+  } catch (error) { status(message(error)); }
+  finally { checking = false; }
+}
+// Any tap or key press is play on this device; the first one after a while away also checks for a newer record.
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => {
+  const t = Date.now(), away = t - lastInput > 30000; lastInput = t;
+  markPlayed();
+  if (away) checkRemote();
+}, { capture: true, passive: true });
 
 async function upload(force = false) {
   const state = sync.read();
   if (!state || busy) return false;
+  // Nothing was played here since the last sync: leave the account copy alone.
+  if (!force && !state.played) return true;
   const session = await signedIn(state);
   if (!session) { status('다시 로그인해야 합니다.'); return false; }
   const data = snapshot();
-  if (!force && data === lastUploaded) return true;
+  if (!force && data === lastUploaded) { delete state.played; sync.write(state); return true; }
   busy = true;
   try {
     const path = ref(session.db, ROOT + state.uid);
     const remote = (await get(path)).val();
-    if (remote && remote.rev > state.rev && remote.device !== device && !force) { conflict = remote; showConflict(); return false; }
+    if (!force && newer(remote, state)) { busy = false; applyRemote(remote, state); return false; }
     const rev = Math.max(remote?.rev || 0, state.rev || 0) + 1;
     await set(path, { data, rev, at: serverTimestamp(), device, nick: localNick().slice(0, 40) });
-    state.rev = rev; state.at = Date.now(); sync.write(state); lastUploaded = data;
+    state.rev = rev; state.at = Date.now(); delete state.played; sync.write(state); lastUploaded = data;
     status();
     return true;
   } catch (error) { status(message(error)); return false; }
@@ -137,26 +171,8 @@ async function logout() {
   render();
 }
 
-async function loadRemote() {
-  const state = sync.read();
-  const session = state && await signedIn(state);
-  if (!session) return;
-  const remote = conflict || (await get(ref(session.db, ROOT + state.uid))).val();
-  if (!remote?.data) return;
-  restore(remote.data);
-  state.rev = remote.rev; sync.write(state);
-  location.reload();
-}
-
 async function startupCheck() {
-  const state = sync.read();
-  if (!state) return;
-  const session = await signedIn(state);
-  if (!session) { status('다시 로그인해야 합니다.'); return; }
-  try {
-    const remote = (await get(ref(session.db, ROOT + state.uid))).val();
-    if (remote && remote.rev > state.rev && remote.device !== device) { conflict = remote; showConflict(); }
-  } catch (error) { status(message(error)); }
+  await checkRemote();
 }
 
 // ---- UI ----
@@ -221,14 +237,6 @@ function render() {
   };
 }
 
-function showConflict() {
-  const bar = $('#accountConflict') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'accountConflict', className: 'account-conflict' }));
-  bar.setAttribute('role', 'alertdialog');
-  bar.innerHTML = '<p>다른 기기에서 더 최근에 저장한 기록이 있습니다.</p><div><button type="button" data-act="load" class="primary">최근 기록 불러오기</button><button type="button" data-act="keep">이 기기 기록 쓰기</button></div>';
-  bar.querySelector('[data-act=load]').onclick = () => { bar.remove(); loadRemote(); };
-  bar.querySelector('[data-act=keep]').onclick = async () => { bar.remove(); conflict = null; await upload(true); };
-}
-
 // Entry points: the title screen and the settings window.
 function mountEntries() {
   const entry = $('#welcome .title-entry');
@@ -252,8 +260,13 @@ function mountEntries() {
 mountEntries();
 
 // Keep the account copy fresh while playing, and when the page is hidden.
-setInterval(() => { if (sync.read() && !conflict) upload(false); }, 45000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sync.read() && !conflict) upload(false); });
-setTimeout(startupCheck, 2500);
+setInterval(() => { if (sync.read()) upload(false); }, 45000);
+document.addEventListener('visibilitychange', () => {
+  if (!sync.read()) return;
+  if (document.visibilityState === 'hidden') upload(false);
+  else checkRemote();
+});
+// Check as soon as the page opens, before the player is likely to have pressed 시작.
+startupCheck();
 
-window.RYU_ACCOUNT = { open, upload, debug: () => ({ sync: sync.read(), device, conflict: !!conflict }) };
+window.RYU_ACCOUNT = { open, upload, check: checkRemote, debug: () => ({ sync: sync.read(), device }) };

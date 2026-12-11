@@ -7,7 +7,7 @@
 .player-trade-list{display:grid;gap:4px;font-size:12px;color:#6d5e47}
 .player-trade-line{display:flex;align-items:center;gap:5px;min-width:0}
 .player-trade-line strong{overflow-wrap:anywhere;flex:1}
-.player-trade-line img{width:19px;height:19px;object-fit:contain;image-rendering:pixelated}
+.player-trade-line img{width:19px;height:19px;object-fit:contain;image-rendering:auto}
 .player-trade-line button{padding:2px 4px;font-size:10px}
 #tradeOfferEditor{margin-top:10px;display:grid;gap:6px}
 #tradeOfferEditor>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -44,7 +44,7 @@
 #tradeInventory{max-height:145px;overflow:auto}
 #playerTradePanel .trade-inventory-tile,#playerTradePanel .player-trade-line{position:relative;display:grid;justify-items:center;gap:3px;padding:5px;background:#f7e9cb;border:1px solid #bea777;border-radius:4px;min-width:0;font-size:10px;text-align:center}
 #playerTradePanel .trade-inventory-tile[aria-pressed="true"]{outline:2px solid #80551e;outline-offset:-2px}
-#playerTradePanel .trade-inventory-tile img,#playerTradePanel .player-trade-line img{width:27px;height:27px;object-fit:contain;image-rendering:pixelated}
+#playerTradePanel .trade-inventory-tile img,#playerTradePanel .player-trade-line img{width:27px;height:27px;object-fit:contain;image-rendering:auto}
 #playerTradePanel .trade-inventory-tile span,#playerTradePanel .player-trade-line strong{overflow-wrap:anywhere}
 #playerTradePanel .trade-inventory-tile small,#playerTradePanel .player-trade-line small{font-weight:700;color:#674a23}
 

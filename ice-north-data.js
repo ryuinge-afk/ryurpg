@@ -5,7 +5,7 @@ window.RYU_ICE_ITEMS={
  iceHeart:{name:'빙하의 심장',category:'other',price:180,desc:'얼음동굴의 수호자에게서 얻는 희귀한 결정. 맑은 공명음이 들린다.'}
 };
 window.RYU_ICE_GEAR={
- frostMic:{slot:'무기',name:'서리울림 마이크',desc:'빙하의 맑은 울림을 담은 마이크.',power:6,price:1800},
+ frostMic:{slot:'무기',name:'서리울림 마이크',desc:'빙하의 맑은 울림을 담은 마이크.',power:44,price:1800},
  frostRing:{slot:'반지',name:'눈꽃 수호 반지',desc:'눈꽃 결정으로 만든 은반지.',armor:.02,price:1400}
 };
 Object.assign(MOON_TYPES,{

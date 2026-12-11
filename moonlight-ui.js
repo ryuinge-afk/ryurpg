@@ -13,7 +13,7 @@
     '보컬 코치 유진': 'interiors/npc-3.png',
     '기획자 민서': 'interiors/npc-4.png',
     '악기상 종수': 'interiors/npc-5.png',
-    '아파트 관리인': 'interiors/manager.png',
+    '빌라 관리인': 'interiors/manager.png',
     '관리인': 'interiors/manager.png',
     '은행원 은우': 'bank/teller.png'
   };

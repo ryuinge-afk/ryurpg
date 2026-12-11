@@ -1,0 +1,38 @@
+{
+  "crest": {
+    "left": 35,
+    "top": 34,
+    "width": 472,
+    "height": 376
+  },
+  "council": {
+    "left": 516,
+    "top": 135,
+    "width": 488,
+    "height": 301
+  },
+  "commissions": {
+    "left": 60,
+    "top": 493,
+    "width": 426,
+    "height": 436
+  },
+  "trophies": {
+    "left": 555,
+    "top": 468,
+    "width": 407,
+    "height": 478
+  },
+  "arch": {
+    "left": 76,
+    "top": 929,
+    "width": 480,
+    "height": 550
+  },
+  "standard": {
+    "left": 681,
+    "top": 957,
+    "width": 218,
+    "height": 533
+  }
+}
